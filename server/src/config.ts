@@ -28,7 +28,9 @@ export const config = {
   /** Password-reset emails via Resend (https://resend.com). Without a key, codes are printed to the server log. */
   resendKey: process.env.RESEND_API_KEY?.trim() || "",
   emailFrom: process.env.EMAIL_FROM?.trim() || "LiftIQ <no-reply@example.com>",
-  /** Alternative to Resend: any SMTP account, e.g. Gmail with an app password. */
+  /** Alternative to Resend that needs no domain: Brevo (https://brevo.com). Sends from SMTP_USER, which must be a verified sender there. */
+  brevoKey: process.env.BREVO_API_KEY?.trim() || "",
+  /** Alternative to both: any SMTP account, e.g. Gmail with an app password. */
   smtpHost: process.env.SMTP_HOST?.trim() || "smtp.gmail.com",
   smtpPort: Number(process.env.SMTP_PORT ?? 465),
   smtpUser: process.env.SMTP_USER?.trim() || "",
@@ -47,7 +49,7 @@ if (isProd) {
   const secret = process.env.JWT_SECRET?.trim() ?? "";
   if (secret.length < 32 || secret.startsWith("change-me")) problems.push("JWT_SECRET must be set to a random string of at least 32 characters");
   if (!config.mongoUri) problems.push("MONGODB_URI must be set (the built-in local database is for development only)");
-  if (!config.resendKey && !(config.smtpUser && config.smtpPass)) problems.push("RESEND_API_KEY or SMTP_USER/SMTP_PASS must be set so password-reset emails can be sent");
+  if (!config.resendKey && !(config.brevoKey && config.smtpUser) && !(config.smtpUser && config.smtpPass)) problems.push("RESEND_API_KEY, BREVO_API_KEY with SMTP_USER, or SMTP_USER/SMTP_PASS must be set so password-reset emails can be sent");
   if (!config.supportEmail) problems.push("SUPPORT_EMAIL must be set: the privacy policy and terms pages list it as the contact address");
   if (!config.operatorName) problems.push("OPERATOR_NAME must be set: the privacy policy and terms pages name who runs LiftIQ");
   if (config.coachProvider === "gemini" && !config.geminiKey) problems.push("GEMINI_API_KEY must be set when COACH_PROVIDER=gemini");

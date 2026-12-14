@@ -1,8 +1,11 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { config } from "../config";
 
-/** True when the server can actually deliver email (Resend or SMTP such as Gmail). */
-export const emailConfigured = () => Boolean(config.resendKey || (config.smtpUser && config.smtpPass));
+/** True when the server can actually deliver email (Resend, Brevo, or SMTP such as Gmail). */
+export const emailConfigured = () => Boolean(config.resendKey || (config.brevoKey && config.smtpUser) || (config.smtpUser && config.smtpPass));
+
+/** Give up well before the app does (30 seconds), so people see a clear message instead of a timeout. */
+const TIMEOUT_MS = 12_000;
 
 /** Hides most of an address, so logs show which email it was without storing it. */
 const mask = (email: string) => email.replace(/^(.{0,2}).*@/, "$1***@");
@@ -10,8 +13,8 @@ const mask = (email: string) => email.replace(/^(.{0,2}).*@/, "$1***@");
 let smtp: Transporter | null = null;
 
 /**
- * Sends an email via Resend if RESEND_API_KEY is set, otherwise via SMTP (e.g. Gmail) if
- * SMTP_USER/SMTP_PASS are set. With neither (development), the email is printed to the server log.
+ * Sends an email via Resend if RESEND_API_KEY is set, else Brevo if BREVO_API_KEY is set, else SMTP (e.g. Gmail)
+ * if SMTP_USER/SMTP_PASS are set. Render's free plan blocks SMTP, so there use Resend or Brevo. With none (development), the email is printed to the server log.
  */
 export async function sendEmail(to: string, subject: string, text: string) {
   if (config.resendKey) {
@@ -19,15 +22,28 @@ export async function sendEmail(to: string, subject: string, text: string) {
       method: "POST",
       headers: { Authorization: `Bearer ${config.resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: config.emailFrom, to, subject, text }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text().catch(() => "")}`);
     console.log(`[email] "${subject}" to ${mask(to)} accepted by Resend`);
+    return;
+  }
+  if (config.brevoKey && config.smtpUser) {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": config.brevoKey, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "LiftIQ", email: config.smtpUser }, to: [{ email: to }], subject, textContent: text }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text().catch(() => "")}`);
+    console.log(`[email] "${subject}" to ${mask(to)} accepted by Brevo`);
     return;
   }
   if (config.smtpUser && config.smtpPass) {
     smtp ??= nodemailer.createTransport({
       host: config.smtpHost, port: config.smtpPort, secure: config.smtpPort === 465,
       auth: { user: config.smtpUser, pass: config.smtpPass },
+      connectionTimeout: TIMEOUT_MS, greetingTimeout: TIMEOUT_MS, socketTimeout: TIMEOUT_MS,
     });
     const info = await smtp.sendMail({ from: `LiftIQ <${config.smtpUser}>`, to, subject, text });
     // Accepted means handed over, not delivered: a wrong address bounces back to the SMTP_USER inbox later.

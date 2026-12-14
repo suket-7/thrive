@@ -95,6 +95,7 @@ Restart the server after changing `.env`. The key stays on the server and never 
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `JWT_SECRET` | random string, 32+ characters |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for verification and password-reset emails ([resend.com](https://resend.com)), or instead: |
+| `BREVO_API_KEY`, `SMTP_USER` | a [Brevo](https://brevo.com) API key and the sender address you verified there (no domain needed), or instead: |
 | `SMTP_USER`, `SMTP_PASS` | a Gmail address and its [app password](https://myaccount.google.com/apppasswords) |
 | `SUPPORT_EMAIL` | contact address shown on the privacy policy and terms |
 | `OPERATOR_NAME` | who runs LiftIQ (your name or company), named in the privacy policy and terms |

@@ -43,6 +43,7 @@ const operator = () => esc(config.operatorName || "the operator of LiftIQ");
 
 function emailProvider() {
   if (config.resendKey) return "Resend, which sends our emails";
+  if (config.brevoKey) return "Brevo, which sends our emails";
   if (config.smtpUser) return config.smtpHost.includes("gmail") ? "Google (Gmail), which sends our emails" : "our email provider";
   return "our email provider";
 }

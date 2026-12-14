@@ -64,7 +64,7 @@ async function askToVerify(user: UserDoc) {
       `Hi ${user.name},\n\nYour LiftIQ verification code is ${code}. It expires in ${CODE_MINUTES} minutes.\n\nIf you didn't create a LiftIQ account, you can ignore this email.`);
   } catch (e) {
     console.error("[auth] verification email failed:", (e as Error).message);
-    await User.updateOne({ _id: user._id }, { $unset: { "verify.codeHash": 1, "verify.sentAt": 1 } });
+    await User.updateOne({ _id: user._id }, { $set: { "verify.sends": sends }, $unset: { "verify.codeHash": 1, "verify.sentAt": 1 } }); // a failed send doesn't use up a try
     return waiting("Couldn't send the email. Please try again later.", false);
   }
   return { needsVerification: true as const, sent: true, notice: devNotice() };
