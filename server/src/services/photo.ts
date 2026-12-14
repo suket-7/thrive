@@ -23,6 +23,10 @@ export const PhotoResult = z.object({
 });
 export type PhotoResult = z.infer<typeof PhotoResult>;
 
+/** A spoken meal: the same foods, plus what the AI heard so the user can spot a mishearing. */
+export const VoiceResult = PhotoResult.extend({ heard: z.string() });
+export type VoiceResult = z.infer<typeof VoiceResult>;
+
 const PROMPT = `You are a nutrition assistant for an Indian fitness app. Identify every distinct food and drink in this photo.
 - Use common Indian names where they apply (e.g. "dal tadka", "aloo gobi", "chapati", "idli", "sambar", "paneer butter masala").
 - List each item separately: a thali is several items. Count pieces where you can (e.g. 3 chapatis = one item, grams for all 3).
@@ -33,26 +37,35 @@ const PROMPT = `You are a nutrition assistant for an Indian fitness app. Identif
 export const providerLabel = () => (config.photoProvider === "gemini" ? "Google Gemini" : "Anthropic Claude");
 export const photoEnabled = () =>
   (config.photoProvider === "gemini" && !!config.geminiKey) || (config.photoProvider === "anthropic" && !!config.anthropicKey);
+/** Spoken meals need a model that accepts audio: Gemini does, Claude doesn't. */
+export const voiceEnabled = () => config.photoProvider === "gemini" && !!config.geminiKey;
 /** True when the provider's terms let it use the photos to improve its own products. */
 export const sharesForTraining = () => config.photoProvider === "gemini" && config.geminiFreeTier;
 
-const TEXT_PROMPT = `You are a nutrition assistant for an Indian fitness app. The user describes what they ate, in English, Hindi, Hinglish or another Indian language, typed or dictated.
-List every distinct food and drink they mention.
+const MEAL_RULES = `List every distinct food and drink they mention.
 - Use common Indian names (e.g. "chapati", "dal tadka", "jeera rice", "masala chai"). Put the user's own words and Hindi/regional names in searchTerms.
 - Convert household amounts to grams: 1 roti/chapati ~40 g, 1 paratha ~80 g, 1 katori dal/sabzi/curd ~150 g, 1 bowl ~250 g, 1 plate rice ~200 g,
   1 cup chai ~150 ml, 1 glass ~250 ml, 1 idli ~40 g, 1 dosa ~100 g, 1 egg ~50 g, 1 scoop whey ~30 g. "Thoda"/"a little" means about half a normal portion.
 - If no amount is given, assume one normal home portion and set confidence to "medium".
 - For restaurant or packaged items, estimate from the typical recipe.
 - Nutrition per 100 g should reflect typical home cooking, including oil or ghee.
-- If the text names no food, return an empty items list and say so in notes.
+- If they name no food, return an empty items list and say so in notes.`;
+
+const TEXT_PROMPT = `You are a nutrition assistant for an Indian fitness app. The user describes what they ate, in English, Hindi, Hinglish or another Indian language, typed or dictated.
+${MEAL_RULES}
 
 What they ate:
 `;
 
+const VOICE_PROMPT = `You are a nutrition assistant for an Indian fitness app. In this recording the user says what they ate, in English, Hindi, Hinglish or another Indian language. There may be background noise.
+${MEAL_RULES}
+- If they correct themselves ("2 roti, nahi, 3 roti"), use the correction.
+- Put the words you heard in "heard", in Latin letters (e.g. "do roti aur ek katori dal"). If there is no clear speech, leave it empty. Never guess foods that weren't said.`;
+
 export async function analyzePhoto(base64: string, mimeType: "image/jpeg" | "image/png" | "image/webp"): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "Photo logging isn't set up on the server yet.");
   return config.photoProvider === "gemini"
-    ? gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: PROMPT }])
+    ? gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: PROMPT }], PhotoResult, GEMINI_SCHEMA)
     : claude([{ type: "image", source: { type: "base64", media_type: mimeType, data: base64 } }, { type: "text", text: PROMPT }]);
 }
 
@@ -60,8 +73,14 @@ export async function analyzePhoto(base64: string, mimeType: "image/jpeg" | "ima
 export async function analyzeText(text: string): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "AI food logging isn't set up on the server yet.");
   return config.photoProvider === "gemini"
-    ? gemini([{ text: TEXT_PROMPT + text }])
+    ? gemini([{ text: TEXT_PROMPT + text }], PhotoResult, GEMINI_SCHEMA)
     : claude([{ type: "text", text: TEXT_PROMPT + text }]);
+}
+
+/** Turns a recording of someone saying what they ate into foods with grams. The audio is never stored. */
+export async function analyzeVoice(base64: string, mimeType: string): Promise<VoiceResult> {
+  if (!voiceEnabled()) throw new HttpError(503, "Voice logging isn't set up on the server yet. You can type what you ate instead.");
+  return gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: VOICE_PROMPT }], VoiceResult, VOICE_SCHEMA);
 }
 
 // ---------- Claude ----------
@@ -112,30 +131,59 @@ const GEMINI_SCHEMA = {
   required: ["items", "notes"],
 };
 
+const VOICE_SCHEMA = {
+  ...GEMINI_SCHEMA,
+  properties: { heard: { type: "STRING" }, ...GEMINI_SCHEMA.properties },
+  required: ["heard", ...GEMINI_SCHEMA.required],
+};
+
 type GeminiPart = { text: string } | { inline_data: { mime_type: string; data: string } };
 
-async function gemini(parts: GeminiPart[]): Promise<PhotoResult> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent`;
+/** Tried in order when the configured model is out of free requests, overloaded, slow or retired. Each model has its own quota. */
+const BACKUP_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+async function gemini<R>(parts: GeminiPart[], result: z.ZodType<R>, schema: object): Promise<R> {
+  const started = Date.now();
+  let error: unknown;
+  for (const model of new Set([config.geminiModel, ...BACKUP_MODELS])) {
+    if (Date.now() - started > 45_000) break; // the app stops waiting after 90 seconds
+    try {
+      return await geminiOnce(model, parts, result, schema);
+    } catch (e) {
+      error = e;
+      if (e instanceof HttpError && e.status === 422) break; // the photo or recording is the problem, not the model
+      console.warn(`[photo] ${model} failed: ${(e as Error).message}`);
+    }
+  }
+  throw error;
+}
+
+async function geminiOnce<R>(model: string, parts: GeminiPart[], result: z.ZodType<R>, schema: object): Promise<R> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": config.geminiKey },
     body: JSON.stringify({
       contents: [{ role: "user", parts }],
-      generationConfig: { responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA, temperature: 0.2 },
+      generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.2 },
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(40_000), // a slow try and a retry have to fit in the app's 90-second wait
+  }).catch((e: Error) => {
+    console.error(`[photo] ${model} didn't answer: ${e.message}`);
+    throw new HttpError(502, "The food AI is slow right now. Please try again.");
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     console.error(`[photo] Gemini ${res.status}: ${body.slice(0, 500)}`);
-    if (res.status === 404) console.error(`[photo] Model "${config.geminiModel}" not found. Set GEMINI_MODEL in server/.env to a current model from https://ai.google.dev/gemini-api/docs/models`);
+    if (res.status === 404) console.error(`[photo] Model "${model}" not found. Set GEMINI_MODEL in server/.env to a current model from https://ai.google.dev/gemini-api/docs/models`);
+    if (res.status === 400) throw new HttpError(422, "Couldn't read that. Please try again, or type what you ate.");
     if (res.status === 429) throw new HttpError(429, "The food AI is busy right now. Please try again in a minute.");
     throw new HttpError(502, "Food recognition failed. Please try again.");
   }
   const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
   const text = json.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text ?? "").join("") ?? "";
   try {
-    return PhotoResult.parse(JSON.parse(text));
+    return result.parse(JSON.parse(text));
   } catch {
     console.error("[photo] Gemini returned unexpected output:", text.slice(0, 500));
     throw new HttpError(422, "Couldn't work out the food. Try again, or search for it instead.");

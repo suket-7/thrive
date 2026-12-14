@@ -66,7 +66,7 @@ in `server/.data` (no install needed). To use something else, set `MONGODB_URI`:
 ```
 COACH_PROVIDER=gemini
 GEMINI_API_KEY=...          # the same key photo logging uses
-COACH_GEMINI_MODEL=         # optional; empty = GEMINI_MODEL
+COACH_GEMINI_MODEL=         # optional; empty = gemini-3.5-flash-lite
 COACH_DAILY_LIMIT=30        # messages per user per 24 hours
 ```
 

@@ -71,6 +71,7 @@ function slides(name: string): Slide[] {
       title: "Log food in seconds",
       points: [
         "Tap + on a meal and search 380+ Indian foods: roti, dal, biryani, chaat…",
+        "Tap the mic and say it: \"do roti, ek katori dal\"",
         "Scan a packet's barcode, or snap a photo of your plate",
         "⚡ Quick add for restaurant meals",
         "Tap any entry to change the amount, or copy yesterday's meal in one tap",

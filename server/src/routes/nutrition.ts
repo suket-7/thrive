@@ -6,7 +6,7 @@ import { auth, dateSchema, HttpError, me, parse } from "../http";
 import { Food, FoodLog, FoodReport, NUTRIENT_KEYS, PhotoScan, type Nutrients } from "../models";
 import { dateParam } from "../services/dates";
 import { scaleNutrients, sumNutrients } from "../services/nutrition";
-import { analyzePhoto, analyzeText, photoEnabled, providerLabel, sharesForTraining } from "../services/photo";
+import { analyzePhoto, analyzeText, analyzeVoice, photoEnabled, providerLabel, sharesForTraining, voiceEnabled, type PhotoResult } from "../services/photo";
 import { targetsFor } from "../services/snapshot";
 
 const r = Router();
@@ -198,11 +198,14 @@ r.post("/nutrition/log", async (req, res) => {
 // ---------- Photo food logging ----------
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** The permission screen has covered voice recordings since this moment. Anyone who agreed earlier is asked once more. */
+const VOICE_IN_CONSENT = Date.parse("2026-12-14T04:42:22Z");
+
 async function photoStatus(req: Request) {
   const used = await PhotoScan.countDocuments({ user: me(req)._id, createdAt: { $gte: new Date(Date.now() - DAY_MS) } });
   return {
-    enabled: photoEnabled(), provider: providerLabel(), sharesForTraining: sharesForTraining(),
-    consent: Boolean(me(req).photoConsentAt), remaining: Math.max(0, config.photoDailyLimit - used), dailyLimit: config.photoDailyLimit,
+    enabled: photoEnabled(), voice: voiceEnabled(), provider: providerLabel(), sharesForTraining: sharesForTraining(),
+    consent: Number(me(req).photoConsentAt ?? 0) >= VOICE_IN_CONSENT, remaining: Math.max(0, config.photoDailyLimit - used), dailyLimit: config.photoDailyLimit,
   };
 }
 
@@ -229,21 +232,17 @@ async function matchFood(req: Request, terms: string[]) {
   return null;
 }
 
-// The large body limit applies only here, after auth has run (r.use(auth) above), so strangers can't send 8 MB requests.
-r.post("/foods/photo", express.json({ limit: "8mb" }), async (req, res) => {
-  const body = parse(z.object({
-    image: z.string().min(100).max(7_000_000), // base64; the app resizes photos to ~1024 px first
-    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]).default("image/jpeg"),
-  }), req.body);
+/** Checks consent and the daily limit, asks the AI, and matches what it found to the food database. */
+async function recogniseFood<R extends PhotoResult>(req: Request, run: () => Promise<R>) {
   const status = await photoStatus(req);
-  if (!status.enabled) throw new HttpError(503, "Photo logging isn't set up on the server yet.");
-  if (!status.consent) throw new HttpError(403, "Please allow photo recognition first");
-  if (status.remaining <= 0) throw new HttpError(429, `You've used all ${status.dailyLimit} photo scans for today. Search or scan a barcode instead.`);
+  if (!status.enabled) throw new HttpError(503, "AI food logging isn't set up on the server yet.");
+  if (!status.consent) throw new HttpError(403, "Please allow AI food recognition first");
+  if (status.remaining <= 0) throw new HttpError(429, `You've used all ${status.dailyLimit} AI food logs for today. Search or scan a barcode instead.`);
 
   const scan = await PhotoScan.create({ user: me(req)._id, provider: config.photoProvider });
   let result;
   try {
-    result = await analyzePhoto(body.image, body.mimeType);
+    result = await run();
   } catch (e) {
     await PhotoScan.deleteOne({ _id: scan._id }); // failed scans don't count toward the daily limit
     throw e;
@@ -255,33 +254,32 @@ r.post("/foods/photo", express.json({ limit: "8mb" }), async (req, res) => {
     food: await matchFood(req, [it.name, ...it.searchTerms]),
     estimate: it.per100g,
   })));
-  res.json({ items, notes: result.notes, remaining: status.remaining - 1 });
+  return { result, response: { items, notes: result.notes, remaining: status.remaining - 1 } };
+}
+
+// The large body limit applies only here, after auth has run (r.use(auth) above), so strangers can't send 8 MB requests.
+r.post("/foods/photo", express.json({ limit: "8mb" }), async (req, res) => {
+  const body = parse(z.object({
+    image: z.string().min(100).max(7_000_000), // base64; the app resizes photos to ~1024 px first
+    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]).default("image/jpeg"),
+  }), req.body);
+  res.json((await recogniseFood(req, () => analyzePhoto(body.image, body.mimeType))).response);
 });
 
 /** A typed or dictated meal ("2 roti, 1 katori dal, thoda chawal"): same consent, limit and review flow as photos. */
 r.post("/foods/describe", async (req, res) => {
   const body = parse(z.object({ text: z.string().trim().min(2).max(500) }), req.body);
-  const status = await photoStatus(req);
-  if (!status.enabled) throw new HttpError(503, "AI food logging isn't set up on the server yet.");
-  if (!status.consent) throw new HttpError(403, "Please allow AI food recognition first");
-  if (status.remaining <= 0) throw new HttpError(429, `You've used all ${status.dailyLimit} AI food logs for today. Search for the food instead.`);
+  res.json((await recogniseFood(req, () => analyzeText(body.text))).response);
+});
 
-  const scan = await PhotoScan.create({ user: me(req)._id, provider: config.photoProvider });
-  let result;
-  try {
-    result = await analyzeText(body.text);
-  } catch (e) {
-    await PhotoScan.deleteOne({ _id: scan._id });
-    throw e;
-  }
-  const items = await Promise.all(result.items.slice(0, 12).map(async (it) => ({
-    name: it.name,
-    grams: Math.max(1, Math.round(it.grams)),
-    confidence: it.confidence,
-    food: await matchFood(req, [it.name, ...it.searchTerms]),
-    estimate: it.per100g,
-  })));
-  res.json({ items, notes: result.notes, remaining: status.remaining - 1 });
+/** A spoken meal. The app records up to 45 seconds (~0.5 MB as base64), which fits the normal 1 MB body limit. */
+r.post("/foods/voice", async (req, res) => {
+  const body = parse(z.object({
+    audio: z.string().min(100).max(950_000),
+    mimeType: z.enum(["audio/mp4", "audio/webm"]).default("audio/mp4"),
+  }), req.body);
+  const { result, response } = await recogniseFood(req, () => analyzeVoice(body.audio, body.mimeType));
+  res.json({ ...response, heard: result.heard });
 });
 
 /** Logs the items the user reviewed. Matched foods use database values; others use the AI's estimate. */

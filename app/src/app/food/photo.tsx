@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, TextInput, View } from "react-native";
 import { Button, Card, CardHeader, Chips, Loading, Row, Screen, T, Tap } from "@/components/ui";
+import { VoiceRecorder, voiceSupported } from "@/components/VoiceRecorder";
 import { api, type Meal, type PhotoItem, type PhotoStatus, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
@@ -29,7 +30,7 @@ async function prepare(uri: string, width: number) {
 
 export default function PhotoLog() {
   const toast = useToast();
-  const params = useLocalSearchParams<{ meal?: Meal; date?: string }>();
+  const params = useLocalSearchParams<{ meal?: Meal; date?: string; voice?: string }>();
   const date = params.date || localDate();
   const { setUser } = useAuth();
   const [meal, setMeal] = useState<Meal>(params.meal ?? "lunch");
@@ -43,6 +44,10 @@ export default function PhotoLog() {
   const [saving, setSaving] = useState(false);
   const [consenting, setConsenting] = useState(false);
   const [described, setDescribed] = useState("");
+  const [heard, setHeard] = useState("");
+  const [usedVoice, setUsedVoice] = useState(false);
+  // Opened from a mic button: start listening straight away, once.
+  const [autoVoice, setAutoVoice] = useState(params.voice === "1");
 
   const fetchStatus = useCallback(() => api<PhotoStatus>("GET", "/foods/photo/status").then(setStatus).catch((e: Error) => setStatusError(e.message)), []);
   useEffect(() => { void fetchStatus(); }, [fetchStatus]);
@@ -61,15 +66,17 @@ export default function PhotoLog() {
     }
   }
 
-  async function recognise(run: () => Promise<{ items: PhotoItem[]; notes: string; remaining: number }>) {
+  async function recognise(run: () => Promise<{ items: PhotoItem[]; notes: string; remaining: number; heard?: string }>) {
     setError(null);
     setRows(null);
     setNotes("");
+    setHeard("");
     setAnalyzing(true);
     try {
       const r = await run();
       setRows(r.items.map((item) => ({ item, include: true, grams: String(item.grams), useEstimate: !item.food })));
       setNotes(r.notes);
+      setHeard(r.heard ?? "");
       setStatus((s) => (s ? { ...s, remaining: r.remaining } : s));
     } catch (e) {
       setError((e as Error).message);
@@ -82,7 +89,14 @@ export default function PhotoLog() {
     const text = described.trim();
     if (text.length < 2) return;
     setPhoto(null);
+    setUsedVoice(false);
     void recognise(() => api("POST", "/foods/describe", { text }, { timeoutMs: 90_000 }));
+  }
+
+  function sendVoice(audio: string) {
+    setPhoto(null);
+    setUsedVoice(true);
+    void recognise(() => api("POST", "/foods/voice", { audio, mimeType: "audio/mp4" }, { timeoutMs: 90_000 }));
   }
 
   async function pick(source: "camera" | "library") {
@@ -95,6 +109,7 @@ export default function PhotoLog() {
     const result = source === "camera" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (result.canceled || !result.assets?.[0]) return;
     const asset = result.assets[0];
+    setUsedVoice(false);
     await recognise(async () => {
       const img = await prepare(asset.uri, asset.width);
       setPhoto(img.uri);
@@ -143,9 +158,9 @@ export default function PhotoLog() {
       <Screen>
         <Card>
           <T variant="h3">Before you use AI food logging</T>
-          <T>{`LiftIQ sends your meal photo or description to ${status.provider} to work out the food. Only that is sent: not your name, profile or logs. LiftIQ doesn't keep it.`}</T>
+          <T>{`LiftIQ sends your meal photo, description or voice recording to ${status.provider} to work out the food. Only that is sent: not your name, profile or logs. LiftIQ doesn't keep it.`}</T>
           {status.sharesForTraining ? (
-            <T variant="small" color={colors.warn}>Google may use these photos and descriptions to improve its AI, and its reviewers may see them. Don&apos;t include people, documents or anything private.</T>
+            <T variant="small" color={colors.warn}>Google may use these photos, descriptions and recordings to improve its AI, and its reviewers may see or hear them. Don&apos;t include people, documents or anything private.</T>
           ) : null}
           <Button title="Allow and continue" onPress={allow} loading={consenting} />
           {PRIVACY_URL ? <Button title="Read the privacy policy" variant="ghost" onPress={() => openUrl(PRIVACY_URL)} /> : null}
@@ -154,13 +169,23 @@ export default function PhotoLog() {
     );
   }
 
+  const voice = voiceSupported && status.voice;
+  const nothingFound = usedVoice
+    ? heard ? "No food found in that. Try naming each food and how much." : "Didn't catch that. Try again a little closer to the phone, somewhere quieter."
+    : photo ? "No food found in this photo. Try again closer, from above, in good light."
+      : "No food found in that description. Try naming each food and how much, e.g. \"2 roti, 1 katori dal\".";
+
   return (
     <Screen>
       <Chips options={MEALS} value={meal} onChange={setMeal} />
 
+      {voice && !analyzing && !rows?.length ? (
+        <VoiceRecorder autoStart={autoVoice} onStart={() => setAutoVoice(false)} onRecorded={sendVoice} />
+      ) : null}
+
       {!analyzing && !rows?.length ? (
         <Card>
-          <CardHeader icon="chatbox-ellipses" color={colors.primary} title="Describe what you ate" subtitle="English, Hindi or Hinglish" />
+          <CardHeader icon="chatbox-ellipses" color={colors.primary} title={voice ? "Or type it" : "Describe what you ate"} subtitle="English, Hindi or Hinglish" />
           <TextInput
             value={described}
             onChangeText={setDescribed}
@@ -171,10 +196,6 @@ export default function PhotoLog() {
             maxLength={500}
             style={{ minHeight: 76, maxHeight: 160, color: colors.text, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 12, textAlignVertical: "top" }}
           />
-          <Row style={{ gap: 6 }}>
-            <Ionicons name="mic-outline" size={15} color={colors.muted} />
-            <T variant="small" style={{ flex: 1 }}>To speak instead, tap the microphone on your keyboard. Hindi works too.</T>
-          </Row>
           <Button title="Work it out" icon="sparkles" onPress={describe} disabled={described.trim().length < 2} />
         </Card>
       ) : null}
@@ -184,12 +205,13 @@ export default function PhotoLog() {
       {analyzing ? (
         <Row style={{ justifyContent: "center", paddingVertical: 12 }}>
           <ActivityIndicator color={colors.primary} />
-          <T color={colors.muted}>Recognising your food…</T>
+          <T color={colors.muted}>{usedVoice ? "Working out what you said…" : "Recognising your food…"}</T>
         </Row>
       ) : null}
       {error ? <T color={colors.danger}>{error}</T> : null}
 
-      {rows && rows.length === 0 ? <T>{notes || (photo ? "No food found in this photo. Try again closer, from above, in good light." : "No food found in that description. Try naming each food and how much, e.g. \"2 roti, 1 katori dal\".")}</T> : null}
+      {heard ? <T color={colors.muted}>{`You said: "${heard}"`}</T> : null}
+      {rows && rows.length === 0 ? <T>{usedVoice ? nothingFound : notes || nothingFound}</T> : null}
 
       {rows && rows.length > 0 ? (
         <>
@@ -242,7 +264,7 @@ export default function PhotoLog() {
 
       {!analyzing ? (
         <>
-          {rows ? <Button title="Describe another meal" icon="chatbox-ellipses-outline" variant="secondary" onPress={() => { setRows(null); setPhoto(null); setDescribed(""); }} /> : null}
+          {rows ? <Button title={voice ? "Say or type it again" : "Describe another meal"} icon={voice ? "mic-outline" : "chatbox-ellipses-outline"} variant="secondary" onPress={() => { setRows(null); setPhoto(null); setDescribed(""); setHeard(""); setNotes(""); }} /> : null}
           <Button title={photo ? "Take another photo" : "Or take a photo"} icon="camera" variant="secondary" onPress={() => void pick("camera")} />
           <Button title="Choose from gallery" icon="images-outline" variant="secondary" onPress={() => void pick("library")} />
           {!photo ? <T variant="small">Tip: shoot from above, with the whole plate in frame, in good light.</T> : null}

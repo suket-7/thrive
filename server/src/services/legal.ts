@@ -8,7 +8,7 @@ import { photoEnabled, providerLabel, sharesForTraining } from "./photo";
  * Have them reviewed by a lawyer before launch.
  */
 
-const UPDATED = "12 December 2026";
+const UPDATED = "14 December 2026";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -49,11 +49,11 @@ function emailProvider() {
 
 export function privacyPage() {
   const photoSection = photoEnabled()
-    ? `<p>If you log a meal from a photo, or by typing or speaking what you ate, the photo or text is sent to <strong>${esc(providerLabel())}</strong> to identify the food. Only the photo or text is sent: not your name, email, profile or logs. We do not store the photo or text; we keep only the food entries you choose to save.${
+    ? `<p>If you log a meal from a photo, or by typing or speaking what you ate, the photo, text or voice recording is sent to <strong>${esc(providerLabel())}</strong> to identify the food. Only that is sent: not your name, email, profile or logs. We do not store the photo, text or recording; we keep only the food entries you choose to save.${
       sharesForTraining()
-        ? ` <strong>Google may use these photos and descriptions to improve its products</strong>, and human reviewers at Google may see them. The app tells you this before you first use it.`
+        ? ` <strong>Google may use these photos, descriptions and recordings to improve its products</strong>, and human reviewers at Google may see or hear them. The app tells you this before you first use it.`
         : ""
-    } We ask for your permission before the first photo, and you can withdraw it at any time in Progress → Account.</p>`
+    } We ask for your permission before the first one, and you can withdraw it at any time in Progress → Account.</p>`
     : `<p>Photo food logging is currently turned off. If we turn it on, the app will ask for your permission before any photo is sent, and this policy will be updated first.</p>`;
 
   const coach = getCoach();
@@ -81,6 +81,7 @@ export function privacyPage() {
   <li><strong>AI coach chats:</strong> the messages you send to the coach and its replies.</li>
   <li><strong>Phone use at night (Android, only if you turn it on):</strong> for each night, the minutes your screen was on, how many times you picked up your phone, and your longest phone-free stretch.</li>
   <li><strong>Camera and photos:</strong> used only when you scan a barcode or photograph a meal. Barcode scanning happens on your phone. Meal photos are covered below. Progress photos you take of yourself are stored only on your phone and are never uploaded to us.</li>
+  <li><strong>Microphone:</strong> used only while you record what you ate with the mic button. Voice recordings are covered below, with meal photos, and are deleted from your phone once they have been sent.</li>
 </ul>
 <p>We do not collect your location, contacts or advertising identifiers, we do not show ads, and we do not sell your data.</p>
 
@@ -105,7 +106,7 @@ export function privacyPage() {
 
 <h3>AI coach</h3>
 ${coachSection}
-<h3>Meal photos</h3>
+<h3>Meal photos, descriptions and voice recordings</h3>
 ${photoSection}
 <h3>Foods you add with a barcode</h3>
 <p>If you add a packaged food from its label and include its barcode, that food (name, brand and nutrition values) becomes available to other LiftIQ users who scan the same barcode. It is never linked to your name or account. Foods you add without a barcode are visible only to you.</p>
@@ -156,7 +157,7 @@ export function termsPage() {
 <p>LiftIQ gives general fitness and nutrition information. It is not medical advice and does not diagnose or treat any condition. Calorie targets, food values, workout suggestions, readiness scores and AI coach answers are estimates and may be wrong. Talk to a doctor before starting a new diet or training plan, especially if you are pregnant, have a medical condition, or have a history of eating disorders. Stop exercising and get help if you feel pain, dizziness or chest discomfort. You train at your own risk.</p>
 
 <h2>AI features</h2>
-<p>The AI coach and photo food logging use automated systems that can make mistakes, including wrong foods, portions or nutrition values. Check results before relying on them.</p>
+<p>The AI coach and AI food logging (photo, text and voice) use automated systems that can make mistakes, including wrong foods, portions or nutrition values. Check results before relying on them.</p>
 
 <h2>Acceptable use</h2>
 <p>Don't misuse LiftIQ: don't break the law with it, try to access other people's accounts or data, interfere with or overload the service, reverse-engineer it, or add false or harmful food information. We may suspend or close accounts that do.</p>

@@ -106,7 +106,7 @@ export interface User {
 
 export interface PhotoEstimate { kcal: number; protein: number; carbs: number; fat: number; fiber: number }
 export interface PhotoItem { name: string; grams: number; confidence: "high" | "medium" | "low"; food: Food | null; estimate: PhotoEstimate }
-export interface PhotoStatus { enabled: boolean; provider: string; sharesForTraining: boolean; consent: boolean; remaining: number; dailyLimit: number }
+export interface PhotoStatus { enabled: boolean; voice?: boolean; provider: string; sharesForTraining: boolean; consent: boolean; remaining: number; dailyLimit: number }
 
 export interface MicroTarget { amount: number; unit: string; kind: "min" | "max"; label: string }
 export interface Targets {

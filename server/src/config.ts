@@ -18,9 +18,9 @@ export const config = {
   /** Photo food logging: "gemini", "anthropic" or "off". Only the photo is sent, never the user's other data. */
   photoProvider: (process.env.PHOTO_PROVIDER?.trim() || "gemini") as "gemini" | "anthropic" | "off",
   geminiKey: process.env.GEMINI_API_KEY?.trim() || "",
-  geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash",
-  /** Gemini model for the coach. Defaults to the photo model; a "flash-lite" model has higher free limits. */
-  coachGeminiModel: process.env.COACH_GEMINI_MODEL?.trim() || process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash",
+  geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+  /** Gemini model for the coach. Flash-lite replies in a couple of seconds; on the free tier the bigger flash models often time out. */
+  coachGeminiModel: process.env.COACH_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   /** Free tier: Google may use photos and coach chats to improve its products. Set to false once billing is on. */
   geminiFreeTier: (process.env.GEMINI_FREE_TIER ?? "true").trim() !== "false",
   photoClaudeModel: process.env.PHOTO_CLAUDE_MODEL?.trim() || "claude-opus-5-5",

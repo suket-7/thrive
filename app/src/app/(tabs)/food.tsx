@@ -122,6 +122,7 @@ export default function FoodTab() {
               right={
                 <Row style={{ gap: 2 }}>
                   <IconButton icon="flash-outline" label={`Quick add calories to ${m.label}`} color={colors.muted} size={20} onPress={() => setQuickMeal(m.key)} />
+                  <IconButton icon="mic-outline" label={`Say what you had for ${m.label}`} color={colors.muted} size={20} onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}&voice=1`)} />
                   <IconButton icon="camera-outline" label={`Log ${m.label} from a photo`} color={colors.muted} size={20} onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}`)} />
                   <IconButton icon="add" label={`Add food to ${m.label}`} filled size={20} onPress={() => router.push(`/food/add?meal=${m.key}&date=${date}`)} />
                 </Row>

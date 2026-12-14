@@ -43,7 +43,7 @@ export default function Progress() {
   }
   function revokePhoto() {
     api<{ user: User }>("PUT", "/me/photo-consent", { consent: false })
-      .then((r) => { setUser(r.user); toast("Photo logging will ask before it sends a photo again"); })
+      .then((r) => { setUser(r.user); toast("AI food logging is off. It will ask before sending anything again"); })
       .catch((e: Error) => toast(e.message, "error"));
   }
   function confirmLogout() {
@@ -205,7 +205,7 @@ export default function Progress() {
           {remindersSupported ? <ListRow icon="notifications-outline" label="Reminders" detail="Check-in, meals, water, workouts, rest timer" onPress={() => router.push("/reminders")} /> : null}
           <ListRow icon="lock-closed-outline" label="Change password" onPress={() => router.push("/change-password")} />
           {user?.aiConsent ? <ListRow icon="chatbubbles-outline" label="Stop sharing my data with the AI coach" onPress={revokeAi} /> : null}
-          {user?.photoConsent ? <ListRow icon="camera-outline" label="Stop sending food photos for recognition" onPress={revokePhoto} /> : null}
+          {user?.photoConsent ? <ListRow icon="camera-outline" label="Stop sending food photos, text and voice to AI" onPress={revokePhoto} /> : null}
           <ListRow icon="log-out-outline" label="Log out" onPress={confirmLogout} />
           <ListRow icon="phone-portrait-outline" label="Log out of all devices" detail="If you lost a phone" onPress={confirmLogoutEverywhere} />
         </View>

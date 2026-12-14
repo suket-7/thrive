@@ -38,7 +38,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow LiftIQ to use your camera to scan food barcodes and photograph your meals."
+          "cameraPermission": "Allow LiftIQ to use your camera to scan food barcodes and photograph your meals.",
+          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate."
         }
       ],
       [
@@ -46,7 +47,7 @@
         {
           "photosPermission": "Allow LiftIQ to open photos of your meals so it can log the food in them.",
           "cameraPermission": "Allow LiftIQ to use your camera to scan food barcodes and photograph your meals.",
-          "microphonePermission": false
+          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate."
         }
       ],
       [
@@ -79,7 +80,16 @@
           }
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-status-bar",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset"
     ],
     "scheme": "liftiq",
     "extra": {
