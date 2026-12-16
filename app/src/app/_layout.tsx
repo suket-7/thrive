@@ -1,7 +1,8 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/lib/auth";
-import { colors } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
+import { PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, useFonts } from "@expo-google-fonts/plus-jakarta-sans";
 import { ToastProvider } from "@/lib/toast";
 import { useEffect } from "react";
 import { startOutbox } from "@/lib/outbox";
@@ -9,6 +10,9 @@ import { startOutbox } from "@/lib/outbox";
 export default function RootLayout() {
   // Send changes made without internet whenever the connection is back.
   useEffect(() => startOutbox(), []);
+  // Wait for the heading font so text doesn't jump; if it fails to load, carry on with the phone's font.
+  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
+  if (!fontsLoaded && !fontError) return null;
   return (
     <AuthProvider>
       <ToastProvider>
@@ -17,7 +21,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: colors.bg },
             headerTintColor: colors.text,
-            headerTitleStyle: { fontWeight: "700" },
+            headerTitleStyle: { fontFamily: fonts.heading },
             headerShadowVisible: false,
             contentStyle: { backgroundColor: colors.bg },
             animation: "slide_from_right",
@@ -27,6 +31,10 @@ export default function RootLayout() {
           <Stack.Screen name="login" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="onboarding" options={{ title: "Set up your plan", headerBackVisible: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
+          <Stack.Screen name="day" options={{ title: "Today's plan" }} />
+          <Stack.Screen name="settings" options={{ title: "Account & settings" }} />
+          <Stack.Screen name="history" options={{ title: "Workout history" }} />
+          <Stack.Screen name="my-workouts" options={{ title: "My workouts" }} />
           <Stack.Screen name="workout/[id]" options={{ title: "Workout", headerBackTitle: "Back" }} />
           <Stack.Screen name="food/add" options={{ title: "Add food", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="food/scan" options={{ title: "Scan barcode", presentation: "modal", animation: "slide_from_bottom" }} />

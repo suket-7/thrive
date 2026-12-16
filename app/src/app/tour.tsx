@@ -4,7 +4,7 @@ import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Animated, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ExerciseFigure } from "@/components/ExerciseFigure";
-import { Bar, Button, Glow, IconBadge, LineChart, Ring, Row, T } from "@/components/ui";
+import { Bar, Button, IconBadge, LineChart, Ring, Row, T } from "@/components/ui";
 import { api, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
@@ -27,7 +27,7 @@ function slides(name: string): Slide[] {
         "Here's a one-minute tour of how it all works",
       ],
       art: () => (
-        <View style={{ width: 120, height: 120, borderRadius: 36, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", shadowColor: colors.primary, shadowOpacity: 0.6, shadowRadius: 30, elevation: 12 }}>
+        <View style={{ width: 120, height: 120, borderRadius: 36, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="barbell" size={64} color={colors.onPrimary} />
         </View>
       ),
@@ -37,8 +37,8 @@ function slides(name: string): Slide[] {
       title: "Start every day on Today",
       points: [
         "Your readiness score shows how recovered you are, from sleep, soreness and recent training",
-        "See the calories and protein you have left for the day",
-        "Today's workout is waiting, with the weights to lift",
+        "One clear next step, with your calories left and steps",
+        "Tap Full plan for everything else about your day",
       ],
       tip: "Do the 10-second morning check-in for an accurate score",
       art: () => (
@@ -128,9 +128,9 @@ function slides(name: string): Slide[] {
       title: "Ask your AI coach",
       points: [
         "Questions about training, diet or recovery, answered using your own data",
-        "Find it on Today: tap \"Ask the AI coach\"",
+        "Find it on Today: tap the chat button at the top",
       ],
-      tip: "You can replay this tour any time from Progress → Help",
+      tip: "You can replay this tour any time from Progress → Account & settings",
       art: (w) => (
         <View style={{ gap: 8, width: Math.min(300, w - 60) }}>
           <View style={{ alignSelf: "flex-end", maxWidth: "85%", padding: 12, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: colors.primaryDark }}>
@@ -185,7 +185,6 @@ export default function Tour() {
 
   return (
     <View style={{ flex: 1, width: "100%", overflow: "hidden", backgroundColor: colors.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 12 }}>
-      <Glow color={slideColor} size={width * 1.3} opacity={0.22} style={{ top: -width * 0.45, left: -width * 0.15 }} />
 
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, height: 48 }}>
         <T variant="small" color={colors.faint}>{index + 1} of {list.length}</T>

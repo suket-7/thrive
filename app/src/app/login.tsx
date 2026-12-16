@@ -2,14 +2,14 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Animated, KeyboardAvoidingView, Platform, View } from "react-native";
-import { Button, FadeIn, Glow, Input, Row, Screen, T } from "@/components/ui";
+import { Button, FadeIn, IconBadge, IconButton, Input, Row, Screen, T } from "@/components/ui";
 import { API_URL } from "@/lib/api";
 import { useAuth, type NeedsVerification } from "@/lib/auth";
 import { suggestEmail } from "@/lib/email";
 import { openUrl, PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
 
 /** The app's mark: springs in when the screen opens. */
 function Logo() {
@@ -36,7 +36,7 @@ const PERKS: { icon: "barbell-outline" | "restaurant-outline" | "pulse-outline";
 
 export default function Login() {
   const { login, register, verifyEmail } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("register");
+  const [mode, setMode] = useState<"welcome" | "login" | "register">("welcome");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -112,28 +112,38 @@ export default function Login() {
     );
   }
 
+  if (mode === "welcome") {
+    return (
+      <Screen>
+        <View style={{ marginTop: 56, gap: 20 }}>
+          <Logo />
+          <T variant="h1" style={{ fontSize: 42, lineHeight: 50 }}>Lift smarter.{"\n"}Eat better.{"\n"}<T style={{ fontSize: 42, lineHeight: 50, fontFamily: fonts.display }} color={colors.primary}>Recover fully.</T></T>
+          <T color={colors.muted}>LiftIQ is your training, food and recovery coach, built for Indian lifters.</T>
+        </View>
+        <View style={{ gap: 16, marginVertical: 20 }}>
+          {PERKS.map((p, n) => (
+            <FadeIn key={p.text} delay={250 + n * 120}>
+              <Row style={{ gap: 14 }}>
+                <IconBadge icon={p.icon} />
+                <T style={{ flex: 1 }}>{p.text}</T>
+              </Row>
+            </FadeIn>
+          ))}
+        </View>
+        <Button title="Get started" onPress={() => setMode("register")} />
+        <Button title="I already have an account" variant="secondary" onPress={() => setMode("login")} />
+      </Screen>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen>
-        <View style={{ marginTop: 64, marginBottom: 8, gap: 12 }}>
-          <Glow color={colors.primary} size={420} opacity={0.22} style={{ top: -200, left: -150 }} />
-          <Glow color={colors.accent} size={300} opacity={0.12} style={{ top: -80, right: -170 }} />
-          <Logo />
-          <T variant="h1" style={{ fontSize: 34 }}>Lift<T variant="h1" style={{ fontSize: 34 }} color={colors.primary}>IQ</T></T>
-          <T color={colors.muted}>Train, eat and recover with science. Built for Indian lifters.</T>
+        <View style={{ marginTop: 40, marginBottom: 8, gap: 8 }}>
+          <IconButton icon="arrow-back" label="Back" onPress={() => { setMode("welcome"); setError(null); }} style={{ backgroundColor: colors.card }} />
+          <T variant="h1" style={{ marginTop: 12 }}>{mode === "register" ? "Create your account" : "Welcome back"}</T>
+          <T color={colors.muted}>{mode === "register" ? "It takes under a minute." : "Log in to carry on."}</T>
         </View>
-        {mode === "register" ? (
-          <View style={{ gap: 10, marginBottom: 8 }}>
-            {PERKS.map((p, i) => (
-              <FadeIn key={p.text} delay={250 + i * 90}>
-                <Row style={{ gap: 12 }}>
-                  <Ionicons name={p.icon} size={20} color={colors.primary} />
-                  <T variant="small" color={colors.text} style={{ flex: 1 }}>{p.text}</T>
-                </Row>
-              </FadeIn>
-            ))}
-          </View>
-        ) : null}
         {mode === "register" ? <Input label="Name" value={name} onChangeText={setName} placeholder="Your name" autoCapitalize="words" /> : null}
         <Input label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <Input label="Password" value={password} onChangeText={setPassword} placeholder={mode === "register" ? "At least 8 characters" : "Password"} secureTextEntry autoComplete={mode === "register" ? "new-password" : "current-password"} />

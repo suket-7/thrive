@@ -54,7 +54,7 @@ export function privacyPage() {
       sharesForTraining()
         ? ` <strong>Google may use these photos, descriptions and recordings to improve its products</strong>, and human reviewers at Google may see or hear them. The app tells you this before you first use it.`
         : ""
-    } We ask for your permission before the first one, and you can withdraw it at any time in Progress → Account.</p>`
+    } We ask for your permission before the first one, and you can withdraw it at any time in Progress → Account & settings.</p>`
     : `<p>Photo food logging is currently turned off. If we turn it on, the app will ask for your permission before any photo is sent, and this policy will be updated first.</p>`;
 
   const coach = getCoach();
@@ -63,7 +63,7 @@ export function privacyPage() {
         coachSharesForTraining()
           ? ` <strong>Google may use these chats and data to improve its products</strong>, and human reviewers at Google may read them. The app tells you this before you start.`
           : ""
-      } The app asks for your permission before the coach reads your data, and you can withdraw it at any time in Progress → Account. If the AI service is busy, the coach answers from your data on our own server instead.</p>`
+      } The app asks for your permission before the coach reads your data, and you can withdraw it at any time in Progress → Account & settings. If the AI service is busy, the coach answers from your data on our own server instead.</p>`
     : `<p>The AI coach currently writes its answers on our own server from your data; nothing is sent to an outside AI company. If we switch to an outside AI provider, the app will ask for your permission first and this policy will be updated.</p>`;
 
   return page("Privacy policy", `
@@ -124,8 +124,8 @@ ${photoSection}
 <h2>Your rights and choices</h2>
 <ul>
   <li><strong>Access and correct:</strong> see and edit your profile and logs in the app, or ask us for a copy of your data.</li>
-  <li><strong>Delete:</strong> delete your account in the app (Progress → Delete account). This permanently erases your profile, logs, saved workouts, recipes, saved meals, coach chats and the foods you added without a barcode, straight away.</li>
-  <li><strong>Withdraw consent:</strong> turn off the AI coach or photo logging in Progress → Account, or delete your account.</li>
+  <li><strong>Delete:</strong> delete your account in the app (Progress → Account & settings → Delete account). This permanently erases your profile, logs, saved workouts, recipes, saved meals, coach chats and the foods you added without a barcode, straight away.</li>
+  <li><strong>Withdraw consent:</strong> turn off the AI coach or photo logging in Progress → Account & settings, or delete your account.</li>
   <li><strong>Complain:</strong> contact us below. If you're not satisfied with our answer, you may complain to the Data Protection Board of India.</li>
   <li><strong>Nominate:</strong> you may name someone to exercise these rights for you if you die or become unable to, by emailing us.</li>
 </ul>

@@ -1,7 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button, Card, CardHeader, IconButton, Row } from "@/components/ui";
+import { Card, CardHeader, IconButton, Row } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { colors } from "@/lib/theme";
@@ -51,24 +50,21 @@ export function WaterCard({ date, ml: initialMl, goal: initialGoal, onChange }: 
     }
   }
 
-  const glasses = Math.min(16, Math.ceil(goal / GLASS));
   const filled = Math.floor(ml / GLASS);
   const litres = (n: number) => (n / 1000).toFixed(n % 1000 === 0 ? 0 : n % 100 === 0 ? 1 : 2).replace(/\.?0+$/, "");
 
   return (
-    <Card>
+    <Card style={{ paddingVertical: 14 }}>
       <CardHeader icon="water" color={WATER} title="Water" subtitle={`${litres(ml)} of ${litres(goal)} L · ${filled} glass${filled === 1 ? "" : "es"}`}
-        right={<IconButton icon="remove" label="Remove a glass" color={colors.muted} size={18} disabled={ml <= 0} onPress={() => void add(-GLASS)} style={{ backgroundColor: colors.cardAlt }} />} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} accessible accessibilityLabel={`${filled} of ${glasses} glasses`}>
-        {Array.from({ length: glasses }, (_, i) => (
-          <Ionicons key={i} name={i < filled ? "water" : "water-outline"} size={22} color={i < filled ? WATER : colors.border} />
-        ))}
+        right={
+          <Row>
+            <IconButton icon="remove" label="Remove a glass" color={colors.muted} size={20} disabled={ml <= 0} onPress={() => void add(-GLASS)} style={{ backgroundColor: colors.cardAlt }} />
+            <IconButton icon="add" label="Add a glass (250 ml)" color={WATER} size={22} onPress={() => void add(GLASS)} style={{ backgroundColor: colors.cardAlt }} />
+          </Row>
+        } />
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
+        <View style={{ width: `${goal > 0 ? Math.min(100, (ml / goal) * 100) : 0}%`, height: "100%", backgroundColor: WATER }} />
       </View>
-      <Row>
-        <View style={{ flex: 1 }}>
-          <Button title="Glass (250 ml)" icon="add" variant="secondary" onPress={() => void add(GLASS)} />
-        </View>
-      </Row>
     </Card>
   );
 }

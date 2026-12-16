@@ -1,27 +1,26 @@
 export const colors = {
-  bg: "#080B10",
-  /** Frosted-glass cards: see-through, so the soft coloured light behind each screen shows through. */
-  card: "rgba(24, 32, 44, 0.58)",
-  /** Fields, chips and rows inside a card: a light wash over the glass. */
-  cardAlt: "rgba(255, 255, 255, 0.06)",
-  border: "rgba(255, 255, 255, 0.09)",
-  /** The lit top edge of a glass card. */
-  highlight: "rgba(255, 255, 255, 0.16)",
-  /** Solid panels that sit over other content (tab bar, sheets, dialogs, input bars), so nothing shows through. */
-  surface: "#111720",
-  surfaceBorder: "#222C3A",
-  text: "#E8EEF5",
-  muted: "#8B97A6",
-  faint: "#5A6676",
+  bg: "#0A0C10",
+  /** Solid cards: flat and quiet, so the content stands out rather than the box. */
+  card: "#14171E",
+  /** Fields, chips and rows inside a card. */
+  cardAlt: "#1E222B",
+  border: "#262B36",
+  /** Solid panels that sit over other content (tab bar, sheets, dialogs, input bars). */
+  surface: "#101318",
+  surfaceBorder: "#262B36",
+  text: "#F5F7FA",
+  muted: "#A8B0BD",
+  /** Hints and inactive icons. Still readable on a card (above 4.5:1). */
+  faint: "#848D9C",
   primary: "#4ADE80",
   primaryDark: "#166534",
   /** Tinted background behind green highlights. */
-  primarySoft: "rgba(74, 222, 128, 0.12)",
+  primarySoft: "rgba(74, 222, 128, 0.14)",
   /** Text on top of the green primary color. */
-  onPrimary: "#05210F",
+  onPrimary: "#04220F",
   /** Dims the screen behind sheets and dialogs. */
-  overlay: "rgba(3, 6, 10, 0.55)",
-  accent: "#60A5FA",
+  overlay: "rgba(3, 5, 8, 0.65)",
+  accent: "#7DB4FF",
   warn: "#FBBF24",
   danger: "#F87171",
   protein: "#F472B6",
@@ -29,21 +28,24 @@ export const colors = {
   fat: "#FBBF24",
 };
 
-/** One colour per area of the app, so each section is recognisable at a glance. */
+/** The app uses one accent. The names stay so each screen can still say which area it belongs to. */
 export const section = {
-  today: "#4ADE80",
-  train: "#4ADE80",
-  food: "#FBBF24",
-  recovery: "#60A5FA",
-  progress: "#F472B6",
-  coach: "#A78BFA",
+  today: colors.primary,
+  train: colors.primary,
+  food: colors.primary,
+  recovery: colors.primary,
+  progress: colors.primary,
+  coach: colors.primary,
 };
 
-/** Gradient colour pairs (start → end). Highlighted cards use Card's `tint` instead. */
-export const gradients = {
-  /** Main buttons: green into teal. */
-  primary: ["#4ADE80", "#2DD4BF"] as const,
+/** Heading typeface (loaded in the root layout). Body text uses the phone's own font. */
+export const fonts = {
+  heading: "PlusJakartaSans_700Bold",
+  display: "PlusJakartaSans_800ExtraBold",
 };
+
+/** Corner sizes: cards, controls inside them, and small tags. */
+export const radius = { card: 24, control: 16, tag: 12 };
 
 export const bandColor = (band?: string) =>
   band === "high" ? colors.primary : band === "low" ? colors.danger : colors.warn;

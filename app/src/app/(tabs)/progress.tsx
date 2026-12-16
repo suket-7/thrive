@@ -1,21 +1,19 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Platform, ScrollView, useWindowDimensions, View } from "react-native";
-import { BarChart, Button, Card, CardHeader, Chips, EmptyState, Input, LineChart, ListRow, Row, Screen, T } from "@/components/ui";
-import { api, type User, type WeightPoint } from "@/lib/api";
+import { Platform, ScrollView, useWindowDimensions } from "react-native";
+import { BarChart, Button, Card, CardHeader, Chips, Disclosure, EmptyState, Input, LineChart, Menu, MenuRow, Row, Screen, T } from "@/components/ui";
+import { api, type WeightPoint } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { HEALTH_NOTICE, openUrl, PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from "@/lib/legal";
 import { localDate, shortDay, shiftDate, weekdayShort } from "@/lib/date";
 import { syncSteps } from "@/lib/steps";
 import { colors, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { send } from "@/lib/outbox";
 import { useApi } from "@/lib/useApi";
-import { StreaksCard, WeekCard, type Summary } from "@/components/WeekSummary";
-import { MeasurementsCard, PhotosCard, VolumeCard } from "@/components/ProgressExtras";
+import { WeekCard, type Summary } from "@/components/WeekSummary";
+import { MeasurementsCard, VolumeCard } from "@/components/ProgressExtras";
 import { SyncStatus } from "@/components/SyncStatus";
-import { remindersSupported } from "@/lib/reminders";
+import { photosSupported } from "@/lib/photos";
 
 interface WeightResponse { points: WeightPoint[]; weeklyRate: number | null; latest: WeightPoint | null; goal?: string }
 interface Lift { exerciseId: string; name: string; e1rm: number; sessions: number }
@@ -32,35 +30,12 @@ function rateMessage(rate: number | null, kg: number | undefined, goal?: string)
 export default function Progress() {
   const date = localDate();
   const { width } = useWindowDimensions();
-  const chartW = width - 66;
-  const { user, logout, logoutEverywhere, setUser } = useAuth();
+  const chartW = width - 82;
+  const { user } = useAuth();
+  // Home can ask for a section to be open already (e.g. tapping the step count).
+  const { open } = useLocalSearchParams<{ open?: string }>();
   const toast = useToast();
 
-  function revokeAi() {
-    api<{ user: User }>("PUT", "/me/ai-consent", { consent: false })
-      .then((r) => { setUser(r.user); toast("The AI coach will ask before it reads your data again"); })
-      .catch((e: Error) => toast(e.message, "error"));
-  }
-  function revokePhoto() {
-    api<{ user: User }>("PUT", "/me/photo-consent", { consent: false })
-      .then((r) => { setUser(r.user); toast("AI food logging is off. It will ask before sending anything again"); })
-      .catch((e: Error) => toast(e.message, "error"));
-  }
-  function confirmLogout() {
-    Alert.alert("Log out?", "You can log back in any time with your email and password.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: () => void logout().then(() => router.replace("/login")) },
-    ]);
-  }
-  function confirmLogoutEverywhere() {
-    Alert.alert("Log out of all devices?", "Use this if you lost a phone or think someone else is using your account. You'll need to log in again on every device, including this one.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Log out everywhere", style: "destructive",
-        onPress: () => void logoutEverywhere().then(() => router.replace("/login")).catch((e: Error) => toast(e.message, "error")),
-      },
-    ]);
-  }
   const weight = useApi<WeightResponse>(`/weight?date=${date}&days=60`);
   const steps = useApi<{ days: { date: string; steps: number }[] }>(`/steps?date=${date}`);
   const lifts = useApi<{ lifts: Lift[] }>("/stats/lifts");
@@ -117,9 +92,6 @@ export default function Progress() {
   return (
     <Screen refreshing={weight.loading} onRefresh={() => { void weight.reload(); void steps.reload(); void lifts.reload(); void summary.reload(); }}>
       <SyncStatus stale={weight.stale} />
-      {summary.data ? <WeekCard s={summary.data} /> : null}
-      {summary.data ? <StreaksCard s={summary.data} /> : null}
-
       <Card>
         <CardHeader icon="scale" color={section.progress} title="Body weight"
           subtitle={weight.data?.weeklyRate != null ? `${weight.data.weeklyRate > 0 ? "+" : ""}${weight.data.weeklyRate.toFixed(2)} kg per week` : "Trend from your weigh-ins"}
@@ -143,22 +115,10 @@ export default function Progress() {
         </Row>
       </Card>
 
-<MeasurementsCard />
-      <PhotosCard />
+      {summary.data ? <WeekCard s={summary.data} /> : null}
 
-      <Card>
-        <CardHeader icon="footsteps" color={section.today} title="Steps" subtitle={`Last 7 days · goal ${(user?.profile?.stepGoal ?? 8000).toLocaleString()}`}
-          right={Platform.OS === "ios" ? <Button title="Sync" icon="sync" variant="ghost" style={{ height: 34, paddingHorizontal: 8 }} onPress={sync} /> : undefined} />
-        <BarChart width={chartW} values={last7.map((d) => stepsByDate.get(d) ?? 0)} labels={last7.map((d) => weekdayShort(d))} goal={user?.profile?.stepGoal ?? 8000} color={section.today} />
-        <Row>
-          <Input style={{ flex: 1, minWidth: 140 }} placeholder="Enter today's steps" value={stepInput} onChangeText={setStepInput} keyboardType="number-pad" />
-          <Button title="Save" variant="secondary" onPress={saveSteps} disabled={!stepInput} />
-        </Row>
-      </Card>
-
-      <Card>
-        <CardHeader icon="trending-up" color={section.progress} title="Strength" subtitle="Estimated 1-rep max per lift"
-          right={currentLift ? <Button title="History" variant="ghost" style={{ height: 32, paddingHorizontal: 6 }} onPress={() => router.push(`/exercise/${currentLift}`)} /> : undefined} />
+      <Disclosure icon="trending-up" title="Strength" subtitle="Estimated 1-rep max per lift">
+        {currentLift ? <Button title="Lift history" variant="ghost" style={{ height: 36 }} onPress={() => router.push(`/exercise/${currentLift}`)} /> : null}
         {lifts.data?.lifts.length ? (
           <>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -175,54 +135,30 @@ export default function Progress() {
             ) : null}
           </>
         ) : <EmptyState icon="trending-up" title="No lifts tracked yet" text="Finish a workout and your estimated 1-rep max for each lift will be charted here." />}
-      </Card>
+      </Disclosure>
 
       <VolumeCard date={date} />
 
-      <Card onPress={() => router.push("/friends")} accessibilityLabel="Friends and trainer: leaderboard, invite code, your trainer">
-        <CardHeader icon="people" color={section.progress} title="Friends & trainer" subtitle="This week's leaderboard, your invite code, trainer mode"
-          right={<Ionicons name="chevron-forward" size={18} color={colors.faint} />} />
-      </Card>
-
-      <Card tint={section.coach} onPress={() => router.push("/review")} accessibilityLabel="Weekly review: your week in numbers and the one change for next week">
-        <CardHeader icon="sparkles" color={section.coach} title="Weekly review" subtitle="Your week in numbers, and the one change for next week"
-          right={<Ionicons name="chevron-forward" size={18} color={colors.faint} />} />
-      </Card>
-
-      <Card>
-        <Row style={{ gap: 12 }}>
-          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
-            <T variant="h2" color={colors.primary}>{(user?.name ?? "?").trim().charAt(0).toUpperCase()}</T>
-          </View>
-          <View style={{ flex: 1 }}>
-            <T variant="h3">{user?.name}</T>
-            <T variant="small" numberOfLines={1}>{user?.email}</T>
-          </View>
+      <Disclosure key={`steps-${open}`} defaultOpen={open === "steps"} icon="footsteps" title="Steps" subtitle={`Goal ${(user?.profile?.stepGoal ?? 8000).toLocaleString()} a day`}>
+        {Platform.OS === "ios" ? <Button title="Sync from phone" icon="sync" variant="ghost" onPress={sync} /> : null}
+        <BarChart width={chartW} values={last7.map((d) => stepsByDate.get(d) ?? 0)} labels={last7.map((d) => weekdayShort(d))} goal={user?.profile?.stepGoal ?? 8000} color={colors.primary} />
+        <Row>
+          <Input style={{ flex: 1, minWidth: 140 }} placeholder="Enter today's steps" value={stepInput} onChangeText={setStepInput} keyboardType="number-pad" />
+          <Button title="Save" variant="secondary" onPress={saveSteps} disabled={!stepInput} />
         </Row>
-        <View style={{ marginTop: 4 }}>
-          <ListRow first icon="create-outline" label="Edit profile & plan" detail="Goal, diet, training days, program" onPress={() => router.push("/onboarding")} />
-          <ListRow icon="fitness-outline" label="Health apps" detail="Health Connect or Apple Health: steps, sleep, heart rate" onPress={() => router.push("/health")} />
-          {remindersSupported ? <ListRow icon="notifications-outline" label="Reminders" detail="Check-in, meals, water, workouts, rest timer" onPress={() => router.push("/reminders")} /> : null}
-          <ListRow icon="lock-closed-outline" label="Change password" onPress={() => router.push("/change-password")} />
-          {user?.aiConsent ? <ListRow icon="chatbubbles-outline" label="Stop sharing my data with the AI coach" onPress={revokeAi} /> : null}
-          {user?.photoConsent ? <ListRow icon="camera-outline" label="Stop sending food photos, text and voice to AI" onPress={revokePhoto} /> : null}
-          <ListRow icon="log-out-outline" label="Log out" onPress={confirmLogout} />
-          <ListRow icon="phone-portrait-outline" label="Log out of all devices" detail="If you lost a phone" onPress={confirmLogoutEverywhere} />
-        </View>
-      </Card>
+      </Disclosure>
 
-      <Card>
-        <CardHeader icon="help-buoy" color={colors.accent} title="Help & legal" />
-        <View style={{ marginTop: 4 }}>
-          <ListRow first icon="compass-outline" label="Take the app tour again" onPress={() => router.push("/tour?replay=1")} />
-          {user?.isAdmin ? <ListRow icon="shield-checkmark-outline" label="Food review" detail="Check foods and reports" onPress={() => router.push("/admin/foods")} /> : null}
-          {SUPPORT_EMAIL ? <ListRow icon="mail-outline" label="Contact support" detail={SUPPORT_EMAIL} onPress={() => openUrl(`mailto:${SUPPORT_EMAIL}`)} /> : null}
-          {PRIVACY_URL ? <ListRow icon="shield-checkmark-outline" label="Privacy policy" onPress={() => openUrl(PRIVACY_URL)} /> : null}
-          {TERMS_URL ? <ListRow icon="document-text-outline" label="Terms of use" onPress={() => openUrl(TERMS_URL)} /> : null}
-          <ListRow danger icon="trash-outline" label="Delete account" detail="Permanently erases all your data" onPress={() => router.push("/delete-account")} />
-        </View>
-        <T variant="small" color={colors.faint}>{HEALTH_NOTICE}</T>
-      </Card>
+      <MeasurementsCard />
+
+      <Menu>
+        {photosSupported ? <MenuRow first icon="images" label="Progress photos" detail="Private to this phone" onPress={() => router.push("/photos")} /> : null}
+        <MenuRow first={!photosSupported} icon="flame" label="Streaks & badges"
+          detail={summary.data ? `${summary.data.badges.filter((b) => b.earned).length} of ${summary.data.badges.length} badges earned` : undefined}
+          onPress={() => router.push("/achievements")} />
+        <MenuRow icon="sparkles" label="Weekly review" detail="Your week in numbers" onPress={() => router.push("/review")} />
+        <MenuRow icon="people" label="Friends & trainer" detail="Leaderboard and invite code" onPress={() => router.push("/friends")} />
+        <MenuRow icon="settings" label="Account & settings" detail="Profile, reminders, privacy, log out" onPress={() => router.push("/settings")} />
+      </Menu>
     </Screen>
   );
 }

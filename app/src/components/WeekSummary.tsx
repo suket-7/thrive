@@ -1,8 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
 import type { ComponentProps } from "react";
 import { View } from "react-native";
-import { Card, CardHeader, Row, T } from "@/components/ui";
+import { Disclosure, Row, T } from "@/components/ui";
 import { colors, section } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -42,8 +41,7 @@ function Stat({ icon, color, label, value, compare }: { icon: IconName; color: s
 export function WeekCard({ s }: { s: Summary }) {
   const w = s.thisWeek, l = s.lastWeek;
   return (
-    <Card>
-      <CardHeader icon="calendar" color={colors.accent} title="This week" subtitle="Monday to today, compared with last week" />
+    <Disclosure icon="calendar" title="This week" subtitle="Compared with last week">
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
         <Stat icon="barbell" color={section.train} label="Workouts" value={`${w.workouts} · ${w.sets} sets`} compare={delta(w.workouts, l.workouts)} />
         <Stat icon="restaurant" color={section.food} label="Avg calories" value={w.avgKcal != null ? `${w.avgKcal.toLocaleString()} kcal` : "–"} compare={delta(w.avgKcal, l.avgKcal)} />
@@ -52,25 +50,7 @@ export function WeekCard({ s }: { s: Summary }) {
         <Stat icon="footsteps" color={section.today} label="Avg steps" value={w.avgSteps != null ? w.avgSteps.toLocaleString() : "–"} compare={delta(w.avgSteps, l.avgSteps)} />
         <Stat icon="water" color="#38BDF8" label="Water goal reached" value={`${w.waterDays} day${w.waterDays === 1 ? "" : "s"}`} compare={delta(w.waterDays, l.waterDays)} />
       </View>
-    </Card>
-  );
-}
-
-/** Streak numbers and the next badges, linking to the full list. */
-export function StreaksCard({ s }: { s: Summary }) {
-  const earned = s.badges.filter((b) => b.earned).length;
-  const next = s.badges.filter((b) => !b.earned).sort((a, b) => b.value / b.target - a.value / a.target).slice(0, 2);
-  return (
-    <Card onPress={() => router.push("/achievements")} accessibilityLabel={`Streaks and badges. ${earned} of ${s.badges.length} badges earned.`}>
-      <CardHeader icon="flame" color={colors.warn} title="Streaks & badges" subtitle={`${earned} of ${s.badges.length} badges earned`}
-        right={<Ionicons name="chevron-forward" size={18} color={colors.faint} />} />
-      <Row style={{ gap: 12 }}>
-        <StreakTile value={s.streaks.logging} label={plural(s.streaks.logging, "day", "days") + " logging food"} />
-        <StreakTile value={s.streaks.checkin} label={plural(s.streaks.checkin, "day", "days") + " of check-ins"} />
-        <StreakTile value={s.streaks.workoutWeeks} label={plural(s.streaks.workoutWeeks, "week", "weeks") + " training 2×+"} />
-      </Row>
-      {next.map((b) => <BadgeProgress key={b.id} b={b} />)}
-    </Card>
+    </Disclosure>
   );
 }
 

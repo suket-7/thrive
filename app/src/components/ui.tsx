@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, gradients, space } from "@/lib/theme";
+import { colors, fonts, radius, space } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -24,10 +24,10 @@ export function FadeIn({ children, delay = 0, style }: { children: ReactNode; de
   const anim = useState(() => new Animated.Value(reduced ? 1 : 0))[0];
   useEffect(() => {
     if (reduced) return anim.setValue(1);
-    Animated.timing(anim, { toValue: 1, duration: 320, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(anim, { toValue: 1, duration: 420, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [anim, delay, reduced]);
   return (
-    <Animated.View style={[style, { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}>
+    <Animated.View style={[style, { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }]}>
       {children}
     </Animated.View>
   );
@@ -76,20 +76,6 @@ function PressGlow({ glow, strength = 0.12, radius = 0 }: { glow: Animated.Value
       pointerEvents="none"
       style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: "#FFFFFF", opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, strength] }) }]}
     />
-  );
-}
-
-/**
- * The soft coloured light behind every screen. The glass cards are see-through, so this is what gives them depth.
- * Fixed in place: it doesn't scroll with the page.
- */
-export function Backdrop() {
-  return (
-    <View pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-      <Glow color={colors.primary} size={520} opacity={0.16} style={{ top: -260, right: -200 }} />
-      <Glow color="#A78BFA" size={480} opacity={0.12} style={{ top: 220, left: -260 }} />
-      <Glow color={colors.accent} size={520} opacity={0.1} style={{ bottom: -280, right: -180 }} />
-    </View>
   );
 }
 
@@ -158,7 +144,7 @@ export function Glow({ color = colors.primary, size = 260, opacity = 0.35, style
 /** A rounded, tinted square holding an icon: gives each section its colour. */
 export function IconBadge({ icon, color = colors.primary, size = 40 }: { icon: IconName; color?: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: color + "22", borderWidth: 1, borderColor: color + "40", alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: color + "1F", alignItems: "center", justifyContent: "center" }}>
       <Ionicons name={icon} size={size * 0.5} color={color} />
     </View>
   );
@@ -187,39 +173,33 @@ export function Screen({ children, refreshing, onRefresh, animate = true }: {
 }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Backdrop />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: 48 }}
+        contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.muted} colors={[colors.primary]} progressBackgroundColor={colors.surface} /> : undefined}
       >
         {animate
-          ? flatten(children).map(({ key, node }, i) => <FadeIn key={key} delay={Math.min(i, 8) * 45}>{node}</FadeIn>)
+          ? flatten(children).map(({ key, node }, i) => <FadeIn key={key} delay={Math.min(i, 6) * 70}>{node}</FadeIn>)
           : children}
       </ScrollView>
     </View>
   );
 }
 
-/**
- * The one card style used everywhere. `tint` makes a highlighted card: a soft wash of that one colour
- * over the card, with a matching border and glow (so colours inside a card never clash).
- */
+/** The one card style used everywhere. `tint` makes a highlighted card with a faint wash of that colour. */
 export function Card({ children, style, onPress, accessibilityLabel, tint }: {
   children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; tint?: string;
 }) {
-  const press = usePressScale(0.985);
+  const press = usePressScale(0.98);
   // Size and placement (flex, width, alignSelf) must apply to the outermost view, or side-by-side cards won't share a row.
   const flat = StyleSheet.flatten(style) ?? {};
   const outer: ViewStyle = { flex: flat.flex, width: flat.width, alignSelf: flat.alignSelf };
   const body = (
-    <View style={[styles.card, tint ? { borderColor: tint + "45" } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
-      {tint ? <Gradient from={tint} to={tint} fromOpacity={0.09} toOpacity={0} style={StyleSheet.absoluteFill} /> : null}
-      {tint ? <Glow color={tint} size={220} opacity={0.13} style={{ top: -110, right: -70 }} /> : null}
+    <View style={[styles.card, tint ? { backgroundColor: tint + "12", borderColor: tint + "38" } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
       {children}
-      {onPress ? <PressGlow glow={press.glow} strength={0.06} /> : null}
+      {onPress ? <PressGlow glow={press.glow} strength={0.05} /> : null}
     </View>
   );
   if (!onPress) return body;
@@ -255,6 +235,45 @@ export function ListRow({ icon, label, detail, onPress, danger, first }: {
       </Animated.View>
     </Pressable>
   );
+}
+
+/** A card that stays folded to its title until tapped, so a screen isn't a wall of details. */
+export function Disclosure({ icon, title, subtitle, children, defaultOpen = false }: {
+  icon: IconName; title: string; subtitle?: string; children: ReactNode; defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <Card>
+      <Tap onPress={() => { haptic.select(); setOpen((o) => !o); }} scaleTo={0.98}
+        accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}>
+        <CardHeader icon={icon} title={title} subtitle={subtitle}
+          right={<Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={colors.faint} />} />
+      </Tap>
+      {open ? <FadeIn style={{ gap: 10, marginTop: 6 }}>{children}</FadeIn> : null}
+    </Card>
+  );
+}
+
+/** A tappable row in a menu card: the way into a screen with more detail. */
+export function MenuRow({ icon, label, detail, onPress, first }: {
+  icon: IconName; label: string; detail?: string; onPress: () => void; first?: boolean;
+}) {
+  return (
+    <Tap onPress={() => { haptic.tap(); onPress(); }} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={detail ? `${label}. ${detail}` : label}
+      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: colors.border, opacity: pressed ? 0.7 : 1 })}>
+      <IconBadge icon={icon} size={40} />
+      <View style={{ flex: 1 }}>
+        <T variant="h3">{label}</T>
+        {detail ? <T variant="small" numberOfLines={1}>{detail}</T> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+    </Tap>
+  );
+}
+
+/** A card holding menu rows (tighter top and bottom than a normal card). */
+export function Menu({ children }: { children: ReactNode }) {
+  return <Card style={{ paddingVertical: 6, gap: 0 }}>{children}</Card>;
 }
 
 /** The standard top row of a card: coloured icon badge, title, optional subtitle, optional right-hand element. */
@@ -329,8 +348,8 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
   const off = disabled || loading;
   // A disabled main button turns plain grey rather than a faded gradient.
   const look = variant === "primary" && disabled ? "secondary" : variant;
-  const bg = look === "primary" ? colors.primary : look === "secondary" ? colors.cardAlt : "transparent";
-  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.accent : colors.text;
+  const bg = look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.cardAlt : "transparent";
+  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
   return (
     <Pressable
       onPress={() => { haptic.tap(); onPress(); }}
@@ -346,23 +365,17 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
       <Animated.View
         style={[
           styles.button, { backgroundColor: bg, opacity: disabled && variant !== "primary" ? 0.45 : 1, transform: [{ scale: press.scale }] },
-          look === "primary" && styles.primaryShadow,
-          look === "secondary" && { borderWidth: 1, borderColor: colors.border },
-          variant === "danger" && { borderWidth: 1, borderColor: "rgba(248, 113, 113, 0.35)" },
           style,
           { flex: undefined, width: undefined, alignSelf: undefined, marginTop: undefined },
         ]}
       >
-        {look === "primary" ? <Gradient from={gradients.primary[0]} to={gradients.primary[1]} angle="horizontal" style={[StyleSheet.absoluteFill, { borderRadius: 14 }]} /> : null}
-        {/* Glass sheen across the top half of the main button. */}
-        {look === "primary" ? <Gradient from="#FFFFFF" to="#FFFFFF" angle="vertical" fromOpacity={0.28} toOpacity={0} style={[StyleSheet.absoluteFill, { bottom: "50%", borderRadius: 14 }]} /> : null}
         {loading ? <ActivityIndicator color={fg} /> : (
           <Row style={{ gap: 8 }}>
             {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-            <Text style={{ color: fg, fontWeight: "700", fontSize: 16 }}>{title}</Text>
+            <Text style={{ color: fg, fontFamily: fonts.heading, fontSize: 16 }}>{title}</Text>
           </Row>
         )}
-        <PressGlow glow={press.glow} strength={look === "primary" ? 0.22 : 0.1} radius={14} />
+        <PressGlow glow={press.glow} strength={look === "primary" ? 0.2 : 0.08} radius={radius.control} />
       </Animated.View>
     </Pressable>
   );
@@ -455,7 +468,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   const press = usePressScale(0.94);
   return (
     <Pressable onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={label}>
-      <Animated.View style={[styles.chip, on && { backgroundColor: colors.primary, borderColor: colors.primary }, on && styles.selectedGlow, { transform: [{ scale: press.scale }] }]}>
+      <Animated.View style={[styles.chip, on && { backgroundColor: colors.primary, borderColor: colors.primary }, { transform: [{ scale: press.scale }] }]}>
         <Text style={{ color: on ? colors.onPrimary : colors.text, fontWeight: on ? "700" : "500" }}>{label}</Text>
       </Animated.View>
     </Pressable>
@@ -473,7 +486,7 @@ export function Rating({ label, value, onChange, low, high }: { label: string; v
           return (
             <Tap key={n} onPress={() => { haptic.select(); onChange(n); }} style={{ flex: 1 }} scaleTo={0.9}
               accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${label}: ${n}`}>
-              <View style={[{ height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.cardAlt }, on && styles.selectedGlow]}>
+              <View style={[{ height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.cardAlt }]}>
                 <Text style={{ color: on ? colors.onPrimary : colors.text, fontWeight: "700", fontSize: 16 }}>{n}</Text>
               </View>
             </Tap>
@@ -526,8 +539,7 @@ export function Loading({ error, onRetry }: { error?: string | null; onRetry?: (
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, padding: space.lg, gap: space.md }} accessibilityLabel="Loading" accessibilityRole="progressbar">
-      <Backdrop />
+    <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 }} accessibilityLabel="Loading" accessibilityRole="progressbar">
       <Skeleton height={120} />
       <Skeleton height={180} />
       <Skeleton height={90} />
@@ -537,7 +549,7 @@ export function Loading({ error, onRetry }: { error?: string | null; onRetry?: (
 }
 
 /** A grey block that gently pulses, standing in for content that's loading. */
-export function Skeleton({ height = 20, width = "100%", radius = 16 }: { height?: number; width?: ViewStyle["width"]; radius?: number }) {
+export function Skeleton({ height = 20, width = "100%", radius = 24 }: { height?: number; width?: ViewStyle["width"]; radius?: number }) {
   const reduced = useReducedMotion();
   const pulse = useState(() => new Animated.Value(0.5))[0];
   useEffect(() => {
@@ -597,7 +609,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
         <Animated.View
           accessibilityViewIsModal
           style={{
-            backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder, borderTopColor: colors.highlight,
+            backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder,
             padding: space.lg, paddingBottom: space.lg + insets.bottom, gap: space.md,
             transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }],
           }}
@@ -750,18 +762,15 @@ export function BarChart({ values, labels, goal, height = 140, width = 320, colo
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 22, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: colors.border, borderTopColor: colors.highlight, overflow: "hidden" },
-  h1: { color: colors.text, fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
-  h2: { color: colors.text, fontSize: 20, fontWeight: "700", letterSpacing: -0.2 },
-  h3: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  body: { color: colors.text, fontSize: 15, lineHeight: 21 },
-  small: { color: colors.muted, fontSize: 13, lineHeight: 18 },
-  label: { color: colors.muted, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6 },
-  button: { height: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
-  primaryShadow: { shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  input: { backgroundColor: colors.cardAlt, borderColor: colors.border, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, height: 50, color: colors.text, fontSize: 16 },
-  inputFocused: { borderColor: colors.primary, backgroundColor: "rgba(74, 222, 128, 0.06)", shadowColor: colors.primary, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
-  /** Selected chips and ratings glow softly in the primary colour. */
-  selectedGlow: { shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20, gap: 10, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
+  h1: { color: colors.text, fontFamily: fonts.display, fontSize: 30, lineHeight: 38, letterSpacing: -0.8 },
+  h2: { color: colors.text, fontFamily: fonts.heading, fontSize: 22, lineHeight: 29, letterSpacing: -0.4 },
+  h3: { color: colors.text, fontFamily: fonts.heading, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
+  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  small: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  label: { color: colors.muted, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
+  button: { height: 54, borderRadius: radius.control, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  input: { backgroundColor: colors.cardAlt, borderColor: colors.cardAlt, borderWidth: 1.5, borderRadius: radius.control, paddingHorizontal: 16, height: 54, color: colors.text, fontSize: 16 },
+  inputFocused: { borderColor: colors.primary },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardAlt },
 });

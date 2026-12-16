@@ -6,26 +6,23 @@ import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, section } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
-/** Tab icon: outline when idle; filled, coloured and on a soft glowing pill when selected, with a small bounce. */
-const icon = (name: string, tint: string) =>
+/** Tab icon: outline when idle; filled and coloured when selected, with a small bounce. */
+const icon = (name: string) =>
   function TabIcon({ focused }: { focused: boolean }) {
     const reduced = useReducedMotion();
     const scale = useState(() => new Animated.Value(1))[0];
     useEffect(() => {
       if (!focused || reduced) return;
-      scale.setValue(0.8);
+      scale.setValue(0.75);
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 14 }).start();
     }, [focused, reduced, scale]);
     return (
-      <Animated.View style={{
-        width: 44, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", transform: [{ scale }],
-        backgroundColor: focused ? tint + "24" : "transparent", borderWidth: 1, borderColor: focused ? tint + "40" : "transparent",
-      }}>
-        <Ionicons name={(focused ? name : `${name}-outline`) as IconName} color={focused ? tint : colors.faint} size={18} />
+      <Animated.View style={{ height: 24, justifyContent: "center", transform: [{ scale }] }}>
+        <Ionicons name={(focused ? name : `${name}-outline`) as IconName} color={focused ? colors.primary : colors.faint} size={21} />
       </Animated.View>
     );
   };
@@ -46,19 +43,21 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: "800", fontSize: 20 },
+        headerTitleStyle: { fontFamily: fonts.display, fontSize: 26 },
+        headerTitleAlign: "left",
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.highlight, borderTopWidth: 1 },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, borderTopWidth: 1 },
+        tabBarActiveTintColor: colors.primary,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
         tabBarInactiveTintColor: colors.faint,
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Today", headerShown: false, tabBarActiveTintColor: section.today, tabBarIcon: icon("today", section.today) }} />
-      <Tabs.Screen name="train" options={{ title: "Train", tabBarActiveTintColor: section.train, tabBarIcon: icon("barbell", section.train) }} />
-      <Tabs.Screen name="food" options={{ title: "Food", tabBarActiveTintColor: section.food, tabBarIcon: icon("restaurant", section.food) }} />
-      <Tabs.Screen name="recovery" options={{ title: "Recovery", tabBarActiveTintColor: section.recovery, tabBarIcon: icon("battery-charging", section.recovery) }} />
-      <Tabs.Screen name="progress" options={{ title: "Progress", tabBarActiveTintColor: section.progress, tabBarIcon: icon("trending-up", section.progress) }} />
+      <Tabs.Screen name="index" options={{ title: "Today", headerShown: false, tabBarIcon: icon("today") }} />
+      <Tabs.Screen name="train" options={{ title: "Train", tabBarIcon: icon("barbell") }} />
+      <Tabs.Screen name="food" options={{ title: "Food", tabBarIcon: icon("restaurant") }} />
+      <Tabs.Screen name="recovery" options={{ title: "Recovery", tabBarIcon: icon("battery-charging") }} />
+      <Tabs.Screen name="progress" options={{ title: "Progress", tabBarIcon: icon("trending-up") }} />
     </Tabs>
   );
 }

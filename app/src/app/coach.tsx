@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Animated, Easing, FlatList, KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Backdrop, Button, Card, Chips, FadeIn, T, Tap } from "@/components/ui";
+import { Button, Card, Chips, FadeIn, T, Tap } from "@/components/ui";
 import { api, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { openUrl, PRIVACY_URL } from "@/lib/legal";
@@ -97,7 +97,6 @@ export default function Coach() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
-      <Backdrop />
       <FlatList
         ref={list}
         data={messages}
@@ -115,7 +114,7 @@ export default function Coach() {
                 <T variant="small">
                   To answer, LiftIQ sends your messages and a summary of your data (profile, workouts, food, sleep, steps and weight) to {sharedWith || "an outside AI provider"}.
                   {sharesForTraining ? " Google may use these chats to improve its products, and its human reviewers may read them, so don't share anything you want kept private." : ""}
-                  {" "}You can turn this off any time in Progress → Account.
+                  {" "}You can turn this off any time in Progress → Account & settings.
                 </T>
                 <Button title="Allow and continue" onPress={() => void setConsent(true)} loading={consenting} />
                 {PRIVACY_URL ? <Button title="Read the privacy policy" variant="ghost" onPress={() => openUrl(PRIVACY_URL)} /> : null}
@@ -136,7 +135,7 @@ export default function Coach() {
         )}
         ListFooterComponent={sending ? <Typing /> : undefined}
       />
-      {needsConsent ? null : <View style={{ flexDirection: "row", gap: 8, padding: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.highlight, backgroundColor: colors.surface }}>
+      {needsConsent ? null : <View style={{ flexDirection: "row", gap: 8, padding: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface }}>
         <TextInput
           value={text}
           onChangeText={setText}

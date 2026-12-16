@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, AppState, View } from "react-native";
-import { Button, Card, CardHeader, ListRow, Row, T } from "@/components/ui";
+import { Button, Disclosure, ListRow, Row, T } from "@/components/ui";
 import {
   hasUsageAccess, isNightPhoneOn, lastNightPhone, nightPhoneSupported, openUsageAccessSettings, setNightPhone, syncNightPhone, type NightPhone,
 } from "@/lib/nightPhone";
-import { colors, section } from "@/lib/theme";
+import { colors } from "@/lib/theme";
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
@@ -65,22 +65,19 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
 
   if (!on) {
     return (
-      <Card>
-        <CardHeader icon="phone-portrait" color={section.recovery} title="Phone at night" subtitle="Scrolling reels at 2 am isn't sleep" />
+      <Disclosure icon="phone-portrait" title="Phone at night" subtitle="Scrolling reels at 2 am isn't sleep">
         <T variant="small">
           Your sleep log says when you went to bed, not whether you were asleep. Turn this on and LiftIQ subtracts the time your phone was in use
           during the night, plus time to fall back asleep after each pickup, from your sleep, so readiness reflects your real night.
         </T>
         <Button title="Turn on" icon="moon" onPress={turnOn} />
-      </Card>
+      </Disclosure>
     );
   }
 
   const lost = night ? Math.min(night.screenMinutes + 10 * night.pickups, Math.round(((night.to - night.from) / 60000) * 0.8)) : 0;
   return (
-    <Card>
-      <CardHeader icon="phone-portrait" color={section.recovery} title="Phone at night"
-        subtitle={night ? `${clock(night.from)} – ${clock(night.to)}` : "Checks each morning"} />
+    <Disclosure icon="phone-portrait" title="Phone at night" subtitle={night ? `${clock(night.from)} – ${clock(night.to)}` : "Checks each morning"}>
       {night ? (
         <>
           <Row style={{ gap: 10 }}>
@@ -114,6 +111,6 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
         </>
       ) : <T variant="small">Your first result appears tomorrow morning. The night window comes from your check-in&apos;s bed and wake times (11 pm to 7 am until you log them).</T>}
       <ListRow first icon="close-circle-outline" label="Stop tracking phone use at night" onPress={turnOff} />
-    </Card>
+    </Disclosure>
   );
 }

@@ -2,13 +2,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { Bar, Button, Card, CardHeader, Chips, CountUp, IconButton, Input, Loading, Ring, Row, Screen, Sheet, Stepper, T, Tap } from "@/components/ui";
+import { Bar, Button, Card, CardHeader, Chips, CountUp, Disclosure, FadeIn, IconButton, Input, Loading, Menu, MenuRow, Ring, Row, Screen, Sheet, Stepper, T, Tap } from "@/components/ui";
 import { WaterCard } from "@/components/WaterCard";
 import { SyncStatus } from "@/components/SyncStatus";
 import { api, type FoodEntry, type Meal, type Nutrients, type Targets } from "@/lib/api";
 import { localDate, prettyDate, shiftDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
-import { colors, section } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { newClientId, send, useOutbox } from "@/lib/outbox";
 import { useApi } from "@/lib/useApi";
@@ -38,7 +38,8 @@ export default function FoodTab() {
   const { data, error, loading, reload, stale } = useApi<Day>(`/nutrition/day?date=${date}`);
   // Entries logged without internet, shown until they're sent.
   const pending = useOutbox().flatMap((i) => (i.preview?.kind === "food" && i.preview.date === date ? [{ id: i.id, ...i.preview }] : []));
-  const [showMicros, setShowMicros] = useState(false);
+  // Meals stay folded to one line each until tapped.
+  const [openMeal, setOpenMeal] = useState<Meal | null>(null);
   const [editing, setEditing] = useState<FoodEntry | null>(null);
   const [quickMeal, setQuickMeal] = useState<Meal | null>(null);
   const [copying, setCopying] = useState<Meal | null>(null);
@@ -77,106 +78,122 @@ export default function FoodTab() {
         <IconButton icon="chevron-forward" label="Next day" disabled={isToday} onPress={() => setDate(shiftDate(date, 1))} />
       </Row>
 
-      <Card>
-        <Row style={{ gap: 16 }}>
-          <Ring value={totals.kcal} max={t.kcal} size={110} color={totals.kcal > t.kcal * 1.05 ? colors.danger : section.food}
-            label={`${Math.abs(left)} calories ${left >= 0 ? "left" : "over"}`}>
-            <CountUp value={Math.abs(left)} />
-            <T variant="small">{left >= 0 ? "kcal left" : "kcal over"}</T>
-          </Ring>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Bar label="Protein" value={totals.protein} max={t.protein} unit="g" color={colors.protein} />
-            <Bar label="Carbs" value={totals.carbs} max={t.carbs} unit="g" color={colors.carbs} />
-            <Bar label="Fat" value={totals.fat} max={t.fat} unit="g" color={colors.fat} />
-          </View>
+      <Card style={{ alignItems: "center", gap: 18, paddingVertical: 24 }}>
+        <Ring value={totals.kcal} max={t.kcal} size={184} stroke={14} color={totals.kcal > t.kcal * 1.05 ? colors.danger : colors.primary}
+          label={`${Math.abs(left)} calories ${left >= 0 ? "left" : "over"}`}>
+          <CountUp value={Math.abs(left)} style={{ fontSize: 46, lineHeight: 56, fontFamily: fonts.display }} />
+          <T variant="label">{left >= 0 ? "kcal left" : "kcal over"}</T>
+        </Ring>
+        <Row style={{ alignSelf: "stretch", gap: 14 }}>
+          {([["Protein", totals.protein, t.protein, colors.protein], ["Carbs", totals.carbs, t.carbs, colors.carbs], ["Fat", totals.fat, t.fat, colors.fat]] as const).map(([label, value, max, color]) => (
+            <View key={label} style={{ flex: 1, gap: 6 }} accessible accessibilityLabel={`${label}: ${Math.round(value)} of ${Math.round(max)} grams`}>
+              <T variant="small">{label}</T>
+              <T variant="h3">{Math.round(value)}<T variant="small"> / {Math.round(max)} g</T></T>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
+                <View style={{ width: `${max > 0 ? Math.min(100, (value / max) * 100) : 0}%`, height: "100%", backgroundColor: color }} />
+              </View>
+            </View>
+          ))}
         </Row>
-        <T variant="small">
-          Target {t.kcal.toLocaleString()} kcal · maintenance ~{t.tdee.toLocaleString()} kcal ({t.tdeeSource === "adaptive" ? "measured from your logs" : "an estimate until you've logged about 2 weeks"})
-        </T>
-      </Card>
-
-      <WaterCard date={date} />
-
-      <Card onPress={() => router.push("/guide")} accessibilityLabel="Eat smart: fasting mode, protein on a budget, festivals and weddings">
-        <CardHeader icon="compass" color={section.food} title="Eat smart" subtitle="Fasting mode · protein on a budget · festivals"
-          right={<Ionicons name="chevron-forward" size={18} color={colors.faint} />} />
-      </Card>
-
-      <Card onPress={() => setShowMicros((s) => !s)} accessibilityLabel={showMicros ? "Hide micronutrients" : "Show fiber and micronutrients"}>
-        <CardHeader icon="leaf" color={colors.primary} title="Fibre & micronutrients" subtitle={showMicros ? "ICMR-NIN 2020 targets" : "Iron, calcium, B12, vitamin D, sodium…"}
-          right={<Ionicons name={showMicros ? "chevron-up" : "chevron-down"} size={18} color={colors.faint} />} />
-        <Bar label="Fiber" value={totals.fiber} max={t.fiber} unit="g" color={colors.primary} />
-        {showMicros ? Object.entries(t.micros).map(([k, m]) => (
-          <Bar key={k} label={m.label} value={totals[k as keyof Nutrients] ?? 0} max={m.amount} unit={m.unit} kind={m.kind} color={colors.accent} />
-        )) : null}
-        {showMicros ? <T variant="small" color={colors.faint}>Targets: ICMR-NIN 2020 RDAs. Food values are estimates.</T> : null}
       </Card>
 
       {MEALS.map((m) => {
         const waiting = pending.filter((p) => p.meal === m.key);
         const items = data.entries.filter((e) => e.meal === m.key);
         const kcal = Math.round([...items, ...waiting].reduce((n, e) => n + e.nutrients.kcal, 0));
+        const count = items.length + waiting.length;
+        const expanded = openMeal === m.key;
+        const summary = count ? `${kcal} kcal · ${count} item${count === 1 ? "" : "s"}` : "Nothing yet";
         return (
-          <Card key={m.key}>
-            <CardHeader icon={m.icon} color={section.food} title={m.label} subtitle={items.length ? `${kcal} kcal · ${items.length} item${items.length === 1 ? "" : "s"}` : "Nothing logged yet"}
-              right={
-                <Row style={{ gap: 2 }}>
-                  <IconButton icon="flash-outline" label={`Quick add calories to ${m.label}`} color={colors.muted} size={20} onPress={() => setQuickMeal(m.key)} />
-                  <IconButton icon="mic-outline" label={`Say what you had for ${m.label}`} color={colors.muted} size={20} onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}&voice=1`)} />
-                  <IconButton icon="camera-outline" label={`Log ${m.label} from a photo`} color={colors.muted} size={20} onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}`)} />
-                  <IconButton icon="add" label={`Add food to ${m.label}`} filled size={20} onPress={() => router.push(`/food/add?meal=${m.key}&date=${date}`)} />
-                </Row>
-              } />
-            {items.map((e) => (
-              <Tap
-                key={e._id}
-                onPress={() => { haptic.tap(); setEditing(e); }}
-                accessibilityRole="button"
-                accessibilityLabel={`${e.foodName}, ${Math.round(e.nutrients.kcal)} calories. Tap to edit or remove.`}
-                style={({ pressed }) => ({ paddingVertical: 8, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 10, backgroundColor: pressed ? colors.cardAlt : "transparent" })}
-              >
-                <Row style={{ justifyContent: "space-between" }}>
-                  <T style={{ flex: 1 }} numberOfLines={1}>{e.foodName}</T>
-                  <T variant="small" color={colors.text}>{Math.round(e.nutrients.kcal)} kcal</T>
-                  <Ionicons name="chevron-forward" size={14} color={colors.faint} />
-                </Row>
-                <T variant="small">{entryDetail(e)}</T>
+          <Card key={m.key} style={{ paddingVertical: 14 }}>
+            <Row style={{ gap: 12 }}>
+              <Tap onPress={() => { haptic.select(); setOpenMeal(expanded ? null : m.key); }} style={{ flex: 1 }} scaleTo={0.98}
+                accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${m.label}. ${summary}`}>
+                <CardHeader icon={m.icon} title={m.label} subtitle={summary}
+                  right={<Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={16} color={colors.faint} />} />
               </Tap>
-            ))}
-            {waiting.map((p) => (
-              <View key={p.id} style={{ paddingVertical: 8 }} accessible accessibilityLabel={`${p.foodName}, waiting to sync`}>
-                <Row style={{ justifyContent: "space-between" }}>
-                  <T style={{ flex: 1 }} numberOfLines={1} color={colors.muted}>{p.foodName}</T>
-                  <T variant="small">{Math.round(p.nutrients.kcal)} kcal</T>
+              <IconButton icon="add" label={`Add food to ${m.label}`} filled size={22} onPress={() => router.push(`/food/add?meal=${m.key}&date=${date}`)} />
+            </Row>
+            {expanded ? (
+              <FadeIn style={{ gap: 6 }}>
+                {items.map((e) => (
+                  <Tap
+                    key={e._id}
+                    onPress={() => { haptic.tap(); setEditing(e); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${e.foodName}, ${Math.round(e.nutrients.kcal)} calories. Tap to edit or remove.`}
+                    style={({ pressed }) => ({ paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border, opacity: pressed ? 0.6 : 1 })}
+                  >
+                    <Row style={{ justifyContent: "space-between" }}>
+                      <T style={{ flex: 1, fontWeight: "600" }} numberOfLines={1}>{e.foodName}</T>
+                      <T variant="small" color={colors.text}>{Math.round(e.nutrients.kcal)} kcal</T>
+                      <Ionicons name="chevron-forward" size={14} color={colors.faint} />
+                    </Row>
+                    <T variant="small">{entryDetail(e)}</T>
+                  </Tap>
+                ))}
+                {waiting.map((p) => (
+                  <View key={p.id} style={{ paddingVertical: 8 }} accessible accessibilityLabel={`${p.foodName}, waiting to sync`}>
+                    <Row style={{ justifyContent: "space-between" }}>
+                      <T style={{ flex: 1 }} numberOfLines={1} color={colors.muted}>{p.foodName}</T>
+                      <T variant="small">{Math.round(p.nutrients.kcal)} kcal</T>
+                    </Row>
+                    <Row style={{ gap: 4 }}>
+                      <Ionicons name="cloud-upload-outline" size={12} color={colors.warn} />
+                      <T variant="small" color={colors.warn}>Waiting to sync</T>
+                    </Row>
+                  </View>
+                ))}
+                <Row style={{ gap: 8, paddingTop: 6 }}>
+                  <MealAction icon="mic" label="Say it" onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}&voice=1`)} />
+                  <MealAction icon="camera" label="Photo" onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}`)} />
+                  <MealAction icon="flash" label="Quick add" onPress={() => setQuickMeal(m.key)} />
                 </Row>
-                <Row style={{ gap: 4 }}>
-                  <Ionicons name="cloud-upload-outline" size={12} color={colors.warn} />
-                  <T variant="small" color={colors.warn}>Waiting to sync</T>
-                </Row>
-              </View>
-            ))}
-            {!items.length && !waiting.length ? (
-              <Row style={{ justifyContent: "flex-end" }}>
-                <Button
-                  title="Same as yesterday" icon="copy-outline" variant="ghost" style={{ height: 36, paddingHorizontal: 8 }}
-                  loading={copying === m.key} onPress={() => void copyYesterday(m.key, m.label)}
-                  accessibilityHint={`Copies yesterday's ${m.label.toLowerCase()} to this day`}
-                />
-              </Row>
-            ) : (
-              <Row style={{ justifyContent: "flex-end" }}>
-                <Button title="Save as my meal" icon="bookmark-outline" variant="ghost" style={{ height: 36, paddingHorizontal: 8 }}
-                  onPress={() => setSaveMeal({ meal: m.key, label: m.label })} accessibilityHint="Lets you log these foods again in one tap" />
-              </Row>
-            )}
+                {items.length ? (
+                  <Button title="Save as my meal" icon="bookmark-outline" variant="ghost" style={{ height: 40 }}
+                    onPress={() => setSaveMeal({ meal: m.key, label: m.label })} accessibilityHint="Lets you log these foods again in one tap" />
+                ) : !waiting.length ? (
+                  <Button title="Same as yesterday" icon="copy-outline" variant="ghost" style={{ height: 40 }}
+                    loading={copying === m.key} onPress={() => void copyYesterday(m.key, m.label)}
+                    accessibilityHint={`Copies yesterday's ${m.label.toLowerCase()} to this day`} />
+                ) : null}
+              </FadeIn>
+            ) : null}
           </Card>
         );
       })}
+
+      <WaterCard date={date} />
+
+      <Disclosure icon="leaf" title="Nutrients" subtitle="Fibre, iron, calcium, B12 and more">
+        <Bar label="Fiber" value={totals.fiber} max={t.fiber} unit="g" color={colors.primary} />
+        {Object.entries(t.micros).map(([k, m]) => (
+          <Bar key={k} label={m.label} value={totals[k as keyof Nutrients] ?? 0} max={m.amount} unit={m.unit} kind={m.kind} color={colors.accent} />
+        ))}
+        <T variant="small" color={colors.faint}>
+          Targets: ICMR-NIN 2020 RDAs. Food values are estimates. Calorie target {t.kcal.toLocaleString()} kcal, maintenance ~{t.tdee.toLocaleString()} kcal ({t.tdeeSource === "adaptive" ? "measured from your logs" : "an estimate until you've logged about 2 weeks"}).
+        </T>
+      </Disclosure>
+
+      <Menu>
+        <MenuRow first icon="compass" label="Eat smart" detail="Fasting, cheap protein, festivals" onPress={() => router.push("/guide")} />
+      </Menu>
 
       <EditEntrySheet entry={editing} onClose={() => setEditing(null)} onChanged={() => { setEditing(null); void reload(); }} />
       <QuickAddSheet meal={quickMeal} date={date} onClose={() => setQuickMeal(null)} onAdded={() => { setQuickMeal(null); void reload(); }} />
       <SaveMealSheet target={saveMeal} date={date} onClose={() => setSaveMeal(null)} />
     </Screen>
+  );
+}
+
+/** A big, labelled way to log food, inside an open meal. */
+function MealAction({ icon, label, onPress }: { icon: "mic" | "camera" | "flash"; label: string; onPress: () => void }) {
+  return (
+    <Tap onPress={() => { haptic.tap(); onPress(); }} accessibilityRole="button" accessibilityLabel={label}
+      style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.cardAlt }}>
+      <Ionicons name={icon} size={20} color={colors.primary} />
+      <T variant="small" color={colors.text}>{label}</T>
+    </Tap>
   );
 }
 

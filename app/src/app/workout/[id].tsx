@@ -478,7 +478,7 @@ function Celebration({ result, onClose, onShare }: { result: { prs: Pr[]; sets: 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: colors.overlay, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <View style={{ width: "100%", backgroundColor: colors.surface, borderRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder, borderTopColor: colors.highlight, padding: 24, gap: 12, alignItems: "center" }} accessibilityViewIsModal>
+        <View style={{ width: "100%", backgroundColor: colors.surface, borderRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder, padding: 24, gap: 12, alignItems: "center" }} accessibilityViewIsModal>
           <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", transform: [{ scale: pop }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ["-20deg", "0deg"] }) }] }}>
             <T style={{ fontSize: 48, lineHeight: 58 }}>{pr ? "🏆" : "💪"}</T>
           </Animated.View>
