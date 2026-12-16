@@ -1,7 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Animated, KeyboardAvoidingView, Platform, View } from "react-native";
+import { Alert, Animated, View } from "react-native";
+import { ExerciseFigure } from "@/components/ExerciseFigure";
+import { Hero } from "@/components/Hero";
 import { Button, FadeIn, IconBadge, IconButton, Input, Row, Screen, T } from "@/components/ui";
 import { API_URL } from "@/lib/api";
 import { useAuth, type NeedsVerification } from "@/lib/auth";
@@ -9,7 +11,7 @@ import { suggestEmail } from "@/lib/email";
 import { openUrl, PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, fonts } from "@/lib/theme";
+import { colors, heroes } from "@/lib/theme";
 
 /** The app's mark: springs in when the screen opens. */
 function Logo() {
@@ -27,6 +29,9 @@ function Logo() {
     </Animated.View>
   );
 }
+
+/** The robot coach squatting, for the welcome poster. */
+const DEMO = { name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings"] };
 
 const PERKS: { icon: "barbell-outline" | "restaurant-outline" | "pulse-outline"; text: string }[] = [
   { icon: "barbell-outline", text: "Workouts that tell you what weight to lift next" },
@@ -90,7 +95,7 @@ export default function Login() {
 
   if (verify) {
     return (
-      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Screen>
           <View style={{ marginTop: 80, marginBottom: 24, gap: 6 }}>
             <Ionicons name="mail-unread-outline" size={44} color={colors.primary} />
@@ -108,36 +113,41 @@ export default function Login() {
           <Button title="Send a new code" variant="ghost" onPress={() => void submit(verify.email)} disabled={busy} />
           <Button title="Use a different email" variant="ghost" onPress={() => { setVerify(null); setCode(""); setError(null); }} disabled={busy} />
         </Screen>
-      </KeyboardAvoidingView>
+      </View>
     );
   }
 
   if (mode === "welcome") {
     return (
       <Screen>
-        <View style={{ marginTop: 56, gap: 20 }}>
+        <Hero colours={heroes.coral} style={{ minHeight: 440, justifyContent: "space-between", marginTop: 36, gap: 16 }}>
           <Logo />
-          <T variant="h1" style={{ fontSize: 42, lineHeight: 50 }}>Lift smarter.{"\n"}Eat better.{"\n"}<T style={{ fontSize: 42, lineHeight: 50, fontFamily: fonts.display }} color={colors.primary}>Recover fully.</T></T>
-          <T color={colors.muted}>LiftIQ is your training, food and recovery coach, built for Indian lifters.</T>
-        </View>
-        <View style={{ gap: 16, marginVertical: 20 }}>
+          <View style={{ alignItems: "center" }}>
+            <ExerciseFigure exercise={DEMO} size={264} bare />
+          </View>
+          <View style={{ gap: 6 }}>
+            <T variant="h1" color="#FFFFFF" style={{ fontSize: 36, lineHeight: 42 }}>YOUR BODY,{"\n"}YOUR POWER.</T>
+            <T color="rgba(255,255,255,0.88)">Training, food and recovery with an AI coach, built for Indian lifters.</T>
+          </View>
+        </Hero>
+        <View style={{ gap: 10 }}>
           {PERKS.map((p, n) => (
             <FadeIn key={p.text} delay={250 + n * 120}>
-              <Row style={{ gap: 14 }}>
+              <Row style={{ gap: 14, padding: 12, borderRadius: 22, backgroundColor: colors.card }}>
                 <IconBadge icon={p.icon} />
                 <T style={{ flex: 1 }}>{p.text}</T>
               </Row>
             </FadeIn>
           ))}
         </View>
-        <Button title="Get started" onPress={() => setMode("register")} />
+        <Button title="Get started" variant="light" onPress={() => setMode("register")} />
         <Button title="I already have an account" variant="secondary" onPress={() => setMode("login")} />
       </Screen>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen>
         <View style={{ marginTop: 40, marginBottom: 8, gap: 8 }}>
           <IconButton icon="arrow-back" label="Back" onPress={() => { setMode("welcome"); setError(null); }} style={{ backgroundColor: colors.card }} />
@@ -167,6 +177,6 @@ export default function Login() {
         ) : null}
         {__DEV__ ? <T variant="small" style={{ textAlign: "center", marginTop: 24 }} color={colors.faint}>Server: {API_URL}</T> : null}
       </Screen>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

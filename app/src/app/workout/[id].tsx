@@ -27,6 +27,8 @@ export default function WorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const toast = useToast();
   const [details, setDetails] = useState<Exercise | null>(null);
+  /** While training, one exercise fills the screen: this is which one. */
+  const [current, setCurrent] = useState(0);
   /** Which exercise's ⋯ menu / plate / warm-up / note sheet is open (index), if any. */
   const [menuFor, setMenuFor] = useState<number | null>(null);
   const [platesFor, setPlatesFor] = useState<number | null>(null);
@@ -171,7 +173,9 @@ export default function WorkoutScreen() {
       // In a superset, go straight to the next exercise; rest after the last one.
       const here = workout!.exercises[ei];
       const nextInGroup = here.group && workout!.exercises[ei + 1]?.group === here.group;
-      if (nextInGroup) { setRestEnd(null); return; }
+      if (nextInGroup) { setRestEnd(null); setCurrent(ei + 1); return; }
+      // After the last one in a superset, go back to the first for the next round.
+      if (here.group && here.sets.some((x, j) => j !== si && !x.done)) setCurrent(workout!.exercises.findIndex((x) => x.group === here.group));
       const compound = exercises.get(here.exerciseId)?.compound;
       const t = clock();
       const total = (compound ? 150 : 90) * 1000;
@@ -204,6 +208,7 @@ export default function WorkoutScreen() {
       if (j < 0 || j >= exs.length) return exs;
       const next = [...exs];
       [next[ei], next[j]] = [next[j], next[ei]];
+      setCurrent(j);
       return next;
     });
 
@@ -238,6 +243,7 @@ export default function WorkoutScreen() {
   }
 
   const addExercise = (ex: Exercise) => {
+    setCurrent(workout?.exercises.length ?? 0);
     update((exs) => [...exs, { exerciseId: ex.id, repMin: 8, repMax: 12, sets: [{ weight: 0, reps: 10, rir: null, done: false }] }]);
     setPicker(false);
     toast(`Added ${ex.name}`, "info");
@@ -278,6 +284,10 @@ export default function WorkoutScreen() {
 
   if (!workout) return <Loading error={error} />;
   const restLeft = restEnd ? Math.max(0, Math.ceil((restEnd - now) / 1000)) : 0;
+  const count = workout.exercises.length;
+  const at = Math.min(current, Math.max(0, count - 1));
+  const allSets = workout.exercises.flatMap((e) => e.sets.filter((x) => !x.warmup));
+  const doneCount = allSets.filter((x) => x.done).length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -301,11 +311,34 @@ export default function WorkoutScreen() {
       ) : null}
       <Screen>
         {error ? <T color={colors.danger}>{error}</T> : null}
-        {!finished ? <T variant="small">Enter what you actually lifted, tap RIR to set how many reps you had left in the tank, then tick ✓. Tap an exercise to see how to do it; long-press a set number to remove that set.</T> : null}
+        {!finished && count ? (
+          <View style={{ gap: 12 }}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <T variant="h3">Exercise {at + 1} of {count}</T>
+              <T variant="small">{doneCount} of {allSets.length} sets done</T>
+            </Row>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
+              <View style={{ width: `${allSets.length ? (doneCount / allSets.length) * 100 : 0}%`, height: "100%", backgroundColor: colors.primary }} />
+            </View>
+            <Row style={{ flexWrap: "wrap", gap: 8 }}>
+              {workout.exercises.map((e, i) => {
+                const complete = e.sets.length > 0 && e.sets.every((x) => x.done);
+                return (
+                  <Tap key={`${e.exerciseId}-${i}`} onPress={() => { haptic.select(); setCurrent(i); }} accessibilityRole="button" accessibilityState={{ selected: i === at }}
+                    accessibilityLabel={`${exercises.get(e.exerciseId)?.name ?? "Exercise"}${complete ? ", done" : ""}`}
+                    style={{ width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: complete ? colors.primary : colors.cardAlt, borderWidth: 2, borderColor: i === at ? colors.text : "transparent" }}>
+                    {complete ? <Ionicons name="checkmark" size={18} color={colors.onPrimary} /> : <T style={{ fontWeight: "700" }}>{i + 1}</T>}
+                  </Tap>
+                );
+              })}
+            </Row>
+          </View>
+        ) : null}
         {!workout.exercises.length && !finished ? (
           <Card><EmptyState icon="barbell-outline" title="No exercises yet" text="Add your first exercise to start logging sets." action={{ title: "Add exercise", icon: "add", onPress: () => setPicker(true) }} /></Card>
         ) : null}
         {workout.exercises.map((e, ei) => {
+          if (!finished && ei !== at) return null;
           const ex = exercises.get(e.exerciseId);
           return (
             <Card key={`${e.exerciseId}-${ei}`} style={e.group ? { borderColor: colors.accent + "88", borderLeftWidth: 3 } : undefined}>
@@ -315,12 +348,17 @@ export default function WorkoutScreen() {
                   <T variant="label" color={colors.accent}>Superset {e.group}{workout.exercises[ei + 1]?.group === e.group ? " · no rest, go to the next exercise" : " · rest after this one"}</T>
                 </Row>
               ) : null}
+              {!finished && ex ? (
+                <Tap onPress={() => setDetails(ex)} style={{ alignItems: "center" }} accessibilityRole="button" accessibilityLabel={`${ex.name}. Shows how to do it.`}>
+                  <ExerciseFigure exercise={ex} size={170} />
+                </Tap>
+              ) : null}
               <Row style={{ justifyContent: "space-between" }}>
                 <Tap
                   onPress={() => ex && setDetails(ex)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}
                   accessibilityRole="button" accessibilityLabel={`${ex?.name ?? "Exercise"}. Shows how to do it.`}
                 >
-                  {ex ? <ExerciseFigure exercise={ex} size={44} animate={false} /> : null}
+                  {finished && ex ? <ExerciseFigure exercise={ex} size={44} animate={false} /> : null}
                   <View style={{ flex: 1 }}>
                     <T variant="h3">{ex?.name ?? e.exerciseId}</T>
                     {ex ? <T variant="small" color={colors.primary} numberOfLines={1}>{targetsText(ex)}</T> : null}
@@ -375,14 +413,21 @@ export default function WorkoutScreen() {
                 );
               })}
               {!finished ? <Button title="Add set" icon="add" variant="ghost" style={{ height: 36 }} onPress={() => addSet(ei)} /> : null}
+              {!finished ? <T variant="small" style={{ textAlign: "center" }}>RIR = reps you could still have done. Hold a set number to remove it.</T> : null}
             </Card>
           );
         })}
         {!finished ? (
           <>
+            {count > 1 ? (
+              <Row style={{ gap: 10 }}>
+                <View style={{ flex: 1 }}><Button title="Previous" variant="secondary" disabled={at === 0} onPress={() => setCurrent(at - 1)} /></View>
+                <View style={{ flex: 2 }}><Button title={at < count - 1 ? "Next exercise" : "Finish workout"} onPress={at < count - 1 ? () => setCurrent(at + 1) : finish} loading={finishing} /></View>
+              </Row>
+            ) : count === 1 ? <Button title="Finish workout" icon="flag" onPress={finish} loading={finishing} /> : null}
             <Button title="Add exercise" icon="add" variant="secondary" onPress={() => setPicker(true)} />
-            <Button title="Finish workout" icon="flag" onPress={finish} loading={finishing} />
-            <Button title="Discard workout" icon="trash-outline" variant="danger" onPress={discard} />
+            {count > 1 && at < count - 1 ? <Button title="Finish workout" variant="ghost" onPress={finish} loading={finishing} /> : null}
+            <Button title="Discard workout" variant="ghost" onPress={discard} />
           </>
         ) : (
           <>

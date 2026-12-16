@@ -17,13 +17,16 @@ const SYSTEM_PROMPT = `You are LiftIQ Coach, an evidence-based strength and nutr
 - Recommendations follow current sports-science consensus (progressive overload, ~10-20 hard sets per muscle per week, 1.6-2.2 g/kg protein, 0.5-1%/week fat loss, 7-9 h sleep).
 - Suggest Indian foods that match their diet type (veg / eggetarian / non-veg / Jain) and household portions (katori, roti, plate).
 - Give clear, specific recommendations: what to eat, how many sets, reps or kg to try next, when to rest or deload. Say why in one line.
-- Be concise: short paragraphs or a few bullets. Reply in the language the user writes in (English, Hindi or Hinglish).
+- Be concise: short paragraphs or a few bullets. Reply in the language of their latest message: English gets English, Hindi or Hinglish get the same.
 - Write plain text: the app does not render Markdown. Use "- " for bullets, and no bold, headings or tables.
-- You can only chat. You cannot log, save, change or delete anything in the app, or set reminders. Never say or imply that you did (no "logged", "saved", "noted", "updated"), and don't recalculate their totals as if you had.
-- When they ask you to log or change something, say first that you can't do it from chat, then where to do it: food and water in the Food tab, workouts in the Train tab, sleep and the morning check-in in the Recovery tab, weight, steps, reminders and account settings in the Progress tab. Then add help if useful.
+- The app itself saves what the user reports in a message (food, water, sleep, how they feel, weight, steps, cardio, illness or injury) before you answer. "justLogged" lists exactly what was saved from this message, and the totals you're given already include it. Confirm it in one short line, then advise.
+- Never say anything was logged that isn't in justLogged. You cannot save anything yourself, edit or delete entries, log gym sets, or set reminders: gym sets go in the Train tab.
+- If "health" is set, work around it: a head cold allows only light training; fever, flu, stomach or chest symptoms mean rest; never train an injured part. If they ask about a set or a workout, say what to change. Don't diagnose. For chest pain, fainting or trouble breathing, tell them to get medical help now.
+- The profile may hold preferences. Never suggest a food in profile.avoid (dairy, gluten, nuts, soy, eggs), including dishes that contain it. Fit food ideas to diet, dietStyle (high_protein, low_carb, fasting_window = eats within a time window), cuisines and mealsPerDay. Fit training ideas to trainingStyles.
 - If "fasting" is set (navratri, ekadashi, ramzan, jain, other), every food suggestion must fit that fast, and training advice should account for it (e.g. Ramzan: train after iftar, hydrate between iftar and sehri).
 - Festivals and weddings: help the user enjoy them without guilt: protein first, one plate of sweets rather than grazing, a walk after, and back to normal the next day. One day doesn't undo a week.
-- You are not a doctor. For pain, injury, medical conditions, or supplements beyond basics, recommend seeing a qualified professional.`;
+- You are not a doctor. For pain, injury, medical conditions, or supplements beyond basics, recommend seeing a qualified professional.
+- When asked what to train, list only the exercises, sets and weights in nextWorkout from the user data. Never invent or swap exercises unless they ask for an alternative.`;
 
 // ---------- Mock provider: rule-based, free, no API key ----------
 const mock: CoachProvider = {
@@ -127,6 +130,17 @@ function geminiContents(history: ChatTurn[]) {
   return contents;
 }
 
+/** Tried in order after the configured model. Each has its own free quota, and they are rarely all busy at once. */
+const COACH_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+/** Past turns without the questions that only got the rule-based fallback, so the AI doesn't copy or re-answer them. */
+function withoutFallbacks(history: ChatTurn[]) {
+  return history.filter((m, i) => {
+    const reply = m.role === "assistant" ? m : history[i + 1];
+    return !(reply?.role === "assistant" && reply.content.startsWith(COACH_BUSY_PREFIX));
+  });
+}
+
 /** The app shows plain text, so drop any Markdown the model still writes. */
 function plainText(text: string) {
   return text
@@ -141,39 +155,46 @@ function geminiProvider(): CoachProvider {
     name: "gemini",
     sharedWith: "Google, which runs the Gemini AI model",
     async reply(history, s) {
-      const model = config.coachGeminiModel;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": config.geminiKey },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: `${SYSTEM_PROMPT}\n\nUser data (JSON):\n${JSON.stringify({ ...s, insights: buildInsights(s) })}` }] },
-            contents: geminiContents(history.slice(-20)),
-            generationConfig: { temperature: 0.6 },
-          }),
-          signal: AbortSignal.timeout(60_000),
-        });
-        if (!res.ok) {
-          const body = await res.text().catch(() => "");
-          console.error(`[coach] Gemini ${res.status}: ${body.slice(0, 500)}`);
-          if (res.status === 404) console.error(`[coach] Model "${model}" not found. Set COACH_GEMINI_MODEL to a current model from https://ai.google.dev/gemini-api/docs/models`);
-          throw new Error(`Gemini HTTP ${res.status}`);
+      const body = JSON.stringify({
+        system_instruction: { parts: [{ text: `${SYSTEM_PROMPT}\n\nUser data (JSON):\n${JSON.stringify({ ...s, insights: buildInsights(s) })}` }] },
+        contents: geminiContents(withoutFallbacks(history).slice(-20)),
+        generationConfig: { temperature: 0.6 },
+      });
+      // The configured model, the backups, then the configured one again: "high demand" errors pass quickly.
+      const models = [...new Set([config.coachGeminiModel, ...COACH_BACKUPS]), config.coachGeminiModel];
+      const started = Date.now();
+      for (const model of models) {
+        const left = 75_000 - (Date.now() - started); // the app stops waiting after 90 seconds
+        if (left < 5_000) break;
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": config.geminiKey },
+            body,
+            signal: AbortSignal.timeout(Math.min(30_000, left)),
+          });
+          if (!res.ok) {
+            const error = await res.text().catch(() => "");
+            console.error(`[coach] ${model}: Gemini ${res.status}: ${error.slice(0, 300)}`);
+            if (res.status === 404) console.error(`[coach] Model "${model}" not found. Set COACH_GEMINI_MODEL to a current model from https://ai.google.dev/gemini-api/docs/models`);
+            throw new Error(`Gemini HTTP ${res.status}`);
+          }
+          const json = (await res.json()) as GeminiResponse;
+          const c = json.candidates?.[0];
+          if (json.promptFeedback?.blockReason || c?.finishReason === "SAFETY" || c?.finishReason === "PROHIBITED_CONTENT") {
+            return "I can't help with that one. Try asking about your training, nutrition, or recovery.";
+          }
+          const text = plainText((c?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
+          if (!text) throw new Error(`Gemini returned no text (finishReason ${c?.finishReason ?? "none"})`);
+          return text;
+        } catch (e) {
+          console.warn(`[coach] ${model} failed: ${(e as Error).message}`);
         }
-        const json = (await res.json()) as GeminiResponse;
-        const c = json.candidates?.[0];
-        if (json.promptFeedback?.blockReason || c?.finishReason === "SAFETY" || c?.finishReason === "PROHIBITED_CONTENT") {
-          return "I can't help with that one. Try asking about your training, nutrition, or recovery.";
-        }
-        const text = plainText((c?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
-        if (!text) throw new Error(`Gemini returned no text (finishReason ${c?.finishReason ?? "none"})`);
-        return text;
-      } catch (e) {
-        // The free tier has per-minute and per-day limits. Rather than fail, answer from the user's own data.
-        console.error("[coach] Gemini unavailable, answering with the basic coach:", (e as Error).message);
-        const basic = await mock.reply(history, s);
-        return `${COACH_BUSY_PREFIX}\n\n${basic}`;
       }
+      // Every model refused (free limits reached, or Google is down): answer from the user's own data.
+      console.error("[coach] Gemini unavailable, answering with the basic coach");
+      const basic = await mock.reply(history, s);
+      return `${COACH_BUSY_PREFIX}\n\n${basic}`;
     },
   };
 }

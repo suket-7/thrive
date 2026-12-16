@@ -1,3 +1,4 @@
+import { KeyboardSpace } from "@/components/KeyboardSpace";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, FlatList, Modal, TextInput, View } from "react-native";
@@ -175,7 +176,8 @@ function IngredientPicker({ visible, onClose, onPick }: { visible: boolean; onCl
   }, [q, visible]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: colors.bg, padding: 16, gap: 10 }}>
+      <KeyboardSpace inModal style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flex: 1, padding: 16, gap: 10 }}>
         <Row style={{ justifyContent: "space-between" }}>
           <T variant="h2">Add ingredient</T>
           <Button title="Close" variant="ghost" onPress={onClose} />
@@ -195,6 +197,7 @@ function IngredientPicker({ visible, onClose, onPick }: { visible: boolean; onCl
           )}
         />
       </View>
+      </KeyboardSpace>
     </Modal>
   );
 }

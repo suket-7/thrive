@@ -34,10 +34,10 @@ function slides(name: string): Slide[] {
     },
     {
       key: "today", color: section.today, icon: "today",
-      title: "Start every day on Today",
+      title: "Start every day on Home",
       points: [
         "Your readiness score shows how recovered you are, from sleep, soreness and recent training",
-        "One clear next step, with your calories left and steps",
+        "Tap + then Speak, and say what you slept, ate and did: it gets logged for you",
         "Tap Full plan for everything else about your day",
       ],
       tip: "Do the 10-second morning check-in for an accurate score",
@@ -128,7 +128,7 @@ function slides(name: string): Slide[] {
       title: "Ask your AI coach",
       points: [
         "Questions about training, diet or recovery, answered using your own data",
-        "Find it on Today: tap the chat button at the top",
+        "Find it on Home: tap Ask your AI coach",
       ],
       tip: "You can replay this tour any time from Progress → Account & settings",
       art: (w) => (

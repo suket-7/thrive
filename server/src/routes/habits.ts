@@ -215,7 +215,7 @@ r.get("/activities", (_req, res) => res.json({ activities: ACTIVITIES }));
 r.get("/cardio", async (req, res) => {
   const date = dateParam(req.query.date);
   const days = Math.min(90, Math.max(1, Number(req.query.days) || 1));
-  const list = await CardioLog.find({ user: me(req)._id, date: { $gt: addDays(date, -days), $lte: date } }).sort({ date: -1, createdAt: -1 }).lean();
+  const list = await CardioLog.find({ user: me(req)._id, date: { $gt: addDays(date, -days), $lte: date } }, { route: 0 }).sort({ date: -1, createdAt: -1 }).lean();
   res.json({ sessions: list, minutes: list.reduce((n, c) => n + c.minutes, 0), kcal: list.reduce((n, c) => n + c.kcal, 0) });
 });
 
@@ -226,12 +226,23 @@ r.post("/cardio", async (req, res) => {
     minutes: z.number().int().min(1).max(600),
     intensity: z.enum(["easy", "moderate", "hard"]),
     distanceKm: z.number().positive().max(300).optional(),
+    route: z.array(z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180), z.number().min(0).max(86400)])).max(3000).optional(),
+    startPlace: z.string().trim().max(100).optional(),
+    endPlace: z.string().trim().max(100).optional(),
+    movingSeconds: z.number().int().min(0).max(86400).optional(),
     notes: z.string().trim().max(200).optional(),
   }), req.body);
   const latest = await WeightLog.findOne({ user: me(req)._id }).sort({ date: -1 }).lean();
   const kg = latest?.kg ?? me(req).profile?.weightKg ?? 70;
   const session = await CardioLog.create({ ...body, user: me(req)._id, kcal: cardioKcal(body.activity, body.intensity, body.minutes, kg) });
   res.status(201).json({ session: session.toObject() });
+});
+
+/** One session with its GPS route. */
+r.get("/cardio/:id", async (req, res) => {
+  const session = /^[a-f0-9]{24}$/.test(req.params.id) ? await CardioLog.findOne({ _id: req.params.id, user: me(req)._id }).lean() : null;
+  if (!session) throw new HttpError(404, "Session not found");
+  res.json({ session });
 });
 
 r.delete("/cardio/:id", async (req, res) => {
@@ -262,7 +273,8 @@ r.post("/health/import", async (req, res) => {
     if (d.steps != null) {
       const existing = await StepLog.findOne({ user, date: d.date }).lean();
       if (!existing) { await StepLog.create({ user, date: d.date, steps: d.steps, source: body.source }); steps++; }
-      else if (existing.source !== "manual") { await StepLog.updateOne({ _id: existing._id }, { steps: d.steps, source: body.source }); steps++; }
+      // A number typed in by hand is kept until the phone has counted more than it.
+      else if (existing.source !== "manual" || d.steps > existing.steps) { await StepLog.updateOne({ _id: existing._id }, { steps: d.steps, source: body.source }); steps++; }
     }
     if (d.sleepHours != null || d.restingHr != null) {
       const log = await RecoveryLog.findOne({ user, date: d.date });

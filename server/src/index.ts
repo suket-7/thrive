@@ -16,6 +16,7 @@ import socialRoutes from "./routes/social";
 import adminRoutes from "./routes/admin";
 import nutritionRoutes from "./routes/nutrition";
 import workoutRoutes from "./routes/workouts";
+import voiceRoutes from "./routes/voice";
 import { startCleanup } from "./services/cleanup";
 import { getCoach } from "./services/coach";
 import { privacyPage, termsPage } from "./services/legal";
@@ -76,7 +77,7 @@ async function main() {
     const dbUp = mongoose.connection.readyState === 1;
     res.status(dbUp ? 200 : 503).json({ ok: dbUp, db: dbUp ? "connected" : "disconnected", coach: getCoach().name });
   });
-  app.use("/api", authRoutes, adminRoutes, nutritionRoutes, workoutRoutes, dailyRoutes, habitRoutes, socialRoutes);
+  app.use("/api", authRoutes, adminRoutes, nutritionRoutes, workoutRoutes, dailyRoutes, habitRoutes, socialRoutes, voiceRoutes);
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
   app.use(errorHandler);
 

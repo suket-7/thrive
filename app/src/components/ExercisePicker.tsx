@@ -53,7 +53,7 @@ export function ExerciseSheet({ exercise, onClose, action }: {
             {e.primary.map((m) => <Tag key={m} text={MUSCLE_LABEL[m] ?? m} strong />)}
             {e.secondary.map((m) => <Tag key={m} text={MUSCLE_LABEL[m] ?? m} />)}
           </Row>
-          <T variant="small" color={colors.faint}>Bright green = main muscles, dark green = helpers. They&apos;re highlighted on the figure too.</T>
+          <T variant="small" color={colors.faint}>On the figure, red muscles are the main ones and orange ones help.</T>
         </View>
         {cues.length ? (
           <View style={{ gap: 6 }}>

@@ -35,6 +35,10 @@ const FAST_PROTEIN: Record<string, string> = {
   other: "the protein-rich foods your fast allows: milk, curd, paneer, nuts",
 };
 
+const AVOID_WORDS: Record<string, RegExp> = {
+  dairy: /paneer|curd|milk|whey|buttermilk/i, soy: /soya|soy|tofu/i, eggs: /egg|omelette/i, nuts: /nut|makhana/i, gluten: /roti|wheat/i,
+};
+
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 /** "07:00" minus hours, as "22:30". */
@@ -57,7 +61,11 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
   const lead = next.exercises[0];
   const progress = next.exercises.find((e) => e.suggestion.action === "increase" && e.suggestion.weight);
 
-  if (s.fasting === "ramzan" && !s.training.trainedToday) {
+  if (s.health && !s.training.trainedToday) {
+    steps.push(s.health.status === "mild"
+      ? { id: "train", icon: "battery-half", title: `Only a light ${next.dayName}, or rest`, why: r.advice }
+      : { id: "rest", icon: "medkit", title: s.health.status === "injured" ? "Don't train the injured part" : "Rest today", why: r.advice });
+  } else if (s.fasting === "ramzan" && !s.training.trainedToday) {
     steps.push({ id: "train", icon: "moon", title: `Train ${next.dayName} after iftar, or just before it`, why: "Lifting while fasting and dehydrated is harder and riskier. Keep the weights, drop one set, and drink water between sets once you've eaten." });
   } else if (s.training.trainedToday) {
     steps.push({ id: "rest", icon: "checkmark-circle", title: "Workout done: now recover", why: "Hit your protein, drink water and sleep well tonight. That's when the muscle is built." });
@@ -65,7 +73,7 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
     steps.push({
       id: "train", icon: "battery-half",
       title: `Lighter ${next.dayName}: ${lead ? `${lead.sets} sets each, same weights` : "fewer sets, same weights"}, or rest`,
-      why: `Readiness is ${r.score}/100. ${r.components.sleep.detail} One easier day now beats a stalled week.`,
+      why: `Recovery is ${r.score}/100. ${r.components.sleep.detail} One easier day now beats a stalled week.`,
     });
   } else if (restDue) {
     steps.push({ id: "rest", icon: "bed", title: "Rest day: a walk is plenty", why: `You trained yesterday, and on ${daysPerWeek} days a week your muscles grow on the days in between.` });
@@ -74,8 +82,8 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
       id: "train", icon: "barbell",
       title: progress ? `Train ${next.dayName}: go up to ${progress.suggestion.weight} kg on ${progress.name}` : `Train ${next.dayName}`,
       why: progress
-        ? `You hit the top of your rep range last time. ${r.band === "high" ? `Readiness is high (${r.score}), so push.` : "Leave 1-2 reps in the tank."}`
-        : r.band === "high" ? `Readiness is high (${r.score}). A good day to beat last time's reps.` : `Readiness is ${r.score}. Train as planned and stop each set 1-2 reps short of failure.`,
+        ? `You hit the top of your rep range last time. ${r.band === "high" ? `Recovery is high (${r.score}), so push.` : "Leave 1-2 reps in the tank."}`
+        : r.band === "high" ? `Recovery is high (${r.score}). A good day to beat last time's reps.` : `Recovery is ${r.score}. Train as planned and stop each set 1-2 reps short of failure.`,
     });
   }
 
@@ -86,7 +94,11 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
     ? `Training day: +${t.kcalShift} kcal of carbs to fuel it.`
     : t.dayType === "rest" && t.kcalShift < 0 ? `Rest day: ${Math.abs(t.kcalShift)} kcal fewer carbs; it goes up when you log a workout.` : "";
   if (proteinLeft > 15) {
-    const idea = s.fasting ? FAST_PROTEIN[s.fasting] : PROTEIN_IDEA[s.profile?.diet ?? "veg"] ?? PROTEIN_IDEA.veg;
+    const avoid = s.profile?.avoid ?? [];
+    const usual = s.fasting ? FAST_PROTEIN[s.fasting] : PROTEIN_IDEA[s.profile?.diet ?? "veg"] ?? PROTEIN_IDEA.veg;
+    // Don't suggest a food they've said they leave out.
+    const unsafe = Object.entries(AVOID_WORDS).some(([food, words]) => avoid.includes(food) && words.test(usual));
+    const idea = unsafe ? `a protein-rich food that suits you (your list leaves out ${avoid.join(", ")})` : usual;
     steps.push({ id: "eat", icon: "restaurant", title: `Eat ${proteinLeft} g more protein`, why: `Try ${idea}. ${dayNote}`.trim() });
   } else if (kcalLeft > 300) {
     steps.push({ id: "eat", icon: "restaurant", title: `~${kcalLeft} kcal left today`, why: `Protein is on track. ${dayNote}`.trim() });
@@ -96,7 +108,7 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
 
   // ---------- Sleep ----------
   if (slept == null) {
-    steps.push({ id: "checkin", icon: "moon", title: "Log last night's sleep (10 sec)", why: "Readiness is guessing without it, and so is your plan." });
+    steps.push({ id: "checkin", icon: "moon", title: "Log last night's sleep (10 sec)", why: "Your recovery score is guessing without it, and so is your plan." });
   } else if (slept < t.sleepHours - 1) {
     const wake = s.sleep.wakeTime;
     steps.push({

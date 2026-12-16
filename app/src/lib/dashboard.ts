@@ -5,6 +5,7 @@ import type { Insight, Nutrients, Plan, PlanStep, Readiness, Targets, TodayPlan,
 export interface Dashboard {
   date: string;
   name: string;
+  health?: { status: "mild" | "sick" | "injured"; detail: string } | null;
   readiness: Readiness;
   targets: Targets;
   today: Nutrients;

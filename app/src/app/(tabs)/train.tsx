@@ -1,12 +1,15 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { Button, Card, FadeIn, Loading, Menu, MenuRow, Row, Screen, T, Tap } from "@/components/ui";
+import { ScrollView, View } from "react-native";
+import { ExerciseFigure } from "@/components/ExerciseFigure";
+import { Glass, Hero } from "@/components/Hero";
+import { Button, Card, Loading, Menu, MenuRow, Row, Screen, T, Tap } from "@/components/ui";
 import type { Plan, Workout } from "@/lib/api";
+import { Move } from "@/components/Move";
+import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
+import { useExercises } from "@/lib/exercises";
 import { useStartWorkout } from "@/lib/startWorkout";
-import { bandColor, colors } from "@/lib/theme";
+import { colors, heroes } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 interface NextResponse extends Plan { readiness: { score: number; band: string; headline: string } }
@@ -17,10 +20,12 @@ export default function Train() {
   const active = useApi<{ workout: Workout | null }>("/workouts/active");
   const cardio = useApi<{ minutes: number; kcal: number; sessions: unknown[] }>(`/cardio?date=${date}&days=7`);
   const { busy, start } = useStartWorkout();
-  const [showPlan, setShowPlan] = useState(false);
+  const { byId } = useExercises();
+  const { user } = useAuth();
 
   if (!next.data) return <Loading error={next.error} onRetry={next.reload} />;
   const plan = next.data;
+  const lead = plan.exercises[0] ? byId(plan.exercises[0].exerciseId) : undefined;
   const open = active.data?.workout;
   const refresh = () => { void next.reload(); void active.reload(); void cardio.reload(); };
 
@@ -35,37 +40,38 @@ export default function Train() {
       ) : null}
 
       {/* Next session from the program */}
-      <Card>
-        <Row style={{ justifyContent: "space-between" }}>
-          <T variant="label">Next workout</T>
-          <T variant="label" color={bandColor(plan.readiness.band)}>Ready {plan.readiness.score}</T>
+      <Hero colours={heroes.ember} style={{ minHeight: 240, justifyContent: "space-between", gap: 16 }}
+        art={lead ? <ExerciseFigure exercise={lead} size={176} bare /> : null}>
+        <Row>
+          <Glass icon="barbell" text={`${plan.exercises.length} exercises`} />
+          <Glass icon="pulse" text={`Recovery ${plan.readiness.score}`} />
         </Row>
-        <T variant="h1">{plan.dayName}</T>
-        <T variant="small">{plan.exercises.length} exercises · {plan.program.name}</T>
-        {!open ? <Button title="Start workout" icon="play" onPress={() => start(true)} loading={busy === "plan"} style={{ marginTop: 8 }} /> : null}
-        <Tap onPress={() => setShowPlan((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showPlan }}
-          style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, paddingVertical: 8 }}>
-          <T variant="small" style={{ fontWeight: "700" }}>{showPlan ? "Hide exercises" : "See exercises"}</T>
-          <Ionicons name={showPlan ? "chevron-up" : "chevron-down"} size={14} color={colors.muted} />
-        </Tap>
-        {showPlan ? (
-          <FadeIn>
-            {plan.exercises.map((e) => (
-              <View key={e.exerciseId} style={{ gap: 2, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
-                <Row style={{ justifyContent: "space-between" }}>
-                  <T style={{ flex: 1, fontWeight: "600" }}>{e.name}</T>
-                  <T variant="small" color={colors.text}>
-                    {e.sets} × {e.suggestion.weight != null ? `${e.suggestion.weight} kg × ${e.suggestion.reps}` : `${e.repMin}-${e.repMax} reps`}
-                  </T>
-                </Row>
-                <T variant="small">{e.suggestion.note}</T>
-              </View>
-            ))}
-          </FadeIn>
-        ) : null}
-      </Card>
+        <View style={{ maxWidth: "55%" }}>
+          <T variant="small" color="rgba(255,255,255,0.86)">Today&apos;s planned workout</T>
+          <T variant="h1" color="#FFFFFF">{plan.dayName}</T>
+          <T variant="small" color="rgba(255,255,255,0.86)">{plan.program.name}</T>
+        </View>
+        {!open ? <Button title="Start workout" variant="light" onPress={() => start(true)} loading={busy === "plan"} style={{ alignSelf: "flex-start" }} /> : <View />}
+      </Hero>
+
+      {/* What's in it */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        {plan.exercises.map((e) => {
+          const info = byId(e.exerciseId);
+          return (
+            <Tap key={e.exerciseId} onPress={() => router.push(`/exercise/${e.exerciseId}`)} accessibilityRole="button" accessibilityLabel={e.name}
+              style={{ width: 118, gap: 6, padding: 8, borderRadius: 22, backgroundColor: colors.card }}>
+              {info ? <ExerciseFigure exercise={info} size={102} animate={false} /> : null}
+              <T variant="small" color={colors.text} numberOfLines={1} style={{ fontWeight: "700" }}>{e.name}</T>
+              <T variant="small" numberOfLines={1}>{e.sets} × {e.suggestion.weight != null ? `${e.suggestion.weight} kg` : `${e.repMin}-${e.repMax}`}</T>
+            </Tap>
+          );
+        })}
+      </ScrollView>
 
       {!open ? <Button title="Start an empty workout" icon="add" variant="secondary" onPress={() => start(false)} loading={busy === "empty"} /> : null}
+
+      <Move styles={user?.profile?.trainingStyles} />
 
       <Menu>
         <MenuRow first icon="bookmark" label="My workouts" detail="Your own routines" onPress={() => router.push("/my-workouts")} />

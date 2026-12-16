@@ -136,4 +136,19 @@ export async function syncHealth(days = 7) {
   return r.updated;
 }
 
+/** Daily step totals from Health Connect, or nothing when it isn't connected. Reads steps only, so it's quick. */
+export async function healthSteps(days: number): Promise<{ date: string; steps: number }[]> {
+  const hc = healthConnect();
+  if (!hc || !(await isHealthConnected()) || (await healthUnavailableReason())) return [];
+  const today = localDate();
+  const list: { date: string; steps: number }[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = shiftDate(today, -i);
+    const timeRangeFilter = { operator: "between" as const, startTime: dayStart(date).toISOString(), endTime: dayStart(shiftDate(date, 1)).toISOString() };
+    const r = await hc.aggregateRecord({ recordType: "Steps", timeRangeFilter }).catch(() => null);
+    if (r && r.COUNT_TOTAL > 0) list.push({ date, steps: Math.round(r.COUNT_TOTAL) });
+  }
+  return list;
+}
+
 export { mergedHours as _mergedHoursForTests };

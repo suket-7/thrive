@@ -23,6 +23,10 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.liftiq.app",
       "permissions": [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_RESTING_HEART_RATE",
@@ -60,7 +64,7 @@
       [
         "expo-notifications",
         {
-          "color": "#4ADE80"
+          "color": "#FF9270"
         }
       ],
       "react-native-health-connect",
@@ -89,7 +93,16 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow LiftIQ to use your location while you record a run, walk or ride.",
+          "locationAlwaysAndWhenInUsePermission": "Allow LiftIQ to use your location while you record a run, walk or ride.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
     ],
     "scheme": "liftiq",
     "extra": {

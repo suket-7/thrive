@@ -38,7 +38,7 @@ export default function FoodTab() {
   const { data, error, loading, reload, stale } = useApi<Day>(`/nutrition/day?date=${date}`);
   // Entries logged without internet, shown until they're sent.
   const pending = useOutbox().flatMap((i) => (i.preview?.kind === "food" && i.preview.date === date ? [{ id: i.id, ...i.preview }] : []));
-  // Meals stay folded to one line each until tapped.
+  // Logged items always show; tapping a meal opens the other ways to add to it.
   const [openMeal, setOpenMeal] = useState<Meal | null>(null);
   const [editing, setEditing] = useState<FoodEntry | null>(null);
   const [quickMeal, setQuickMeal] = useState<Meal | null>(null);
@@ -114,7 +114,7 @@ export default function FoodTab() {
               </Tap>
               <IconButton icon="add" label={`Add food to ${m.label}`} filled size={22} onPress={() => router.push(`/food/add?meal=${m.key}&date=${date}`)} />
             </Row>
-            {expanded ? (
+            {expanded || count ? (
               <FadeIn style={{ gap: 6 }}>
                 {items.map((e) => (
                   <Tap
@@ -144,6 +144,7 @@ export default function FoodTab() {
                     </Row>
                   </View>
                 ))}
+                {expanded ? <>
                 <Row style={{ gap: 8, paddingTop: 6 }}>
                   <MealAction icon="mic" label="Say it" onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}&voice=1`)} />
                   <MealAction icon="camera" label="Photo" onPress={() => router.push(`/food/photo?meal=${m.key}&date=${date}`)} />
@@ -157,6 +158,7 @@ export default function FoodTab() {
                     loading={copying === m.key} onPress={() => void copyYesterday(m.key, m.label)}
                     accessibilityHint={`Copies yesterday's ${m.label.toLowerCase()} to this day`} />
                 ) : null}
+                </> : null}
               </FadeIn>
             ) : null}
           </Card>

@@ -1,5 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+// Registers the background route task before any screen exists.
+import "@/lib/tracking";
 import { AuthProvider } from "@/lib/auth";
 import { colors, fonts } from "@/lib/theme";
 import { PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, useFonts } from "@expo-google-fonts/plus-jakarta-sans";
@@ -29,8 +31,12 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="login" options={{ headerShown: false, animation: "fade" }} />
-          <Stack.Screen name="onboarding" options={{ title: "Set up your plan", headerBackVisible: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
+          <Stack.Screen name="talk" options={{ title: "Tell me", presentation: "modal", animation: "slide_from_bottom" }} />
+          <Stack.Screen name="recovery" options={{ title: "Recovery" }} />
+          <Stack.Screen name="track" options={{ title: "Record activity" }} />
+          <Stack.Screen name="activity/[id]" options={{ title: "Activity" }} />
           <Stack.Screen name="day" options={{ title: "Today's plan" }} />
           <Stack.Screen name="settings" options={{ title: "Account & settings" }} />
           <Stack.Screen name="history" options={{ title: "Workout history" }} />

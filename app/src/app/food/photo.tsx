@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, TextInput, View } from "react-native";
 import { Button, Card, CardHeader, Chips, Loading, Row, Screen, T, Tap } from "@/components/ui";
+import { FoodFixer } from "@/components/FoodFixer";
 import { VoiceRecorder, voiceSupported } from "@/components/VoiceRecorder";
 import { api, type Meal, type PhotoItem, type PhotoStatus, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -48,6 +49,8 @@ export default function PhotoLog() {
   const [usedVoice, setUsedVoice] = useState(false);
   // Opened from a mic button: start listening straight away, once.
   const [autoVoice, setAutoVoice] = useState(params.voice === "1");
+  // The item being corrected, "new" when adding one the AI missed, or null when closed.
+  const [fixing, setFixing] = useState<number | "new" | null>(null);
 
   const fetchStatus = useCallback(() => api<PhotoStatus>("GET", "/foods/photo/status").then(setStatus).catch((e: Error) => setStatusError(e.message)), []);
   useEffect(() => { void fetchStatus(); }, [fetchStatus]);
@@ -122,6 +125,13 @@ export default function PhotoLog() {
   const per100 = (r: ItemRow) => (r.useEstimate || !r.item.food ? r.item.estimate : r.item.food.per100g);
   const chosen = (rows ?? []).filter((r) => r.include && gramsOf(r) > 0);
   const total = chosen.reduce((t, r) => ({ kcal: t.kcal + (per100(r).kcal * gramsOf(r)) / 100, protein: t.protein + (per100(r).protein * gramsOf(r)) / 100 }), { kcal: 0, protein: 0 });
+
+  /** Puts the food the user chose in place of the AI's guess, or adds it to the list. */
+  function applyFix(item: PhotoItem) {
+    const row: ItemRow = { item, include: true, grams: String(item.grams), useEstimate: !item.food };
+    setRows((rs) => (fixing === "new" ? [...(rs ?? []), row] : (rs ?? []).map((r, j) => (j === fixing ? row : r))));
+    setFixing(null);
+  }
 
   async function save() {
     setSaving(true);
@@ -221,7 +231,7 @@ export default function PhotoLog() {
             const n = per100(r);
             const g = gramsOf(r);
             return (
-              <Card key={i} style={{ opacity: r.include ? 1 : 0.5 }}>
+              <Card key={`item-${i}`} style={{ opacity: r.include ? 1 : 0.5 }}>
                 <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                   <Tap onPress={() => update(i, { include: !r.include })} hitSlop={8} style={{ flexDirection: "row", gap: 10, flex: 1 }} accessibilityRole="checkbox" accessibilityState={{ checked: r.include }}>
                     <Ionicons name={r.include ? "checkbox" : "square-outline"} size={24} color={r.include ? colors.primary : colors.muted} />
@@ -239,11 +249,12 @@ export default function PhotoLog() {
                       onChangeText={(v) => update(i, { grams: v })}
                       keyboardType="decimal-pad"
                       maxLength={5}
-                      style={{ minWidth: 64, textAlign: "right", color: colors.text, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}
+                      style={{ width: 76, textAlign: "right", color: colors.text, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}
                     />
                     <T color={colors.muted}>g</T>
                   </Row>
                 </Row>
+                <Button title="Not this? Change it" icon="create-outline" variant="secondary" style={{ height: 40 }} onPress={() => setFixing(i)} />
                 <T variant="small">{`${Math.round((n.kcal * g) / 100)} kcal · ${((n.protein * g) / 100).toFixed(1)} g protein · ${((n.carbs * g) / 100).toFixed(0)} g carbs · ${((n.fat * g) / 100).toFixed(0)} g fat`}</T>
                 {r.item.food ? (
                   <T variant="small" color={colors.primary} onPress={() => update(i, { useEstimate: !r.useEstimate })}>
@@ -253,6 +264,7 @@ export default function PhotoLog() {
               </Card>
             );
           })}
+          <Button title="Add something it missed" icon="add" variant="ghost" onPress={() => setFixing("new")} />
           <Button
             title={chosen.length ? `Add ${chosen.length} item${chosen.length > 1 ? "s" : ""} · ${Math.round(total.kcal)} kcal · ${Math.round(total.protein)} g protein` : "Select items to add"}
             onPress={save}
@@ -261,6 +273,14 @@ export default function PhotoLog() {
           />
         </>
       ) : null}
+
+      {rows && rows.length === 0 ? <Button title="Type the food yourself" icon="create-outline" onPress={() => setFixing("new")} /> : null}
+      <FoodFixer
+        visible={fixing !== null}
+        grams={typeof fixing === "number" && rows?.[fixing] ? gramsOf(rows[fixing]) || 100 : 100}
+        onClose={() => setFixing(null)}
+        onPick={applyFix}
+      />
 
       {!analyzing ? (
         <>

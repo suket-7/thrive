@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ComponentProps } from "react";
 import { Alert, View } from "react-native";
 import { Button, Card, CardHeader, Chips, EmptyState, IconButton, Input, Loading, Row, Screen, SectionHeader, Stepper, T, Tap } from "@/components/ui";
@@ -27,7 +28,8 @@ export default function Cardio() {
   const date = localDate();
   const [activities, setActivities] = useState<Activity[] | null>(null);
   const week = useApi<{ sessions: Session[]; minutes: number; kcal: number }>(`/cardio?date=${date}&days=7`);
-  const [activity, setActivity] = useState("walking");
+  const params = useLocalSearchParams<{ activity?: string }>();
+  const [activity, setActivity] = useState(params.activity ?? "walking");
   const [minutes, setMinutes] = useState(30);
   const [intensity, setIntensity] = useState<"easy" | "moderate" | "hard">("moderate");
   const [distance, setDistance] = useState("");
@@ -105,7 +107,7 @@ export default function Cardio() {
                 <Ionicons name={(activities.find((x) => x.id === s.activity)?.icon ?? "heart") as IconName} size={18} color={CARDIO} />
               </View>
               <View style={{ flex: 1 }}>
-                <T style={{ fontWeight: "600" }}>{name(s.activity)}</T>
+                <T style={{ fontWeight: "600" }} onPress={() => router.push(`/activity/${s._id}`)}>{name(s.activity)}</T>
                 <T variant="small">{prettyDate(s.date)} · {s.minutes} min · {s.intensity}{s.distanceKm ? ` · ${s.distanceKm} km` : ""} · {s.kcal} kcal</T>
               </View>
               <IconButton icon="trash-outline" label={`Delete ${name(s.activity)} on ${prettyDate(s.date)}`} color={colors.faint} size={18} onPress={() => remove(s)} />

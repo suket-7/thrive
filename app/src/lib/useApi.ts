@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
+import { useDataVersion } from "./changes";
 
 const CACHE = "liftiq_cache:";
 
@@ -12,7 +13,7 @@ export async function clearApiCache() {
 }
 
 /**
- * GET a path; refetches whenever the screen comes into focus or `path` changes.
+ * GET a path; refetches whenever the screen comes into focus, `path` changes or something is saved.
  * The last good response is kept on the phone, so without internet the screen still shows it
  * (`stale` is then true).
  */
@@ -43,7 +44,8 @@ export function useApi<T>(path: string | null) {
     }
   }, [path]);
 
-  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
+  const version = useDataVersion();
+  useFocusEffect(useCallback(() => { void reload(); }, [reload, version])); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { data, error, loading, reload, setData, stale };
 }

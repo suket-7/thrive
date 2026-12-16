@@ -56,6 +56,8 @@ const UserSchema = new Schema(
     isTrainer: Boolean,
     /** A fast the user is keeping (Navratri, Ekadashi, Ramzan, a Jain fast...), up to and including `until`. */
     fasting: { kind: { type: String, enum: ["navratri", "ekadashi", "ramzan", "jain", "other"] }, until: String },
+    /** Illness or injury the user mentioned, and the day they mentioned it (see services/health). */
+    health: { status: { type: String, enum: ["mild", "sick", "injured"] }, detail: String, date: String },
     /** Exercise ids the user starred; shown first when adding exercises. */
     favoriteExercises: { type: [String], default: [] },
     profile: {
@@ -68,6 +70,19 @@ const UserSchema = new Schema(
       experience: { type: String, enum: ["beginner", "intermediate", "advanced"] },
       diet: { type: String, enum: ["veg", "eggetarian", "nonveg", "jain"] },
       trainingDaysPerWeek: Number,
+      /** Estimated from a picture-style choice; unset = not sure. */
+      bodyFatPct: Number,
+      sessionMinutes: Number,
+      /** How fast to lose or gain, % of body weight a week. */
+      weeklyPacePct: Number,
+      pregnant: Boolean,
+      /** What they like doing: strength, running, walking, cycling, yoga, hiit, sports, swimming. */
+      trainingStyles: { type: [String], default: undefined },
+      dietStyle: { type: String, enum: ["balanced", "high_protein", "low_carb", "fasting_window"] },
+      cuisines: { type: [String], default: undefined },
+      /** Foods to leave out: dairy, gluten, nuts, soy, eggs. */
+      avoid: { type: [String], default: undefined },
+      mealsPerDay: Number,
       programId: String,
       stepGoal: { type: Number, default: 8000 },
       /** Daily water goal in ml. Unset = about 35 ml per kg of body weight. */
@@ -284,6 +299,11 @@ const CardioLogSchema = new Schema(
     minutes: { type: Number, required: true },
     intensity: { type: String, enum: ["easy", "moderate", "hard"], required: true },
     distanceKm: Number,
+    /** GPS track of a recorded run, walk or ride: [latitude, longitude, seconds from the start]. */
+    route: { type: [[Number]], default: undefined },
+    startPlace: String,
+    endPlace: String,
+    movingSeconds: Number,
     /** Estimated calories at the time of logging (MET × kg × hours). */
     kcal: { type: Number, required: true },
     notes: String,

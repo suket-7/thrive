@@ -1,3 +1,4 @@
+import { activeHealth, withHealth } from "./health";
 import type { Types } from "mongoose";
 import { EXERCISE_BY_ID } from "../data/exercises";
 import { PROGRAM_BY_ID, PROGRAMS, type Program } from "../data/programs";
@@ -32,10 +33,8 @@ export async function targetsFor(user: UserDoc, date: string, cache?: { points?:
   const kcalByDate = new Map([...totals].filter(([d]) => d < date).map(([d, n]) => [d, n.kcal]));
   const adaptive = adaptiveTdee(kcalByDate, points, addDays(date, -1));
   const profile = { ...(user.profile ?? {}), weightKg: points.at(-1)?.trend ?? user.profile?.weightKg };
-  // Training-day calories go up once a workout is logged for the day.
-  const trained = Boolean(await Workout.exists({ user: user._id, date }));
-  const daysPerWeek = user.profile?.trainingDaysPerWeek || programFor(user).daysPerWeek;
-  return { targets: computeTargets(profile as NonNullable<UserDoc["profile"]>, adaptive?.tdee, { trained, daysPerWeek }), adaptive };
+  // One steady number every day: training is already part of it.
+  return { targets: computeTargets(profile as NonNullable<UserDoc["profile"]>, adaptive?.tdee), adaptive };
 }
 
 export async function recentWorkouts(user: Uid, date: string, days = 28) {
@@ -51,7 +50,7 @@ export async function readinessFor(user: UserDoc, date: string, targets: Targets
   ]);
   // Needs a few readings to be a fair "usual".
   const hrBaseline = hrDays.length >= 4 ? hrDays.reduce((n, d) => n + (d.restingHr ?? 0), 0) / hrDays.length : null;
-  return computeReadiness({
+  return withHealth(computeReadiness({
     hrBaseline,
     date,
     recovery,
@@ -60,7 +59,7 @@ export async function readinessFor(user: UserDoc, date: string, targets: Targets
     kcalTarget: targets.kcal,
     proteinTarget: targets.protein,
     sleepGoal: targets.sleepHours,
-  });
+  }), activeHealth(user, date));
 }
 
 export function programFor(user: UserDoc): Program {
@@ -142,6 +141,8 @@ export async function buildSnapshot(user: UserDoc, date: string) {
     fasting: user.fasting?.kind && (user.fasting.until ?? "") >= date ? user.fasting.kind : null,
     targets,
     adaptiveTdee: adaptive,
+    /** Illness or injury to work around, if the user has mentioned one. */
+    health: activeHealth(user, date),
     today: totals.get(date) ?? sumNutrients([]),
     nutrition7: { loggedDays: past7.length, average: avg7 },
     readiness,

@@ -25,9 +25,9 @@ export default function Recovery() {
   return (
     <Screen refreshing={loading} onRefresh={reload}>
       <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
-        <Ring value={r.score} max={100} size={196} stroke={14} color={bandColor(r.band)} label={`Readiness ${r.score} out of 100`}>
+        <Ring value={r.score} max={100} size={196} stroke={14} color={bandColor(r.band)} label={`Recovery ${r.score} out of 100`}>
           <CountUp value={r.score} style={{ fontSize: 58, lineHeight: 68, fontFamily: fonts.display }} />
-          <T variant="label">ready</T>
+          <T variant="label">recovery</T>
         </Ring>
         <T variant="h1" style={{ textAlign: "center", marginTop: 6 }}>{r.headline}</T>
         <T style={{ textAlign: "center" }} color={colors.muted}>{r.advice}</T>

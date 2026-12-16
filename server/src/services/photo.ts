@@ -83,6 +83,76 @@ export async function analyzeVoice(base64: string, mimeType: string): Promise<Vo
   return gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: VOICE_PROMPT }], VoiceResult, VOICE_SCHEMA);
 }
 
+// ---------- A whole day in one go ----------
+const said = z.number().nullish();
+export const DayResult = z.object({
+  heard: z.string().nullish(),
+  sleepHours: said, sleepQuality: said, soreness: said, energy: said, stress: said, motivation: said,
+  waterMl: said, weightKg: said, steps: said,
+  liftedWeights: z.boolean().nullish(),
+  health: z.enum(["none", "mild", "sick", "injured", "better"]).nullish(),
+  healthDetail: z.string().nullish(),
+  foods: z.array(z.object({
+    meal: z.enum(["breakfast", "lunch", "snacks", "dinner"]),
+    name: z.string(), searchTerms: z.array(z.string()), grams: z.number(),
+    per100g: z.object({ kcal: z.number(), protein: z.number(), carbs: z.number(), fat: z.number(), fiber: z.number() }),
+  })),
+  activities: z.array(z.object({ activity: z.string(), minutes: z.number(), intensity: z.enum(["easy", "moderate", "hard"]) })),
+});
+
+/** Turns "I slept 6 hours, had 2 roti and dal, feeling sore" into what to log. Gemini only. */
+export async function analyzeDay(input: { audio: string; mimeType: string } | { text: string }, hour: number, activityIds: string[]) {
+  if (!voiceEnabled()) throw new HttpError(503, "Voice logging isn't set up on the server yet.");
+  const prompt = `The user of an Indian fitness app tells you about their day, in English, Hindi, Hinglish or another Indian language. It is now ${hour}:00 for them.
+Extract only what they actually say. Never guess or fill in anything they did not mention: leave it out.
+- sleepHours: last night's sleep. Work it out if they give bed and wake times.
+- sleepQuality, soreness, energy, stress, motivation: 1 to 5, only if they describe it (soreness 1 none, 5 very sore; stress 1 calm, 5 very stressed; the others 5 is best).
+- foods: what they ate or drank today, not plain water. 1 roti ~40 g, 1 paratha ~80 g, 1 katori ~150 g, 1 bowl ~250 g, 1 plate rice ~200 g, 1 cup chai ~150 g, 1 egg ~50 g. No amount given means one normal portion. meal: what they say, else judge from the food and the time.
+- waterMl: plain water only, 1 glass = 250 ml.
+- weightKg and steps: only if they state the number.
+- activities: cardio or sport done today. activity must be one of: ${activityIds.join(", ")}. If no duration is said, leave the activity out. Intensity is moderate unless they say otherwise.
+- liftedWeights: true if they say they did a gym or strength session.
+- Ignore food, water and exercise from earlier days, and things they only plan to do.
+- health: "mild" for a head cold or slight headache; "sick" for fever, flu, stomach trouble, chest symptoms or body ache; "injured" for pain or injury beyond normal muscle soreness; "better" if they say they have recovered; otherwise "none". healthDetail: a few words, e.g. "a cold".
+- Questions, plans and "what if" are not facts: "should I eat paneer?" logs no food.
+- heard: what they said, in Latin letters.`;
+  // Every field must be answered (null when not said): optional ones get skipped by the model.
+  const num = { type: "NUMBER", nullable: true };
+  const food = {
+    type: "OBJECT",
+    properties: { meal: { type: "STRING", enum: ["breakfast", "lunch", "snacks", "dinner"] }, ...GEMINI_SCHEMA.properties.items.items.properties },
+    required: ["meal", "name", "searchTerms", "grams", "per100g"],
+  };
+  const activity = {
+    type: "OBJECT",
+    properties: { activity: { type: "STRING", enum: activityIds }, minutes: { type: "NUMBER" }, intensity: { type: "STRING", enum: ["easy", "moderate", "hard"] } },
+    required: ["activity", "minutes", "intensity"],
+  };
+  const schema = {
+    type: "OBJECT",
+    properties: {
+      heard: { type: "STRING" }, sleepHours: num, sleepQuality: num, soreness: num, energy: num, stress: num, motivation: num,
+      waterMl: num, weightKg: num, steps: num, liftedWeights: { type: "BOOLEAN" },
+      health: { type: "STRING", enum: ["none", "mild", "sick", "injured", "better"] }, healthDetail: { type: "STRING" },
+      foods: { type: "ARRAY", items: food }, activities: { type: "ARRAY", items: activity },
+    },
+    required: ["heard", "sleepHours", "sleepQuality", "soreness", "energy", "stress", "motivation", "waterMl", "weightKg", "steps", "liftedWeights", "health", "healthDetail", "foods", "activities"],
+  };
+  const parts: GeminiPart[] = "audio" in input
+    ? [{ inline_data: { mime_type: input.mimeType, data: input.audio } }, { text: prompt }]
+    : [{ text: `${prompt}\n\nWhat they said:\n${input.text}` }];
+  return gemini(parts, DayResult, schema);
+}
+
+// ---------- Speech to text, for asking the coach ----------
+export async function transcribe(audio: string, mimeType: string) {
+  if (!voiceEnabled()) throw new HttpError(503, "Voice isn't set up on the server yet. You can type instead.");
+  const prompt = "Write down what is said in this recording, in Latin letters, in the language spoken (English, Hindi or Hinglish). It is a question to a fitness coach. If there is no clear speech, return an empty string. Never guess.";
+  const result = await gemini([{ inline_data: { mime_type: mimeType, data: audio } }, { text: prompt }], z.object({ heard: z.string() }),
+    { type: "OBJECT", properties: { heard: { type: "STRING" } }, required: ["heard"] });
+  return result.heard.trim();
+}
+
 // ---------- Claude ----------
 type ClaudeContent = Anthropic.Beta.BetaContentBlockParam[];
 

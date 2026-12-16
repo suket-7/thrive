@@ -54,12 +54,12 @@ export function privacyPage() {
       sharesForTraining()
         ? ` <strong>Google may use these photos, descriptions and recordings to improve its products</strong>, and human reviewers at Google may see or hear them. The app tells you this before you first use it.`
         : ""
-    } We ask for your permission before the first one, and you can withdraw it at any time in Progress → Account & settings.</p>`
+    } This includes anything you say about your day by voice, such as sleep, how you feel, weight and exercise. We ask for your permission before the first one, and you can withdraw it at any time in Progress → Account & settings.</p>`
     : `<p>Photo food logging is currently turned off. If we turn it on, the app will ask for your permission before any photo is sent, and this policy will be updated first.</p>`;
 
   const coach = getCoach();
   const coachSection = coach.sharedWith
-    ? `<p>If you use the AI coach, your messages, your name, and a summary of your profile and recent logs (targets, food, training, weight, steps, sleep and check-ins) are sent to <strong>${esc(coach.sharedWith)}</strong>, to write the coach's replies. Your email address and password are not sent.${
+    ? `<p>If you use the AI coach, what you report in it (food, sleep, illness or injury and so on) is saved to your account, and your messages (including recordings, if you ask by voice), your name, and a summary of your profile and recent logs (targets, food, training, weight, steps, sleep and check-ins) are sent to <strong>${esc(coach.sharedWith)}</strong>, to write the coach's replies. Your email address and password are not sent.${
         coachSharesForTraining()
           ? ` <strong>Google may use these chats and data to improve its products</strong>, and human reviewers at Google may read them. The app tells you this before you start.`
           : ""
@@ -75,9 +75,10 @@ export function privacyPage() {
 <h2>What we collect</h2>
 <ul>
   <li><strong>Account:</strong> your name, email address and password. We store only a scrambled (hashed) form of your password, never the password itself.</li>
-  <li><strong>Profile:</strong> sex, birth year, height, weight, goal, activity level, training experience, diet type, training days and program, and step and sleep goals.</li>
+  <li><strong>Profile:</strong> sex, birth year, height, weight, goal and pace, activity level, training experience, diet type, training days, session length and program, an estimate of body fat, the kinds of training and food you like and any foods you leave out, whether you are pregnant or breastfeeding (if you say so), and step and sleep goals.</li>
   <li><strong>What you log:</strong> food entries and foods you add, workouts (exercises, sets, weights, reps, notes), workouts you save and exercises you mark as favourites, recipes and saved meals, water, body weight and measurements, exercise notes, cardio and sports sessions, daily steps, sleep, and morning check-ins (energy, soreness, stress, motivation).</li>
-  <li><strong>Steps:</strong> on iPhone, with your permission, the app reads your step count from the phone's motion sensor. Elsewhere you type it in.</li>
+  <li><strong>Steps:</strong> with your permission, the app counts your steps with the phone itself (on Android using Google Play services' on-device recording, without a Google account; on iPhone using the motion sensor) and saves the daily totals to your account. Elsewhere you type them in.</li>
+  <li><strong>Location:</strong> only while you are recording a run, walk or ride, the app reads your location to measure the distance and draw the route, and saves the route to your account until you delete it. To show streets, the area around your route is requested from MapTiler's map servers.</li>
   <li><strong>Health Connect and Apple Health:</strong> only if you connect them, LiftIQ reads your daily steps, sleep and resting heart rate, to fill in your logs and improve your readiness score. It never writes to them, never reads other health data, and never shares or sells what it reads, or uses it for advertising. Disconnect any time in your phone's settings.</li>
   <li><strong>AI coach chats:</strong> the messages you send to the coach and its replies.</li>
   <li><strong>Phone use at night (Android, only if you turn it on):</strong> for each night, the minutes your screen was on, how many times you picked up your phone, and your longest phone-free stretch.</li>

@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
-import { ExerciseFigure } from "@/components/ExerciseFigure";
+import { ExerciseFigure, MUSCLE_COLOURS } from "@/components/ExerciseFigure";
 import { BarChart, Button, Card, CardHeader, EmptyState, Input, LineChart, Loading, Row, Screen, SectionHeader, T } from "@/components/ui";
 import { api, type Exercise } from "@/lib/api";
 import { prettyDate, shortDay } from "@/lib/date";
-import { targetsText } from "@/lib/exercises";
+import { MUSCLE_LABEL } from "@/lib/exercises";
 import { colors, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { useApi } from "@/lib/useApi";
@@ -57,15 +57,17 @@ export default function ExerciseHistory() {
     <>
       <Stack.Screen options={{ title: ex.name }} />
       <Screen refreshing={loading} onRefresh={reload}>
-        <Card>
-          <Row style={{ gap: 14 }}>
-            <ExerciseFigure exercise={ex} size={96} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <T variant="h3">{ex.name}</T>
-              <T variant="small" color={colors.primary}>{targetsText(ex)}</T>
-              <T variant="small">{data.sessions.length} session{data.sessions.length === 1 ? "" : "s"} logged</T>
-            </View>
+        <Card style={{ alignItems: "center" }}>
+          <ExerciseFigure exercise={ex} size={Math.min(300, width - 82)} />
+          <Row style={{ flexWrap: "wrap", justifyContent: "center" }}>
+            {[...ex.primary.map((m) => [m, MUSCLE_COLOURS.primary]), ...ex.secondary.map((m) => [m, MUSCLE_COLOURS.secondary])].map(([m, color]) => (
+              <Row key={m} style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colors.cardAlt }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color }} />
+                <T variant="small" color={colors.text}>{MUSCLE_LABEL[m] ?? m}</T>
+              </Row>
+            ))}
           </Row>
+          <T variant="small" style={{ textAlign: "center" }}>Red: main muscles. Orange: helpers. {data.sessions.length} session{data.sessions.length === 1 ? "" : "s"} logged.</T>
         </Card>
 
         <Card>

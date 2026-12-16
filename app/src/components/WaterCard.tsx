@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Card, CardHeader, IconButton, Row } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -6,6 +6,7 @@ import { haptic } from "@/lib/haptics";
 import { colors } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { send } from "@/lib/outbox";
+import { useApi } from "@/lib/useApi";
 
 const GLASS = 250;
 const WATER = "#38BDF8";
@@ -15,12 +16,8 @@ export function WaterCard({ date, ml: initialMl, goal: initialGoal, onChange }: 
   date: string; ml?: number; goal?: number; onChange?: (ml: number) => void;
 }) {
   const toast = useToast();
-  // Load it ourselves when the screen didn't pass it in.
-  const [fetched, setFetched] = useState<{ date: string; ml: number; goal: number } | null>(null);
-  useEffect(() => {
-    if (initialMl !== undefined) return;
-    api<{ ml: number; goal: number }>("GET", `/water?date=${date}`).then((r) => setFetched({ date, ...r })).catch(() => {});
-  }, [date, initialMl]);
+  // Load it ourselves when the screen didn't pass it in; this also picks up water logged elsewhere.
+  const { data: fetched } = useApi<{ date: string; ml: number; goal: number }>(initialMl === undefined ? `/water?date=${date}` : null);
   // Taps show straight away; this local value is used until the screen's data changes.
   const base = initialMl ?? (fetched?.date === date ? fetched.ml : undefined);
   const [local, setLocal] = useState<{ base: number | undefined; date: string; ml: number; goal: number } | null>(null);

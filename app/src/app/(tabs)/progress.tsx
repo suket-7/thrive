@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, ScrollView, useWindowDimensions } from "react-native";
+import { ScrollView, useWindowDimensions } from "react-native";
 import { BarChart, Button, Card, CardHeader, Chips, Disclosure, EmptyState, Input, LineChart, Menu, MenuRow, Row, Screen, T } from "@/components/ui";
 import { api, type WeightPoint } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { localDate, shortDay, shiftDate, weekdayShort } from "@/lib/date";
-import { syncSteps } from "@/lib/steps";
+import { enableSteps, stepsSupported, syncSteps } from "@/lib/steps";
 import { colors, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { send } from "@/lib/outbox";
@@ -78,6 +78,7 @@ export default function Progress() {
   }
 
   async function sync() {
+    await enableSteps();
     const r = await syncSteps();
     if (!r.ok) toast(r.reason ?? "Couldn't read steps from this phone", "info");
     else toast("Steps synced");
@@ -140,7 +141,7 @@ export default function Progress() {
       <VolumeCard date={date} />
 
       <Disclosure key={`steps-${open}`} defaultOpen={open === "steps"} icon="footsteps" title="Steps" subtitle={`Goal ${(user?.profile?.stepGoal ?? 8000).toLocaleString()} a day`}>
-        {Platform.OS === "ios" ? <Button title="Sync from phone" icon="sync" variant="ghost" onPress={sync} /> : null}
+        {stepsSupported() ? <Button title="Sync from phone" icon="sync" variant="ghost" onPress={sync} /> : null}
         <BarChart width={chartW} values={last7.map((d) => stepsByDate.get(d) ?? 0)} labels={last7.map((d) => weekdayShort(d))} goal={user?.profile?.stepGoal ?? 8000} color={colors.primary} />
         <Row>
           <Input style={{ flex: 1, minWidth: 140 }} placeholder="Enter today's steps" value={stepInput} onChangeText={setStepInput} keyboardType="number-pad" />

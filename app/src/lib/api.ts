@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { dataChanged } from "./changes";
 import { setOnline } from "./network";
 
 /**
@@ -30,6 +31,9 @@ export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn;
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body?: Record<string, unknown>) { super(message); }
 }
+
+/** Writes the app makes by itself when a screen opens; announcing them would reload that screen again. */
+const QUIET = ["/steps", "/recovery/phone", "/health/import"];
 
 /** How long to wait before giving up, so a weak connection shows "try again" instead of spinning forever. */
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -69,6 +73,8 @@ export async function api<T = any>(
     if (res.status === 401 && sentToken && sentToken === authToken) onUnauthorized?.();
     throw new ApiError(res.status, data.error ?? `Request failed (${res.status})`, data);
   }
+  // Something was saved, so what's on screen may be out of date. (Background uploads refresh themselves.)
+  if (method !== "GET" && !QUIET.includes(path)) dataChanged();
   return data as T;
 }
 
@@ -89,6 +95,15 @@ export interface Profile {
   diet?: "veg" | "eggetarian" | "nonveg" | "jain";
   trainingDaysPerWeek?: number;
   programId?: string;
+  bodyFatPct?: number | null;
+  sessionMinutes?: number;
+  weeklyPacePct?: number;
+  pregnant?: boolean;
+  trainingStyles?: string[];
+  dietStyle?: "balanced" | "high_protein" | "low_carb" | "fasting_window";
+  cuisines?: string[];
+  avoid?: string[];
+  mealsPerDay?: number;
   stepGoal?: number;
   sleepGoalHours?: number;
 }

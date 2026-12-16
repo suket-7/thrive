@@ -201,7 +201,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** The permission screen has covered voice recordings since this moment. Anyone who agreed earlier is asked once more. */
 const VOICE_IN_CONSENT = Date.parse("2026-12-14T04:42:22Z");
 
-async function photoStatus(req: Request) {
+export async function photoStatus(req: Request) {
   const used = await PhotoScan.countDocuments({ user: me(req)._id, createdAt: { $gte: new Date(Date.now() - DAY_MS) } });
   return {
     enabled: photoEnabled(), voice: voiceEnabled(), provider: providerLabel(), sharesForTraining: sharesForTraining(),
@@ -213,18 +213,31 @@ r.get("/foods/photo/status", async (req, res) => {
   res.json(await photoStatus(req));
 });
 
-/** Best database match for a name the AI gave, or null. Prefers exact, then starts-with, then shortest name. */
-async function matchFood(req: Request, terms: string[]) {
+/**
+ * Best database match for a name the AI gave, or null. An exact name or alias wins; then a food whose own name
+ * starts with or contains the term, so "dal" finds a dal and not "Baati" through its alias "dal baati".
+ */
+/** What a bare word usually means at home, where the food list only has specific kinds. */
+const USUALLY: Record<string, string> = { dal: "toor dal (cooked)", daal: "toor dal (cooked)", dhal: "toor dal (cooked)" };
+
+export async function matchFood(req: Request, terms: string[]) {
   const visibility = { $or: [{ source: { $ne: "user" } }, { createdBy: me(req)._id }] };
-  for (const term of terms.map((t) => t.trim()).filter((t) => t.length >= 2).slice(0, 5)) {
-    const rx = new RegExp(escapeRegex(term), "i");
+  const wanted = terms.map((t) => t.trim().toLowerCase()).map((t) => USUALLY[t] ?? t).filter((t) => t.length >= 2).slice(0, 5);
+  for (const t of wanted) {
+    const exact = new RegExp(`^${escapeRegex(t)}$`, "i");
+    const byName: QueryFilter<unknown> = { $and: [visibility, { name: exact }] };
+    const byAlias: QueryFilter<unknown> = { $and: [visibility, { aliases: exact }] };
+    const food = await Food.findOne(byName).lean() ?? await Food.findOne(byAlias).lean();
+    if (food) return food;
+  }
+  for (const t of wanted) {
+    const rx = new RegExp(escapeRegex(t), "i");
     const query: QueryFilter<unknown> = { $and: [visibility, { $or: [{ name: rx }, { aliases: rx }] }] };
-    const foods = await Food.find(query).limit(15).lean();
+    const foods = await Food.find(query).limit(60).lean();
     if (!foods.length) continue;
-    const t = term.toLowerCase();
     const score = (f: (typeof foods)[number]) => {
-      const names = [f.name, ...(f.aliases ?? [])].map((n) => n.toLowerCase());
-      return names.includes(t) ? 0 : names.some((n) => n.startsWith(t)) ? 1 : 2;
+      const name = f.name.toLowerCase();
+      return name.startsWith(t) ? 0 : name.includes(t) ? 1 : (f.aliases ?? []).some((x) => x.toLowerCase().startsWith(t)) ? 2 : 3;
     };
     foods.sort((a, b) => score(a) - score(b) || a.name.length - b.name.length);
     return foods[0];

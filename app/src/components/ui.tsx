@@ -1,15 +1,17 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {
-  Children, Fragment, isValidElement, useEffect, useId, useState,
+  Children, Fragment, isValidElement, useEffect, useId, useRef, useState,
   type ComponentProps, type ReactElement, type ReactNode,
 } from "react";
 import {
-  ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput,
+  ActivityIndicator, Animated, Easing, Modal, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput,
   View, type PressableProps, type PressableStateCallbackType, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from "react-native";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
+import { KeyboardSpace, useRevealInput } from "@/components/KeyboardSpace";
+import { Backdrop } from "@/components/Backdrop";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
 import { colors, fonts, radius, space } from "@/lib/theme";
@@ -107,16 +109,18 @@ export function Gradient({ from, to, children, style, angle = "diagonal", fromOp
 }) {
   const id = useSvgId("g");
   const [x2, y2] = angle === "vertical" ? ["0", "1"] : angle === "horizontal" ? ["1", "0"] : ["1", "1"];
+  // The drawing is given the box's measured size: on Android, "100%" can stay at the size the box first had.
+  const [size, setSize] = useState({ width: 0, height: 0 });
   return (
-    <View style={[{ overflow: "hidden" }, style]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+    <View style={[{ overflow: "hidden" }, style]} onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setSize({ width, height }); }}>
+      <Svg style={StyleSheet.absoluteFill} width={size.width} height={size.height}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2={x2} y2={y2}>
             <Stop offset="0" stopColor={from} stopOpacity={fromOpacity} />
             <Stop offset="1" stopColor={to} stopOpacity={toOpacity} />
           </LinearGradient>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+        <Rect x="0" y="0" width={size.width} height={size.height} fill={`url(#${id})`} />
       </Svg>
       {children}
     </View>
@@ -171,9 +175,16 @@ export function SectionHeader({ title, icon, color = colors.muted, action }: {
 export function Screen({ children, refreshing, onRefresh, animate = true }: {
   children: ReactNode; refreshing?: boolean; onRefresh?: () => void; animate?: boolean;
 }) {
+  const scroll = useRef<ScrollViewInstance>(null);
+  const { onScroll, reveal } = useRevealInput(scroll);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Backdrop />
+      <KeyboardSpace style={{ flex: 1 }} onCovered={reveal}>
       <ScrollView
+        ref={scroll}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
@@ -184,6 +195,7 @@ export function Screen({ children, refreshing, onRefresh, animate = true }: {
           ? flatten(children).map(({ key, node }, i) => <FadeIn key={key} delay={Math.min(i, 6) * 70}>{node}</FadeIn>)
           : children}
       </ScrollView>
+      </KeyboardSpace>
     </View>
   );
 }
@@ -339,7 +351,7 @@ export function CountUp({ value, style, variant = "h2", color, format = (n) => S
 // ---------- Buttons ----------
 
 export function Button({ title, onPress, variant = "primary", loading, disabled, style, icon, accessibilityHint }: {
-  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger"; loading?: boolean; disabled?: boolean;
+  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger" | "light"; loading?: boolean; disabled?: boolean;
   style?: StyleProp<ViewStyle>; icon?: IconName; accessibilityHint?: string;
 }) {
   const press = usePressScale();
@@ -348,8 +360,8 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
   const off = disabled || loading;
   // A disabled main button turns plain grey rather than a faded gradient.
   const look = variant === "primary" && disabled ? "secondary" : variant;
-  const bg = look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.cardAlt : "transparent";
-  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
+  const bg = look === "light" ? "#FFFFFF" : look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.cardAlt : "transparent";
+  const fg = disabled && variant === "primary" ? colors.faint : look === "light" ? "#1A1211" : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
   return (
     <Pressable
       onPress={() => { haptic.tap(); onPress(); }}
@@ -375,7 +387,7 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
             <Text style={{ color: fg, fontFamily: fonts.heading, fontSize: 16 }}>{title}</Text>
           </Row>
         )}
-        <PressGlow glow={press.glow} strength={look === "primary" ? 0.2 : 0.08} radius={radius.control} />
+        <PressGlow glow={press.glow} strength={look === "primary" ? 0.2 : 0.08} radius={28} />
       </Animated.View>
     </Pressable>
   );
@@ -595,10 +607,13 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
     }).start(() => { if (!visible) setMounted(false); });
   }, [visible, anim, reduced]);
 
+  const body = useRef<ScrollViewInstance>(null);
+  const sheetKeyboard = useRevealInput(body, true);
+
   if (!mounted) return null;
   return (
     <Modal transparent visible onRequestClose={onClose} statusBarTranslucent animationType="none">
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardSpace inModal style={{ flex: 1 }} onCovered={sheetKeyboard.reveal}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim }]}>
           {/* Blurs the screen behind on iPhone; on Android it's a plain dim (real blur there needs a wrapper around every screen). */}
           <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
@@ -609,7 +624,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
         <Animated.View
           accessibilityViewIsModal
           style={{
-            backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder,
+            flexShrink: 1, marginTop: insets.top + 8, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder,
             padding: space.lg, paddingBottom: space.lg + insets.bottom, gap: space.md,
             transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }],
           }}
@@ -619,9 +634,11 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             <T variant="h2" style={{ flex: 1 }}>{title}</T>
             <IconButton icon="close" label="Close" onPress={onClose} color={colors.muted} size={22} />
           </Row>
-          {children}
+          <ScrollView ref={body} onScroll={sheetKeyboard.onScroll} scrollEventThrottle={32} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.md }} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
     </Modal>
   );
 }
@@ -744,10 +761,13 @@ export function BarChart({ values, labels, goal, height = 140, width = 320, colo
   return (
     <View style={{ width, height }}>
       {/* Bars grow upward from the baseline (scaled around their bottom edge). */}
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        {values.map((_, i) => <Rect key={i} x={i * bw + bw * 0.22} y={pad.t} width={bw * 0.56} height={base - pad.t} rx={bw * 0.28} fill={colors.cardAlt} />)}
+      </Svg>
       <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: grow.interpolate({ inputRange: [0, 1], outputRange: [base - height / 2, 0] }) }, { scaleY: grow }] }]}>
         <Svg width={width} height={height}>
           {values.map((v, i) => (
-            <Rect key={i} x={i * bw + bw * 0.2} y={base - h(v)} width={bw * 0.6} height={Math.max(1, h(v))} rx={4} fill={color} fillOpacity={!goal || v >= goal ? 1 : 0.45} />
+            <Rect key={i} x={i * bw + bw * 0.22} y={base - h(v)} width={bw * 0.56} height={Math.max(1, h(v))} rx={Math.min(bw * 0.28, h(v) / 2)} fill={color} fillOpacity={!goal || v >= goal ? 1 : 0.6} />
           ))}
         </Svg>
       </Animated.View>
@@ -769,7 +789,7 @@ const styles = StyleSheet.create({
   body: { color: colors.text, fontSize: 15, lineHeight: 22 },
   small: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   label: { color: colors.muted, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
-  button: { height: 54, borderRadius: radius.control, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  button: { height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   input: { backgroundColor: colors.cardAlt, borderColor: colors.cardAlt, borderWidth: 1.5, borderRadius: radius.control, paddingHorizontal: 16, height: 54, color: colors.text, fontSize: 16 },
   inputFocused: { borderColor: colors.primary },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardAlt },

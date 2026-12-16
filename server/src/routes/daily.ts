@@ -4,6 +4,9 @@ import { config } from "../config";
 import { auth, dateSchema, HttpError, me, parse } from "../http";
 import { CoachMessage, CoachUse, RecoveryLog, StepLog, TrainerNote, User, WaterLog, WeightLog } from "../models";
 import { waterGoalFor } from "./habits";
+import { saveDay } from "./voice";
+import { ACTIVITIES } from "../data/activities";
+import { analyzeDay, voiceEnabled } from "../services/photo";
 import { coachSharesForTraining, getCoach } from "../services/coach";
 import { addDays, dateParam } from "../services/dates";
 import { buildInsights } from "../services/insights";
@@ -104,6 +107,7 @@ r.get("/dashboard", async (req, res) => {
   res.json({
     date,
     name: snap.name,
+    health: snap.health,
     readiness: snap.readiness,
     targets: snap.targets,
     today: snap.today,
@@ -132,7 +136,7 @@ r.get("/coach/messages", async (req, res) => {
 });
 
 r.post("/coach/messages", async (req, res) => {
-  const body = parse(z.object({ message: z.string().trim().min(1).max(2000), date: dateSchema }), req.body);
+  const body = parse(z.object({ message: z.string().trim().min(1).max(2000), date: dateSchema, hour: z.number().int().min(0).max(23).optional() }), req.body);
   const user = me(req);
   // App Store rule 5.1.2: ask before sending personal data to a third-party AI.
   const coach = getCoach();
@@ -149,19 +153,33 @@ r.post("/coach/messages", async (req, res) => {
   }
   await CoachMessage.create({ user: user._id, role: "user", content: body.message });
   const history = (await CoachMessage.find({ user: user._id }).sort({ createdAt: -1 }).limit(20).lean()).reverse();
+  // What the message reports (food, water, sleep, illness...) is saved first, so the answer allows for it.
+  // Questions alone log nothing. If this step fails the coach still answers, and is told nothing was saved.
+  let logged: Awaited<ReturnType<typeof saveDay>> = { saved: [], undo: { food: [], cardio: [], waterMl: 0 } };
+  if (coach.name === "gemini" && voiceEnabled()) {
+    try {
+      const said = await analyzeDay({ text: body.message }, body.hour ?? 12, ACTIVITIES.map((a) => a.id));
+      logged = await saveDay(req, body.date, said);
+    } catch (e) {
+      console.warn("[coach] couldn't read the message for logging:", (e as Error).message);
+    }
+  }
+  // Read the data only now, so it includes what was just saved.
   const snap = await buildSnapshot(user, body.date);
+  // The planned session, so the coach names the user's real exercises instead of making some up.
+  const data = { ...snap, justLogged: logged.saved.map((s) => s.text), nextWorkout: await nextWorkout(user, body.date, snap.readiness.band) };
   let content: string;
   try {
-    content = await coach.reply(history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })), snap);
+    content = await coach.reply(history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })), data);
   } catch (e) {
     console.error("[coach] provider error:", e);
     if (use) await CoachUse.deleteOne({ _id: use._id }); // failed replies don't count toward the daily limit
     // Not saved: an error notice in the history would be sent back to the AI as if the coach had said it.
     const notice = { _id: `error-${Date.now()}`, role: "assistant", content: "The coach is unavailable right now. Please try again in a minute." };
-    return res.json({ reply: notice, provider: coach.name });
+    return res.json({ reply: notice, provider: coach.name, logged });
   }
   const reply = await CoachMessage.create({ user: user._id, role: "assistant", content });
-  res.json({ reply: reply.toObject(), provider: coach.name });
+  res.json({ reply: reply.toObject(), provider: coach.name, logged });
 });
 
 r.delete("/coach/messages", async (req, res) => {
