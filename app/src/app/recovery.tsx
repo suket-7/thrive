@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useWindowDimensions, View } from "react-native";
 import { NightPhoneCard } from "@/components/NightPhoneCard";
+import { SleepCard, type SleepSummary } from "@/components/SleepCard";
 import { Bar, BarChart, Button, CountUp, Disclosure, EmptyState, Loading, Ring, Row, Screen, T } from "@/components/ui";
 import type { Readiness } from "@/lib/api";
 import { dayOfMonth, localDate } from "@/lib/date";
@@ -10,6 +11,8 @@ import { useApi } from "@/lib/useApi";
 interface RecoveryResponse {
   log: { sleepHours?: number; soreness?: number; energy?: number; stress?: number; motivation?: number } | null;
   readiness: Readiness;
+  sleep?: SleepSummary;
+  sleepGoal?: number;
   history: { date: string; sleepHours?: number; sleepQuality?: number }[];
 }
 
@@ -66,7 +69,9 @@ export default function Recovery() {
         <T variant="small" color={colors.faint}>Muscles usually recover 48–72 hours after a hard session.</T>
       </Disclosure>
 
-      <Disclosure icon="moon" title="Sleep" subtitle="Last 14 days · dashed line = 8 h goal">
+      <SleepCard summary={data.sleep ?? null} goal={data.sleepGoal ?? 8} onChanged={reload} />
+
+      <Disclosure icon="moon" title="Sleep history" subtitle="Last 14 days · dashed line = 8 h goal">
         {data.history.some((h) => h.sleepHours) ? (
           <BarChart
             width={width - 82}

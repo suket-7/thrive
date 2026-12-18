@@ -4,6 +4,7 @@ import { Card, CardHeader, ListRow, Row, Screen, T } from "@/components/ui";
 import { api, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HEALTH_NOTICE, openUrl, PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from "@/lib/legal";
+import { requestTour } from "@/lib/coachTour";
 import { remindersSupported } from "@/lib/reminders";
 import { colors } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
@@ -51,7 +52,8 @@ export default function Settings() {
           </View>
         </Row>
         <View style={{ marginTop: 4 }}>
-          <ListRow first icon="create-outline" label="Edit profile & plan" detail="Goal, diet, training days, program" onPress={() => router.push("/onboarding")} />
+          <ListRow first icon="calculator-outline" label="Your calorie numbers" detail="How your target is worked out, and body fat" onPress={() => router.push("/numbers")} />
+          <ListRow icon="create-outline" label="Edit profile & plan" detail="Goal, diet, training days, program" onPress={() => router.push("/onboarding")} />
           <ListRow icon="fitness-outline" label="Health apps" detail="Health Connect or Apple Health: steps, sleep, heart rate" onPress={() => router.push("/health")} />
           {remindersSupported ? <ListRow icon="notifications-outline" label="Reminders" detail="Check-in, meals, water, workouts, rest timer" onPress={() => router.push("/reminders")} /> : null}
           <ListRow icon="lock-closed-outline" label="Change password" onPress={() => router.push("/change-password")} />
@@ -65,7 +67,8 @@ export default function Settings() {
       <Card>
         <CardHeader icon="help-buoy" color={colors.accent} title="Help & legal" />
         <View style={{ marginTop: 4 }}>
-          <ListRow first icon="compass-outline" label="Take the app tour again" onPress={() => router.push("/tour?replay=1")} />
+          <ListRow first icon="compass-outline" label="Take the app tour again" detail="A guided walk through the app" onPress={() => { router.navigate("/(tabs)"); setTimeout(() => requestTour("replay"), 400); }} />
+          <ListRow icon="albums-outline" label="What LiftIQ does" detail="The overview slides" onPress={() => router.push("/intro?replay=1")} />
           {user?.isAdmin ? <ListRow icon="shield-checkmark-outline" label="Food review" detail="Check foods and reports" onPress={() => router.push("/admin/foods")} /> : null}
           {SUPPORT_EMAIL ? <ListRow icon="mail-outline" label="Contact support" detail={SUPPORT_EMAIL} onPress={() => openUrl(`mailto:${SUPPORT_EMAIL}`)} /> : null}
           {PRIVACY_URL ? <ListRow icon="shield-checkmark-outline" label="Privacy policy" onPress={() => openUrl(PRIVACY_URL)} /> : null}

@@ -13,6 +13,7 @@ import { buildInsights } from "../services/insights";
 import { buildSnapshot, nextWorkout, programFor, readinessFor, targetsFor, weightData } from "../services/snapshot";
 import { getWeeklyReview } from "../services/review";
 import { buildTodayPlan } from "../services/today";
+import { summarizeSleep } from "../services/sleep";
 
 const r = Router();
 r.use(auth);
@@ -29,6 +30,21 @@ r.put("/recovery", async (req, res) => {
   const { date, ...fields } = body;
   const log = await RecoveryLog.findOneAndUpdate({ user: me(req)._id, date }, { ...fields, ...(fields.sleepHours != null ? { sleepSource: "manual" } : {}) }, { upsert: true, returnDocument: "after" }).lean();
   res.json({ log });
+});
+
+/**
+ * Sleep worked out by the phone itself (the longest stretch it was left alone overnight). Only fills in a night
+ * that has nothing better: a check-in the user typed, or hours from a health app, are never overwritten.
+ */
+r.put("/recovery/auto", async (req, res) => {
+  const body = parse(z.object({
+    date: dateSchema, sleepHours: z.number().min(1).max(16), bedtime: z.string().regex(/^\d{2}:\d{2}$/), wakeTime: z.string().regex(/^\d{2}:\d{2}$/),
+  }), req.body);
+  const user = me(req)._id;
+  const existing = await RecoveryLog.findOne({ user, date: body.date }, { sleepHours: 1, sleepSource: 1 }).lean();
+  if (existing?.sleepHours && existing.sleepSource !== "phone") return res.json({ ok: true, kept: true });
+  await RecoveryLog.updateOne({ user, date: body.date }, { sleepHours: Math.round(body.sleepHours * 100) / 100, bedtime: body.bedtime, wakeTime: body.wakeTime, sleepSource: "phone" }, { upsert: true });
+  res.json({ ok: true, kept: false });
 });
 
 /** Night-time phone use (Android, read on the phone). Totals only: no app names. */
@@ -61,7 +77,8 @@ r.get("/recovery", async (req, res) => {
     readinessFor(me(req), date, targets),
     RecoveryLog.find({ user: me(req)._id, date: { $gt: addDays(date, -14), $lte: date } }).sort({ date: 1 }).lean(),
   ]);
-  res.json({ log, readiness, history: history.map((h) => ({ date: h.date, sleepHours: h.sleepHours, sleepQuality: h.sleepQuality })) });
+  const sleep = summarizeSleep(history.map((h) => ({ date: h.date, sleepHours: h.sleepHours, bedtime: h.bedtime, wakeTime: h.wakeTime, phonePickups: h.phonePickups, phoneLongestDarkMinutes: h.phoneLongestDarkMinutes })), targets.sleepHours);
+  res.json({ log, readiness, sleep, sleepGoal: targets.sleepHours, history: history.map((h) => ({ date: h.date, sleepHours: h.sleepHours, sleepQuality: h.sleepQuality })) });
 });
 
 // ---------- Body weight ----------

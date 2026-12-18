@@ -59,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="recipe/[id]" options={{ title: "Recipe" }} />
           <Stack.Screen name="exercise/[id]" options={{ title: "Exercise" }} />
           <Stack.Screen name="measurements" options={{ title: "Body measurements" }} />
+          <Stack.Screen name="numbers" options={{ title: "Your numbers" }} />
           <Stack.Screen name="review" options={{ title: "Weekly review" }} />
           <Stack.Screen name="guide" options={{ title: "Eat smart" }} />
           <Stack.Screen name="friends" options={{ title: "Friends & trainer" }} />
@@ -66,7 +67,7 @@ export default function RootLayout() {
           <Stack.Screen name="trainer/[id]" options={{ title: "Client" }} />
           <Stack.Screen name="share" options={{ title: "Share", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="photos" options={{ title: "Progress photos" }} />
-          <Stack.Screen name="tour" options={{ headerShown: false, animation: "fade", gestureEnabled: false }} />
+          <Stack.Screen name="intro" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="routine/[id]" options={{ title: "Workout" }} />
           <Stack.Screen name="forgot" options={{ title: "Reset password" }} />
           <Stack.Screen name="change-password" options={{ title: "Change password" }} />

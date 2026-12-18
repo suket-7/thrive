@@ -280,7 +280,7 @@ r.post("/health/import", async (req, res) => {
       const log = await RecoveryLog.findOne({ user, date: d.date });
       const set: Record<string, unknown> = {};
       if (d.restingHr != null) { set.restingHr = Math.round(d.restingHr); hr++; }
-      if (d.sleepHours != null && d.sleepHours > 0 && !(log?.sleepHours && log.sleepSource !== "health")) {
+      if (d.sleepHours != null && d.sleepHours > 0 && !(log?.sleepHours && log.sleepSource !== "health" && log.sleepSource !== "phone")) {
         set.sleepHours = Math.round(d.sleepHours * 100) / 100; set.sleepSource = "health"; sleep++;
       }
       if (Object.keys(set).length) await RecoveryLog.updateOne({ user, date: d.date }, { $set: set }, { upsert: true });

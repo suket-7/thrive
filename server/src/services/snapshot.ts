@@ -2,11 +2,12 @@ import { activeHealth, withHealth } from "./health";
 import type { Types } from "mongoose";
 import { EXERCISE_BY_ID } from "../data/exercises";
 import { PROGRAM_BY_ID, PROGRAMS, type Program } from "../data/programs";
-import { FoodLog, RecoveryLog, StepLog, WeightLog, Workout, type Nutrients, type UserDoc } from "../models";
+import { FoodLog, Measurement, RecoveryLog, StepLog, WeightLog, Workout, type Nutrients, type UserDoc } from "../models";
 import { addDays } from "./dates";
 import { sumNutrients } from "./nutrition";
 import { computeReadiness, phoneSleepLossHours, type RecoveryInput, type Readiness } from "./readiness";
-import { computeTargets, type Targets } from "./targets";
+import { earnedFromActivity } from "./activity";
+import { computeTargets, navyBodyFat, type BodyFat, type Targets } from "./targets";
 import { bestE1rm, setsByMuscle, suggestNext, type Suggestion, type WorkoutLike } from "./training";
 import { adaptiveTdee, weeklyRate, weightTrend, type WeightPoint } from "./weight";
 
@@ -33,8 +34,32 @@ export async function targetsFor(user: UserDoc, date: string, cache?: { points?:
   const kcalByDate = new Map([...totals].filter(([d]) => d < date).map(([d, n]) => [d, n.kcal]));
   const adaptive = adaptiveTdee(kcalByDate, points, addDays(date, -1));
   const profile = { ...(user.profile ?? {}), weightKg: points.at(-1)?.trend ?? user.profile?.weightKg };
-  // One steady number every day: training is already part of it.
-  return { targets: computeTargets(profile as NonNullable<UserDoc["profile"]>, adaptive?.tdee), adaptive };
+  const kg = profile.weightKg ?? 70;
+  const [bodyFat, earned] = await Promise.all([
+    bodyFatFor(user, date),
+    earnedFromActivity(user._id, date, kg, user.profile?.stepGoal ?? 8000),
+  ]);
+  // A steady base every day (training is already part of it), plus what the day's extra activity earned.
+  return { targets: computeTargets(profile as NonNullable<UserDoc["profile"]>, adaptive?.tdee, undefined, { bodyFat, earned }), adaptive };
+}
+
+/**
+ * The best body-fat figure we have: a typed-in or scanned reading (last 120 days), else tape measurements
+ * (US Navy method), else what they picked in the app. Null when none exists, and the formula guesses.
+ */
+async function bodyFatFor(user: UserDoc, date: string): Promise<BodyFat | null> {
+  const since = addDays(date, -120);
+  const list = await Measurement.find({ user: user._id, date: { $gt: since, $lte: date } }).sort({ date: -1 }).lean();
+  const typed = list.find((m) => m.bodyFat);
+  const p = user.profile;
+  const height = p?.heightCm;
+  const newest = (k: "waist" | "neck" | "hips") => list.find((m) => m[k])?.[k] ?? null;
+  const tape = p?.sex && height ? navyBodyFat(p.sex, height, newest("waist"), newest("neck"), newest("hips")) : null;
+  // The newer of the two wins when both exist.
+  const tapeDate = list.find((m) => m.waist && m.neck)?.date ?? "";
+  if (typed && (!tape || typed.date >= tapeDate)) return { pct: typed.bodyFat!, source: "measured" };
+  if (tape) return { pct: tape, source: "tape" };
+  return null;
 }
 
 export async function recentWorkouts(user: Uid, date: string, days = 28) {

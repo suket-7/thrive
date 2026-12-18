@@ -130,6 +130,10 @@ export interface Targets {
   micros: Record<string, MicroTarget>; steps: number; sleepHours: number;
   /** "training" once a workout is logged today, else "rest"; carbs move up or down by kcalShift. */
   dayType?: "training" | "rest" | null; kcalShift?: number;
+  /** Goal before extra activity; `kcal` already includes `earnedKcal`. */
+  baseKcal?: number; earnedKcal?: number; earned?: { cardio: number; steps: number };
+  bodyFat?: { pct: number; source: "measured" | "tape" | "picked" | "estimated" };
+  explain?: { katchShare: number; leanMassKg: number; mifflin: number; katch: number; dailyLife: number; training: number; goalAdjust: number };
 }
 
 /** Today's plan: what to do and why, from the user's own data. */

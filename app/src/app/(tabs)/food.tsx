@@ -84,6 +84,13 @@ export default function FoodTab() {
           <CountUp value={Math.abs(left)} style={{ fontSize: 46, lineHeight: 56, fontFamily: fonts.display }} />
           <T variant="label">{left >= 0 ? "kcal left" : "kcal over"}</T>
         </Ring>
+        {(t.earnedKcal ?? 0) > 0 ? (
+          <Tap onPress={() => router.push("/numbers")} accessibilityRole="button" accessibilityLabel={`${t.earnedKcal} calories added for extra activity. Tap to see how.`}
+            style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.primarySoft }}>
+            <Ionicons name="flame" size={16} color={colors.primary} />
+            <T variant="small" color={colors.text}>+{t.earnedKcal} kcal earned from {[t.earned?.cardio ? "exercise" : "", t.earned?.steps ? "extra steps" : ""].filter(Boolean).join(" and ")}</T>
+          </Tap>
+        ) : null}
         <Row style={{ alignSelf: "stretch", gap: 14 }}>
           {([["Protein", totals.protein, t.protein, colors.protein], ["Carbs", totals.carbs, t.carbs, colors.carbs], ["Fat", totals.fat, t.fat, colors.fat]] as const).map(([label, value, max, color]) => (
             <View key={label} style={{ flex: 1, gap: 6 }} accessible accessibilityLabel={`${label}: ${Math.round(value)} of ${Math.round(max)} grams`}>

@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Animated, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T, Tap } from "@/components/ui";
+import { tourTarget } from "@/lib/coachTour";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
 import { colors } from "@/lib/theme";
@@ -22,10 +23,12 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, onA
         {state.routes.map((route, i) => {
           if (route.name === "add") {
             return (
-              <Tap key={route.key} onPress={() => { haptic.tap(); onAdd(); }} scaleTo={0.88} accessibilityRole="button" accessibilityLabel="Log something"
-                style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name="add" size={30} color={colors.onPrimary} />
-              </Tap>
+              <View key={route.key} ref={tourTarget("tab-add")} collapsable={false}>
+                <Tap onPress={() => { haptic.tap(); onAdd(); }} scaleTo={0.88} accessibilityRole="button" accessibilityLabel="Log something"
+                  style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
+                  <Ionicons name="add" size={30} color={colors.onPrimary} />
+                </Tap>
+              </View>
             );
           }
           const title = String(descriptors[route.key].options.title ?? route.name);
@@ -35,7 +38,11 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, onA
             const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) navigateToTab(route.key);
           };
-          return <Item key={route.key} icon={ICONS[route.name] ?? "ellipse"} title={title} focused={focused} onPress={press} />;
+          return (
+            <View key={route.key} ref={tourTarget(`tab-${route.name}`)} collapsable={false}>
+              <Item icon={ICONS[route.name] ?? "ellipse"} title={title} focused={focused} onPress={press} />
+            </View>
+          );
         })}
       </View>
     </View>

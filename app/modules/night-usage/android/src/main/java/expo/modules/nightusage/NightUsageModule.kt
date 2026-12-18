@@ -103,12 +103,14 @@ class NightUsageModule : Module() {
     // A pickup is the screen on for 20 seconds or more: a notification lighting it up doesn't count.
     val pickups = screenOn.count { it[1] - it[0] >= 20_000 }
     var longestDark = 0L
+    var darkFrom = start
+    var darkTo = start
     var cursor = start
     for (iv in screenOn.sortedBy { it[0] }) {
-      longestDark = maxOf(longestDark, iv[0] - cursor)
+      if (iv[0] - cursor > longestDark) { longestDark = iv[0] - cursor; darkFrom = cursor; darkTo = iv[0] }
       cursor = maxOf(cursor, iv[1])
     }
-    longestDark = maxOf(longestDark, end - cursor)
+    if (end - cursor > longestDark) { longestDark = end - cursor; darkFrom = cursor; darkTo = end }
 
     val pm = ctx.packageManager
     val apps = appMs.entries
@@ -128,6 +130,8 @@ class NightUsageModule : Module() {
       "screenMinutes" to (onMs / 60_000).toInt(),
       "pickups" to pickups,
       "longestDarkMinutes" to (longestDark / 60_000).toInt(),
+      "longestDarkStart" to darkFrom.toDouble(),
+      "longestDarkEnd" to darkTo.toDouble(),
       "apps" to apps,
       "screenEvents" to screenEvents,
     )

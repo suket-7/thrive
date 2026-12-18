@@ -1,5 +1,6 @@
 import { Redirect, Tabs } from "expo-router";
 import { useState } from "react";
+import { CoachTour } from "@/components/CoachTour";
 import { FloatingTabBar } from "@/components/FloatingTabBar";
 import { LogMenu } from "@/components/LogMenu";
 import { Loading } from "@/components/ui";
@@ -17,8 +18,6 @@ export default function TabsLayout() {
   if (!ready) return <Loading />;
   if (ready && !user) return <Redirect href="/login" />;
   if (ready && user && !user.onboarded) return <Redirect href="/onboarding" />;
-  // First time in the app: show the tour once (it can be replayed from Progress).
-  if (ready && user && user.tourSeen === false) return <Redirect href="/tour" />;
 
   return (
     <>
@@ -42,6 +41,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="progress" options={{ title: "Progress" }} />
     </Tabs>
     <LogMenu visible={adding} onClose={() => setAdding(false)} />
+    {/* First visit, or back after a long time: a guided walk through the tabs. Also starts on request from Settings. */}
+    <CoachTour />
     </>
   );
 }

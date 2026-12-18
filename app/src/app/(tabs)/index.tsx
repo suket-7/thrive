@@ -15,6 +15,7 @@ import { askForStepsOnce, enableSteps, stepsNeedPermission, syncSteps } from "@/
 import { isHealthConnected, lastHealthSync, syncHealth } from "@/lib/health";
 import { haptic } from "@/lib/haptics";
 import { syncNightPhone } from "@/lib/nightPhone";
+import { syncDetectedSleep } from "@/lib/sleepAuto";
 import { bandColor, colors, fonts, heroes, radius } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { useApi } from "@/lib/useApi";
@@ -71,6 +72,8 @@ export default function Today() {
   useFocusEffect(useCallback(() => {
     // Last night's phone use (Android, if turned on) feeds the sleep part of readiness.
     syncNightPhone().then((r) => { if (r) void reload(); }).catch(() => {});
+    // Sleep worked out from when the phone was left alone (Android, if turned on). Never replaces a typed or watch value.
+    syncDetectedSleep().then((r) => { if (r) void reload(); }).catch(() => {});
     const refresh = () => void refreshActivity().catch(() => {});
     void askForStepsOnce().then(() => refreshActivity(true)).catch(() => {});
     const timer = setInterval(refresh, 60_000);
