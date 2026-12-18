@@ -107,9 +107,8 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
   }
 
   // ---------- Sleep ----------
-  if (slept == null) {
-    steps.push({ id: "checkin", icon: "moon", title: "Log last night's sleep (10 sec)", why: "Your recovery score is guessing without it, and so is your plan." });
-  } else if (slept < t.sleepHours - 1) {
+  // Sleep is tracked by the phone or a watch, so a missing night is never something for the user to do.
+  if (slept != null && slept < t.sleepHours - 1) {
     const wake = s.sleep.wakeTime;
     steps.push({
       id: "sleep", icon: "moon",
@@ -130,7 +129,7 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
   }
 
   const headline = s.training.trainedToday ? "Recovery mode"
-    : steps[0].id === "rest" ? "Rest and recharge"
+    : steps[0]?.id === "rest" ? "Rest and recharge"
     : r.band === "low" ? "Go easy today"
     : r.band === "high" ? "Green light: push today"
     : "A solid training day";

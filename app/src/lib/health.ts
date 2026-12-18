@@ -100,7 +100,11 @@ async function readDay(date: string): Promise<HealthDay> {
     const steps = await hc.aggregateRecord({ recordType: "Steps", timeRangeFilter: range(start, end) }).catch(() => null);
     if (steps && steps.COUNT_TOTAL > 0) day.steps = Math.round(steps.COUNT_TOTAL);
     const sleep = await hc.readRecords("SleepSession", { timeRangeFilter: range(nightStart, nightEnd) }).catch(() => null);
-    const hours = sleep ? mergedHours(sleep.records.map((r) => [Date.parse(r.startTime), Date.parse(r.endTime)])) : 0;
+    // With sleep stages (most watches), only time asleep counts, as in the watch's own app. 1, 3 and 7 are awake, out of bed, awake in bed.
+    const hours = sleep ? mergedHours(sleep.records.flatMap((r): [number, number][] => {
+      const asleep = (r.stages ?? []).filter((s) => ![1, 3, 7].includes(s.stage));
+      return (asleep.length ? asleep : [r]).map((s) => [Date.parse(s.startTime), Date.parse(s.endTime)]);
+    })) : 0;
     if (hours >= 1) day.sleepHours = Math.round(hours * 100) / 100;
     const hr = await hc.aggregateRecord({ recordType: "RestingHeartRate", timeRangeFilter: range(start, end) }).catch(() => null);
     if (hr && hr.BPM_AVG > 0) day.restingHr = Math.round(hr.BPM_AVG);

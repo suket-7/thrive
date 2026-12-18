@@ -11,7 +11,7 @@ import { suggestEmail } from "@/lib/email";
 import { openUrl, PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, heroes } from "@/lib/theme";
+import { colors } from "@/lib/theme";
 
 /** The app's mark: springs in when the screen opens. */
 function Logo() {
@@ -120,14 +120,14 @@ export default function Login() {
   if (mode === "welcome") {
     return (
       <Screen>
-        <Hero colours={heroes.coral} style={{ minHeight: 440, justifyContent: "space-between", marginTop: 36, gap: 16 }}>
+        <Hero tint="lilac" style={{ minHeight: 440, justifyContent: "space-between", marginTop: 36, gap: 16 }}>
           <Logo />
           <View style={{ alignItems: "center" }}>
             <ExerciseFigure exercise={DEMO} size={264} bare />
           </View>
           <View style={{ gap: 6 }}>
-            <T variant="h1" color="#FFFFFF" style={{ fontSize: 36, lineHeight: 42 }}>YOUR BODY,{"\n"}YOUR POWER.</T>
-            <T color="rgba(255,255,255,0.88)">Training, food and recovery with an AI coach, built for Indian lifters.</T>
+            <T variant="h1" style={{ fontSize: 36, lineHeight: 43, letterSpacing: -1.2 }}>Your body,{"\n"}your power.</T>
+            <T color={colors.muted}>Training, food and recovery with an AI coach, built for Indian lifters.</T>
           </View>
         </Hero>
         <View style={{ gap: 10 }}>
@@ -140,7 +140,7 @@ export default function Login() {
             </FadeIn>
           ))}
         </View>
-        <Button title="Get started" variant="light" onPress={() => setMode("register")} />
+        <Button title="Get started" onPress={() => setMode("register")} />
         <Button title="I already have an account" variant="secondary" onPress={() => setMode("login")} />
       </Screen>
     );

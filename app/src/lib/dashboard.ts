@@ -24,6 +24,6 @@ export function stepAction(id: PlanStep["id"]): { label: string; open: () => voi
   if (id === "train") return { label: "Start training", open: () => router.push("/(tabs)/train") };
   if (id === "eat") return { label: "Log food", open: () => router.push("/food/add") };
   if (id === "checkin") return { label: "Check in", open: () => router.push("/checkin") };
-  if (id === "sleep") return { label: "Open check-in", open: () => router.push("/checkin") };
+  if (id === "sleep") return { label: "See my sleep", open: () => router.push("/recovery") };
   return null;
 }

@@ -9,6 +9,8 @@ export interface NightUsageResult {
   /** When that longest phone-free stretch began and ended (epoch ms). Missing in builds made before this existed. */
   longestDarkStart?: number;
   longestDarkEnd?: number;
+  /** Every time the screen was on: start, end, start, end... (epoch ms). Missing in older builds. */
+  screenOn?: number[];
   /** Apps used for a minute or more, most first (up to 5). */
   apps: NightApp[];
   /** False on Android 8 and older, where app time stands in for screen time. */

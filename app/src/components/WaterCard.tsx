@@ -9,7 +9,6 @@ import { send } from "@/lib/outbox";
 import { useApi } from "@/lib/useApi";
 
 const GLASS = 250;
-const WATER = "#38BDF8";
 
 /** Water for one day: a glass per 250 ml of the goal, filled as you drink, and a + button. */
 export function WaterCard({ date, ml: initialMl, goal: initialGoal, onChange }: {
@@ -52,15 +51,15 @@ export function WaterCard({ date, ml: initialMl, goal: initialGoal, onChange }: 
 
   return (
     <Card style={{ paddingVertical: 14 }}>
-      <CardHeader icon="water" color={WATER} title="Water" subtitle={`${litres(ml)} of ${litres(goal)} L · ${filled} glass${filled === 1 ? "" : "es"}`}
+      <CardHeader icon="water" color={colors.water} title="Water" subtitle={`${litres(ml)} of ${litres(goal)} L · ${filled} glass${filled === 1 ? "" : "es"}`}
         right={
           <Row>
             <IconButton icon="remove" label="Remove a glass" color={colors.muted} size={20} disabled={ml <= 0} onPress={() => void add(-GLASS)} style={{ backgroundColor: colors.cardAlt }} />
-            <IconButton icon="add" label="Add a glass (250 ml)" color={WATER} size={22} onPress={() => void add(GLASS)} style={{ backgroundColor: colors.cardAlt }} />
+            <IconButton icon="add" label="Add a glass (250 ml)" color={colors.water} size={22} onPress={() => void add(GLASS)} style={{ backgroundColor: colors.cardAlt }} />
           </Row>
         } />
       <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
-        <View style={{ width: `${goal > 0 ? Math.min(100, (ml / goal) * 100) : 0}%`, height: "100%", backgroundColor: WATER }} />
+        <View style={{ width: `${goal > 0 ? Math.min(100, (ml / goal) * 100) : 0}%`, height: "100%", backgroundColor: colors.water }} />
       </View>
     </Card>
   );

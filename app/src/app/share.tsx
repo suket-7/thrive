@@ -7,7 +7,7 @@ import { captureRef } from "react-native-view-shot";
 import { Button, Glow, Gradient, Loading, Screen, T } from "@/components/ui";
 import { localDate, prettyDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
-import { colors, section } from "@/lib/theme";
+import { colors, deep, isDark, pastel, section } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 import type { WeeklyReview } from "./review";
 
@@ -22,9 +22,9 @@ interface CardContent { kicker: string; big: string; unit?: string; title: strin
 /** A story-sized picture of a win: a record, a week, or a streak. */
 function StoryCard({ c }: { c: CardContent }) {
   return (
-    <Gradient from="#0B1220" to="#05070B" angle="vertical" style={{ width: W, height: H, borderRadius: 24, padding: 24, justifyContent: "space-between" }}>
-      <Glow color={c.color} size={420} opacity={0.35} style={{ top: -180, right: -160 }} />
-      <Glow color="#A78BFA" size={380} opacity={0.18} style={{ bottom: -170, left: -170 }} />
+    <Gradient from={pastel.lilac} to={pastel.peach} style={{ width: W, height: H, borderRadius: 24, padding: 24, justifyContent: "space-between" }}>
+      <Glow color={isDark() ? deep.lilac : "#FFFFFF"} size={420} opacity={isDark() ? 0.3 : 0.9} style={{ top: -180, right: -160 }} />
+      <Glow color={pastel.sky} size={380} opacity={0.9} style={{ bottom: -170, left: -170 }} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="barbell" size={16} color={colors.onPrimary} />
@@ -32,7 +32,7 @@ function StoryCard({ c }: { c: CardContent }) {
         <T style={{ fontWeight: "800", letterSpacing: 0.5 }}>LiftIQ</T>
       </View>
       <View style={{ gap: 10 }}>
-        <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: c.color + "26", borderWidth: 1, borderColor: c.color + "55" }}>
+        <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colors.badge }}>
           <Ionicons name={c.icon} size={13} color={c.color} />
           <T variant="label" color={c.color}>{c.kicker}</T>
         </View>
@@ -43,14 +43,14 @@ function StoryCard({ c }: { c: CardContent }) {
         <T variant="h2">{c.title}</T>
         <View style={{ gap: 6, marginTop: 6 }}>
           {c.lines.map((l) => (
-            <View key={l} style={{ flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", paddingHorizontal: 12, paddingVertical: 9 }}>
+            <View key={l} style={{ flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: colors.glass, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 }}>
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.color }} />
               <T variant="small" color={colors.text} style={{ flex: 1 }}>{l}</T>
             </View>
           ))}
         </View>
       </View>
-      <T variant="small" color={colors.faint}>Tracked with LiftIQ · science-based lifting</T>
+      <T variant="small">Tracked with LiftIQ · science-based lifting</T>
     </Gradient>
   );
 }
@@ -122,5 +122,5 @@ export default function Share() {
 }
 
 const styles = StyleSheet.create({
-  shadow: { borderRadius: 24, shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 } },
+  shadow: { borderRadius: 24, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 24, shadowOffset: { width: 0, height: 12 } },
 });

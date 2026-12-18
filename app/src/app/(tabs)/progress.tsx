@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, useWindowDimensions } from "react-native";
-import { BarChart, Button, Card, CardHeader, Chips, Disclosure, EmptyState, Input, LineChart, Menu, MenuRow, Row, Screen, T } from "@/components/ui";
+import { BarChart, Button, Card, CardHeader, Chips, Disclosure, EmptyState, Input, LineChart, Menu, MenuRow, PageTitle, RoundButton, Row, Screen, T } from "@/components/ui";
+import { TAB_FLOOR } from "@/components/FloatingTabBar";
 import { api, type WeightPoint } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { localDate, shortDay, shiftDate, weekdayShort } from "@/lib/date";
@@ -91,7 +92,8 @@ export default function Progress() {
   const currentLift = liftId ?? lifts.data?.lifts[0]?.exerciseId;
 
   return (
-    <Screen refreshing={weight.loading} onRefresh={() => { void weight.reload(); void steps.reload(); void lifts.reload(); void summary.reload(); }}>
+    <Screen floor={TAB_FLOOR} refreshing={weight.loading} onRefresh={() => { void weight.reload(); void steps.reload(); void lifts.reload(); void summary.reload(); }}>
+      <PageTitle title="Progress" right={<RoundButton icon="settings-outline" label="Account and settings" onPress={() => router.push("/settings")} />} />
       <SyncStatus stale={weight.stale} />
       <Card>
         <CardHeader icon="scale" color={section.progress} title="Body weight"
@@ -142,7 +144,7 @@ export default function Progress() {
 
       <Disclosure key={`steps-${open}`} defaultOpen={open === "steps"} icon="footsteps" title="Steps" subtitle={`Goal ${(user?.profile?.stepGoal ?? 8000).toLocaleString()} a day`}>
         {stepsSupported() ? <Button title="Sync from phone" icon="sync" variant="ghost" onPress={sync} /> : null}
-        <BarChart width={chartW} values={last7.map((d) => stepsByDate.get(d) ?? 0)} labels={last7.map((d) => weekdayShort(d))} goal={user?.profile?.stepGoal ?? 8000} color={colors.primary} />
+        <BarChart width={chartW} values={last7.map((d) => stepsByDate.get(d) ?? 0)} labels={last7.map((d) => weekdayShort(d))} goal={user?.profile?.stepGoal ?? 8000} color={section.progress} />
         <Row>
           <Input style={{ flex: 1, minWidth: 140 }} placeholder="Enter today's steps" value={stepInput} onChangeText={setStepInput} keyboardType="number-pad" />
           <Button title="Save" variant="secondary" onPress={saveSteps} disabled={!stepInput} />

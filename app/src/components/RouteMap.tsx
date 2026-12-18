@@ -59,7 +59,7 @@ export function RouteMap({ points, height = 260, live }: { points: Point[]; heig
       <>
         {tiles}
         <Svg width={width} height={height} style={{ position: "absolute" }}>
-          {!MAP_KEY ? <Path d={Array.from({ length: 12 }, (_, i) => `M0 ${i * 40}H${width}M${i * 40} 0V${height}`).join("")} stroke="rgba(255,255,255,0.07)" strokeWidth={1} /> : null}
+          {!MAP_KEY ? <Path d={Array.from({ length: 12 }, (_, i) => `M0 ${i * 40}H${width}M${i * 40} 0V${height}`).join("")} stroke={colors.shadeFaint} strokeWidth={1} /> : null}
           <Path d={line} stroke="#FFFFFF" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <Path d={line} stroke="#FC4C02" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <Circle cx={start[0]} cy={start[1]} r={7} fill="#22A45D" stroke="#FFFFFF" strokeWidth={3} />

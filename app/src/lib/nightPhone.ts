@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import NightUsage, { type NightUsageResult } from "../../modules/night-usage";
 import { api } from "./api";
 import { localDate } from "./date";
@@ -13,6 +13,8 @@ import { localDate } from "./date";
 
 const ENABLED = "liftiq_night_phone";
 const LAST = "liftiq_night_phone_last";
+/** Set while the user is off in Android's settings turning usage access on. */
+const ASKED = "liftiq_night_phone_asked";
 const DEFAULT_BED = "23:00";
 const DEFAULT_WAKE = "07:00";
 
@@ -25,8 +27,30 @@ export async function isNightPhoneOn() {
   return nightPhoneSupported && (await AsyncStorage.getItem(ENABLED)) === "1" && NightUsage!.hasAccess();
 }
 
-export const hasUsageAccess = () => (nightPhoneSupported ? NightUsage!.hasAccess() : false);
-export const openUsageAccessSettings = () => { if (nightPhoneSupported) NightUsage!.openAccessSettings(); };
+/** Explains what is read, then opens Android's Usage access screen. Optional: sleep is tracked without it on most phones. */
+export function askForNightPhone() {
+  if (!nightPhoneSupported) return;
+  const turnOn = async () => {
+    if (NightUsage!.hasAccess()) return void (await setNightPhone(true));
+    await AsyncStorage.setItem(ASKED, "1");
+    NightUsage!.openAccessSettings();
+  };
+  Alert.alert(
+    "Count phone use at night?",
+    "LiftIQ reads when your screen was on and which apps you used overnight, and takes that time off your sleep.\n\n"
+      + "App names stay on this phone. Only the totals are saved to your account.\n\n"
+      + "Next, Android opens Usage access: find LiftIQ and switch it on. You only do this once.",
+    [{ text: "Not now", style: "cancel" }, { text: "Continue", onPress: () => void turnOn() }],
+  );
+}
+
+/** Call when the app comes back to the front: finishes turning it on if access was just given. Returns true if so. */
+export async function finishNightPhoneSetup(): Promise<boolean> {
+  if (!nightPhoneSupported || (await AsyncStorage.getItem(ASKED)) !== "1" || !NightUsage!.hasAccess()) return false;
+  await AsyncStorage.removeItem(ASKED);
+  await setNightPhone(true);
+  return true;
+}
 
 export async function setNightPhone(on: boolean) {
   await AsyncStorage.setItem(ENABLED, on ? "1" : "0");

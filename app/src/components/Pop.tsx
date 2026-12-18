@@ -10,7 +10,7 @@ type IconName = ComponentProps<typeof Ionicons>["name"];
 const SPARKS = Array.from({ length: 12 }, (_, i) => ({
   angle: (i / 12) * Math.PI * 2,
   reach: i % 2 ? 130 : 100,
-  color: ["#FF9270", "#FFFFFF", "#F7C566", "#A4A8FF"][i % 4],
+  color: ["#F2A06B", "#A9C98F", "#F3C95B", "#B79AE0"][i % 4],
 }));
 
 /**
@@ -36,7 +36,7 @@ export function Pop({ show, icon, label, onDone }: { show: boolean; icon: IconNa
   const between = (input: number[], output: number[]) => anim.interpolate({ inputRange: input, outputRange: output });
 
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(10,6,6,0.6)", opacity: between([0, 0.1, 0.8, 1], [0, 1, 1, 0]) }]}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", backgroundColor: colors.veil, opacity: between([0, 0.1, 0.8, 1], [0, 1, 1, 0]) }]}>
       <View style={{ width: 120, height: 120, alignItems: "center", justifyContent: "center" }}>
         {[0, 0.12].map((from) => (
           <Animated.View key={from} style={{ position: "absolute", width: 120, height: 120, borderRadius: 60, borderWidth: 3, borderColor: colors.primary,

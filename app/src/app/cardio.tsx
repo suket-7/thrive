@@ -19,7 +19,6 @@ const INTENSITY = [
   { value: "moderate" as const, label: "Moderate", hint: "Breathing harder, can still talk" },
   { value: "hard" as const, label: "Hard", hint: "Only a few words at a time" },
 ];
-const CARDIO = colors.accent;
 
 /** Log a run, a game of cricket, a yoga class… and see the last week. */
 export default function Cardio() {
@@ -67,14 +66,14 @@ export default function Cardio() {
   return (
     <Screen>
       <Card>
-        <CardHeader icon="heart" color={CARDIO} title="What did you do?" />
+        <CardHeader icon="heart" color={colors.accent} title="What did you do?" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {activities.map((x) => {
             const on = x.id === activity;
             return (
               <Tap key={x.id} onPress={() => { haptic.select(); setActivity(x.id); }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={x.name}
-                style={{ flexBasis: "30%", flexGrow: 1, alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1, borderColor: on ? CARDIO : colors.border, backgroundColor: on ? CARDIO + "22" : colors.cardAlt }}>
-                <Ionicons name={x.icon as IconName} size={20} color={on ? CARDIO : colors.muted} />
+                style={{ flexBasis: "30%", flexGrow: 1, alignItems: "center", gap: 4, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1, borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent + "22" : colors.cardAlt }}>
+                <Ionicons name={x.icon as IconName} size={20} color={on ? colors.accent : colors.muted} />
                 <T variant="small" color={on ? colors.text : colors.muted} numberOfLines={1} style={{ fontWeight: on ? "700" : "500" }}>{x.name}</T>
               </Tap>
             );
@@ -83,7 +82,7 @@ export default function Cardio() {
       </Card>
 
       <Card>
-        <CardHeader icon="time" color={CARDIO} title="How long?" />
+        <CardHeader icon="time" color={colors.accent} title="How long?" />
         <Stepper value={minutes} onChange={setMinutes} step={5} min={5} max={600} label="minutes" format={(n) => `${n} min`} />
         <Chips options={[15, 30, 45, 60, 90].map((n) => ({ label: `${n} min`, value: n }))} value={minutes} onChange={setMinutes} />
         <T variant="label">How hard?</T>
@@ -103,8 +102,8 @@ export default function Cardio() {
         <Card>
           {week.data.sessions.map((s, i) => (
             <Row key={s._id} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
-              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: CARDIO + "22", alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name={(activities.find((x) => x.id === s.activity)?.icon ?? "heart") as IconName} size={18} color={CARDIO} />
+              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.accent + "22", alignItems: "center", justifyContent: "center" }}>
+                <Ionicons name={(activities.find((x) => x.id === s.activity)?.icon ?? "heart") as IconName} size={18} color={colors.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <T style={{ fontWeight: "600" }} onPress={() => router.push(`/activity/${s._id}`)}>{name(s.activity)}</T>

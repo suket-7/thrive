@@ -62,7 +62,7 @@ export default function Reminders() {
       ) : null}
 
       <Card>
-        <ReminderRow icon="sunny" color={section.recovery} title="Morning check-in" detail="Sleep and how you feel" on={s.checkin.on}
+        <ReminderRow icon="sunny" color={section.recovery} title="Morning check-in" detail="How you feel today" on={s.checkin.on}
           onToggle={(on) => toggle("checkin", { ...s.checkin, on })} />
         {s.checkin.on ? <TimeRow label="At" value={s.checkin.time} onChange={(time) => toggle("checkin", { ...s.checkin, time })} /> : null}
       </Card>

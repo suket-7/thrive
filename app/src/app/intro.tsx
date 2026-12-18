@@ -8,7 +8,7 @@ import { ExerciseFigure } from "@/components/ExerciseFigure";
 import { Bar, Button, IconBadge, Ring, Row, T } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, section } from "@/lib/theme";
+import { colors, pastel, section } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 interface Slide { key: string; color: string; icon: IconName; title: string; text: string; art: (w: number) => ReactNode }
@@ -17,7 +17,7 @@ export const INTRO_SEEN = "liftiq_intro_seen";
 
 const SQUAT = { name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings", "back"] };
 
-const SLIDES: Slide[] = [
+const slides = (): Slide[] => [
   {
     key: "train", color: section.train, icon: "barbell",
     title: "Always know what to lift",
@@ -31,7 +31,7 @@ const SLIDES: Slide[] = [
     art: (w) => (
       <View style={{ gap: 14, width: Math.min(280, w - 80) }}>
         <Row style={{ justifyContent: "space-between" }}>
-          {(["mic", "barcode-outline", "camera-outline", "search"] as IconName[]).map((i) => <IconBadge key={i} icon={i} color={section.food} size={56} />)}
+          {(["mic", "barcode-outline", "camera-outline", "search"] as IconName[]).map((i) => <IconBadge key={i} icon={i} size={56} />)}
         </Row>
         <Bar label="Protein" value={96} max={140} unit="g" color={colors.protein} />
         <Bar label="Carbs" value={180} max={290} unit="g" color={colors.carbs} />
@@ -45,7 +45,7 @@ const SLIDES: Slide[] = [
     text: "Your target comes from your body fat, lean muscle, goal and lifestyle, not a generic formula. Run, walk extra or play a sport, and the calories you burn are added to your day automatically.",
     art: () => (
       <Row style={{ gap: 20 }}>
-        <Ring value={1480} max={2260} size={128} stroke={13} color={colors.primary}>
+        <Ring value={1480} max={2260} size={128} stroke={13} color={colors.energy}>
           <T variant="h1">780</T>
           <T variant="small">kcal left</T>
         </Ring>
@@ -72,7 +72,7 @@ const SLIDES: Slide[] = [
           <T variant="h1">84</T>
           <T variant="small">sleep</T>
         </Ring>
-        <Ring value={78} max={100} size={118} stroke={12} color={colors.primary}>
+        <Ring value={78} max={100} size={118} stroke={12} color={section.today}>
           <T variant="h1">78</T>
           <T variant="small">ready</T>
         </Ring>
@@ -85,7 +85,7 @@ const SLIDES: Slide[] = [
     text: "Ask anything about training, food or recovery and get answers based on your own numbers. Track runs and walks on a map, count steps and watch your progress build up.",
     art: (w) => (
       <View style={{ gap: 8, width: Math.min(300, w - 60) }}>
-        <View style={{ alignSelf: "flex-end", maxWidth: "85%", padding: 12, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: colors.primaryDark }}>
+        <View style={{ alignSelf: "flex-end", maxWidth: "85%", padding: 12, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: pastel.lilac }}>
           <T>Why am I so tired today?</T>
         </View>
         <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderBottomLeftRadius: 4, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
@@ -98,6 +98,7 @@ const SLIDES: Slide[] = [
 
 /** Shown once, the first time the app is opened: what LiftIQ does for you, in 5 swipes. */
 export default function Intro() {
+  const SLIDES = slides();
   const { replay } = useLocalSearchParams<{ replay?: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();

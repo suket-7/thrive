@@ -7,7 +7,7 @@ import { Button, Card, CardHeader, Chips, EmptyState, IconButton, Row, Screen, T
 import { localDate, prettyDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
 import { addPhoto, listPhotos, photosSupported, photoUri, removePhoto, type Pose, type ProgressPhoto } from "@/lib/photos";
-import { colors, section } from "@/lib/theme";
+import { colors, onDark, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 
 const POSES: { label: string; value: Pose }[] = [{ label: "Front", value: "front" }, { label: "Side", value: "side" }, { label: "Back", value: "back" }];
@@ -116,14 +116,14 @@ export default function Photos() {
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)} statusBarTranslucent>
         <View style={{ flex: 1, backgroundColor: "#000", paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }}>
           <Row style={{ justifyContent: "space-between", paddingHorizontal: 12 }}>
-            <T variant="h3">{viewing && viewing.length === 2 ? "Before and after" : viewing ? prettyDate(viewing[0].date) : ""}</T>
-            <IconButton icon="close" label="Close" onPress={() => setViewing(null)} />
+            <T variant="h3" color={onDark.text}>{viewing && viewing.length === 2 ? "Before and after" : viewing ? prettyDate(viewing[0].date) : ""}</T>
+            <IconButton icon="close" label="Close" color={onDark.text} onPress={() => setViewing(null)} />
           </Row>
           <Row style={{ flex: 1, gap: 4, paddingHorizontal: 4 }}>
             {viewing?.map((p) => (
               <View key={p.id} style={{ flex: 1, gap: 6 }}>
                 <Image source={{ uri: photoUri(p) }} style={{ flex: 1, borderRadius: 12 }} resizeMode="contain" accessibilityLabel={`${p.pose} photo from ${prettyDate(p.date)}`} />
-                <T style={{ textAlign: "center" }}>{prettyDate(p.date)} · {p.pose}</T>
+                <T color={onDark.text} style={{ textAlign: "center" }}>{prettyDate(p.date)} · {p.pose}</T>
               </View>
             ))}
           </Row>

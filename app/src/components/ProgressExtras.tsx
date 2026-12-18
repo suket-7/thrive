@@ -19,7 +19,7 @@ export function VolumeCard({ date }: { date: string }) {
   const { min, max } = data.target;
   const scale = max * 1.25; // bar width = 25 sets
   const entries = Object.entries(week.muscles);
-  const color = (n: number) => (n >= min && n <= max ? colors.primary : n > max ? colors.danger : colors.warn);
+  const color = (n: number) => (n >= min && n <= max ? colors.good : n > max ? colors.danger : colors.warn);
   return (
     <Disclosure icon="bar-chart" title="Sets per muscle" subtitle={`Aim for ${min}–${max} hard sets a week`}>
       <Chips options={[{ label: "This week", value: "this" }, { label: "Last week", value: "last" }]} value={which} onChange={(v) => setWhich(v as "this" | "last")} />
@@ -30,7 +30,7 @@ export function VolumeCard({ date }: { date: string }) {
             <T variant="small" color={n > 0 ? color(n) : colors.faint}>{n} set{n === 1 ? "" : "s"}</T>
           </Row>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" }}>
-            <View style={{ position: "absolute", left: `${(min / scale) * 100}%`, width: `${((max - min) / scale) * 100}%`, top: 0, bottom: 0, backgroundColor: colors.primary + "26" }} />
+            <View style={{ position: "absolute", left: `${(min / scale) * 100}%`, width: `${((max - min) / scale) * 100}%`, top: 0, bottom: 0, backgroundColor: colors.good + "26" }} />
             <View style={{ width: `${Math.min(1, n / scale) * 100}%`, height: "100%", borderRadius: 4, backgroundColor: n > 0 ? color(n) : "transparent" }} />
           </View>
         </View>

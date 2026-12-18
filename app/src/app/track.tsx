@@ -103,9 +103,9 @@ export default function Track() {
               const on = s.id === sport;
               return (
                 <Tap key={s.id} onPress={() => { haptic.select(); setSport(s.id); }} style={{ flex: 1 }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={s.label}>
-                  <View style={{ alignItems: "center", gap: 4, paddingVertical: 14, borderRadius: 20, backgroundColor: on ? "#FFFFFF" : colors.card }}>
-                    <Ionicons name={s.icon} size={24} color={on ? "#1A1211" : colors.muted} />
-                    <T variant="small" color={on ? "#1A1211" : colors.text} style={{ fontWeight: "700" }}>{s.label}</T>
+                  <View style={{ alignItems: "center", gap: 4, paddingVertical: 14, borderRadius: 20, backgroundColor: on ? colors.primary : colors.card }}>
+                    <Ionicons name={s.icon} size={24} color={on ? colors.onPrimary : colors.muted} />
+                    <T variant="small" color={on ? colors.onPrimary : colors.text} style={{ fontWeight: "700" }}>{s.label}</T>
                   </View>
                 </Tap>
               );
@@ -126,7 +126,7 @@ export default function Track() {
 
         {!recording ? (
           <>
-            <Button title="Start" icon="play" variant="light" onPress={start} loading={busy} />
+            <Button title="Start" icon="play" onPress={start} loading={busy} />
             <T variant="small" style={{ textAlign: "center" }}>Your phone&apos;s location is only read while you record.</T>
           </>
         ) : (

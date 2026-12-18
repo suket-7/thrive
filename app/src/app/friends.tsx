@@ -6,7 +6,7 @@ import { Button, Card, CardHeader, IconButton, Input, ListRow, Loading, Row, Scr
 import { api } from "@/lib/api";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
-import { colors, section } from "@/lib/theme";
+import { colors, deep, section } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 export interface SocialOverview {
@@ -18,7 +18,7 @@ export interface SocialOverview {
   notes: { id: string; text: string; at: string; read: boolean }[];
 }
 
-const MEDAL = ["#FBBF24", "#CBD5E1", "#D97706"];
+const medal = (place: number) => [deep.butter, colors.faint, deep.peach][place];
 
 export default function Friends() {
   const { data, error, reload } = useApi<SocialOverview>(`/social?date=${localDate()}`);
@@ -85,8 +85,8 @@ export default function Friends() {
         <CardHeader icon="podium" color={colors.warn} title="This week's leaderboard" subtitle="Workouts, then hard sets, then logging streak" />
         {data.leaderboard.map((p, i) => (
           <Row key={p.id} style={{ paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border, gap: 12 }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: (MEDAL[i] ?? colors.faint) + "26", borderWidth: 1, borderColor: (MEDAL[i] ?? colors.faint) + "55" }}>
-              <T variant="small" color={MEDAL[i] ?? colors.muted} style={{ fontWeight: "800" }}>{i + 1}</T>
+            <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: (medal(i) ?? colors.faint) + "26", borderWidth: 1, borderColor: (medal(i) ?? colors.faint) + "55" }}>
+              <T variant="small" color={medal(i) ?? colors.muted} style={{ fontWeight: "800" }}>{i + 1}</T>
             </View>
             <View style={{ flex: 1 }}>
               <T style={{ fontWeight: p.me ? "800" : "600" }} color={p.me ? colors.primary : colors.text}>{p.name}</T>

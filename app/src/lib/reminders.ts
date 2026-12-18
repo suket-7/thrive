@@ -84,7 +84,7 @@ export async function saveReminders(s: ReminderSettings) {
   const anyOn = s.checkin.on || s.weighIn.on || s.meals.on || s.workout.on || s.water.on;
   if (!anyOn || !(await Notifications.getPermissionsAsync()).granted) return;
   await ensureChannels();
-  if (s.checkin.on) await daily(s.checkin.time, "Morning check-in", "How did you sleep? 10 seconds to update today's readiness.");
+  if (s.checkin.on) await daily(s.checkin.time, "Morning check-in", "How do you feel? 10 seconds to sharpen today's readiness.");
   if (s.weighIn.on) await daily(s.weighIn.time, "Weigh-in", "Step on the scale before breakfast to keep your trend accurate.");
   if (s.meals.on) {
     await daily(s.meals.lunch, "Log your lunch", "Add lunch while you remember it.");

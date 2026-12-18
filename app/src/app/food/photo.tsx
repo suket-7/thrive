@@ -11,7 +11,7 @@ import { api, type Meal, type PhotoItem, type PhotoStatus, type User } from "@/l
 import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
 import { openUrl, PRIVACY_URL } from "@/lib/legal";
-import { colors } from "@/lib/theme";
+import { colors, fonts } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 
 interface ItemRow { item: PhotoItem; include: boolean; grams: string; useEstimate: boolean }
@@ -204,7 +204,7 @@ export default function PhotoLog() {
             accessibilityLabel="Describe what you ate"
             multiline
             maxLength={500}
-            style={{ minHeight: 76, maxHeight: 160, color: colors.text, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 12, textAlignVertical: "top" }}
+            style={{ minHeight: 76, maxHeight: 160, color: colors.text, fontFamily: fonts.body, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 12, textAlignVertical: "top" }}
           />
           <Button title="Work it out" icon="sparkles" onPress={describe} disabled={described.trim().length < 2} />
         </Card>
@@ -249,7 +249,7 @@ export default function PhotoLog() {
                       onChangeText={(v) => update(i, { grams: v })}
                       keyboardType="decimal-pad"
                       maxLength={5}
-                      style={{ width: 76, textAlign: "right", color: colors.text, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}
+                      style={{ width: 76, textAlign: "right", color: colors.text, fontFamily: fonts.body, fontSize: 16, backgroundColor: colors.cardAlt, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 }}
                     />
                     <T color={colors.muted}>g</T>
                   </Row>

@@ -14,7 +14,7 @@ import { KeyboardSpace, useRevealInput } from "@/components/KeyboardSpace";
 import { Backdrop } from "@/components/Backdrop";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, fonts, radius, space } from "@/lib/theme";
+import { colors, deep, fontFor, fonts, isDark, pastel, pastelFor, radius, softFor, space, themed } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -71,12 +71,12 @@ export function Tap({ style, onPressIn, onPressOut, scaleTo = 0.96, ...rest }: P
   );
 }
 
-/** A soft white light over a pressed element. Place it last inside a view with overflow hidden. */
-function PressGlow({ glow, strength = 0.12, radius = 0 }: { glow: Animated.Value; strength?: number; radius?: number }) {
+/** A soft shade (or light, on dark buttons) over a pressed element. Place it last inside a view with overflow hidden. */
+function PressGlow({ glow, strength = 0.12, radius = 0, color = colors.text }: { glow: Animated.Value; strength?: number; radius?: number; color?: string }) {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: "#FFFFFF", opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, strength] }) }]}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: color, opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, strength] }) }]}
     />
   );
 }
@@ -145,11 +145,15 @@ export function Glow({ color = colors.primary, size = 260, opacity = 0.35, style
   );
 }
 
-/** A rounded, tinted square holding an icon: gives each section its colour. */
-export function IconBadge({ icon, color = colors.primary, size = 40 }: { icon: IconName; color?: string; size?: number }) {
+/** A pastel circle holding an icon. The pastel follows the icon unless a `color` is given; "white" is for use on a coloured tile. */
+export function IconBadge({ icon, color, size = 40 }: { icon: IconName; color?: string; size?: number }) {
+  const tinted = color && color !== "white" && color !== colors.primary;
+  // In the dark the icon glows in its colour; in the light it is ink.
+  const ink = color === colors.danger ? color : !isDark() || color === "white" ? colors.text : tinted ? color : deep[pastelFor(icon)];
+  const bg = color === "white" ? colors.badge : tinted ? softFor(color) : pastel[pastelFor(icon)];
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: color + "1F", alignItems: "center", justifyContent: "center" }}>
-      <Ionicons name={icon} size={size * 0.5} color={color} />
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+      <Ionicons name={icon} size={size * 0.46} color={ink} />
     </View>
   );
 }
@@ -171,25 +175,30 @@ export function SectionHeader({ title, icon, color = colors.muted, action }: {
 
 // ---------- Layout ----------
 
-/** A scrolling page. Its sections fade in one after another the first time it opens. */
-export function Screen({ children, refreshing, onRefresh, animate = true }: {
-  children: ReactNode; refreshing?: boolean; onRefresh?: () => void; animate?: boolean;
+/**
+ * A scrolling page. Its sections fade in one after another the first time it opens.
+ * `floor` is the height of whatever floats over the bottom (the tab bar); a page with one is a main tab, which
+ * has no header bar of its own, so it also starts below the status bar.
+ */
+export function Screen({ children, refreshing, onRefresh, animate = true, floor = 0 }: {
+  children: ReactNode; refreshing?: boolean; onRefresh?: () => void; animate?: boolean; floor?: number;
 }) {
+  const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const { onScroll, reveal } = useRevealInput(scroll);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Backdrop />
+      {floor ? <Backdrop /> : null}
       <KeyboardSpace style={{ flex: 1 }} onCovered={reveal}>
       <ScrollView
         ref={scroll}
         onScroll={onScroll}
         scrollEventThrottle={32}
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 48 }}
+        contentContainerStyle={{ padding: 20, gap: 14, paddingTop: floor ? insets.top + 12 : 20, paddingBottom: floor ? floor + Math.max(insets.bottom, 12) + 20 : 48 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.muted} colors={[colors.primary]} progressBackgroundColor={colors.surface} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.muted} colors={[colors.primary]} progressBackgroundColor={colors.surface} progressViewOffset={floor ? insets.top : 0} /> : undefined}
       >
         {animate
           ? flatten(children).map(({ key, node }, i) => <FadeIn key={key} delay={Math.min(i, 6) * 70}>{node}</FadeIn>)
@@ -197,6 +206,26 @@ export function Screen({ children, refreshing, onRefresh, animate = true }: {
       </ScrollView>
       </KeyboardSpace>
     </View>
+  );
+}
+
+/** The large title at the top of a main tab, with room for a round button or two on the right. */
+export function PageTitle({ title, right }: { title: string; right?: ReactNode }) {
+  return (
+    <Row style={{ justifyContent: "space-between", minHeight: 48 }}>
+      <T variant="h1">{title}</T>
+      {right}
+    </Row>
+  );
+}
+
+/** A white circle with an icon, for the corners of a page. */
+export function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Tap onPress={() => { haptic.tap(); onPress(); }} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={label}
+      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" }}>
+      <Ionicons name={icon} size={21} color={colors.text} />
+    </Tap>
   );
 }
 
@@ -209,7 +238,7 @@ export function Card({ children, style, onPress, accessibilityLabel, tint }: {
   const flat = StyleSheet.flatten(style) ?? {};
   const outer: ViewStyle = { flex: flat.flex, width: flat.width, alignSelf: flat.alignSelf };
   const body = (
-    <View style={[styles.card, tint ? { backgroundColor: tint + "12", borderColor: tint + "38" } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
+    <View style={[styles.card, tint ? { backgroundColor: softFor(tint), borderColor: "transparent" } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
       {children}
       {onPress ? <PressGlow glow={press.glow} strength={0.05} /> : null}
     </View>
@@ -289,7 +318,7 @@ export function Menu({ children }: { children: ReactNode }) {
 }
 
 /** The standard top row of a card: coloured icon badge, title, optional subtitle, optional right-hand element. */
-export function CardHeader({ icon, color = colors.primary, title, subtitle, right }: {
+export function CardHeader({ icon, color, title, subtitle, right }: {
   icon: IconName; color?: string; title: string; subtitle?: string; right?: ReactNode;
 }) {
   return (
@@ -310,6 +339,14 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
 
 // ---------- Text ----------
 
+/** Picks the font file for the weight asked for (see fontFor). */
+function textFont(variant: string, style?: StyleProp<TextStyle>): TextStyle {
+  const { fontFamily, fontWeight } = StyleSheet.flatten(style) ?? {};
+  if (fontFamily) return { fontFamily, fontWeight: undefined };
+  const usual = variant === "h1" ? fonts.display : variant === "h2" || variant === "h3" ? fonts.heading : variant === "label" ? fonts.medium : fonts.body;
+  return { fontFamily: fontWeight ? fontFor(fontWeight) : usual, fontWeight: undefined };
+}
+
 export function T({ children, style, variant = "body", color, numberOfLines, onPress, accessibilityLabel, selectable }: {
   children: ReactNode; style?: StyleProp<TextStyle>; variant?: "h1" | "h2" | "h3" | "body" | "small" | "label"; color?: string; numberOfLines?: number; onPress?: () => void;
   accessibilityLabel?: string;
@@ -323,7 +360,7 @@ export function T({ children, style, variant = "body", color, numberOfLines, onP
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={variant === "h1" || variant === "h2" ? "header" : onPress ? "link" : undefined}
-      style={[styles[variant], color ? { color } : null, style]}
+      style={[styles[variant], color ? { color } : null, style, textFont(variant, style)]}
     >
       {children}
     </Text>
@@ -351,17 +388,17 @@ export function CountUp({ value, style, variant = "h2", color, format = (n) => S
 // ---------- Buttons ----------
 
 export function Button({ title, onPress, variant = "primary", loading, disabled, style, icon, accessibilityHint }: {
-  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger" | "light"; loading?: boolean; disabled?: boolean;
+  title: string; onPress: () => void; variant?: "primary" | "secondary" | "ghost" | "danger"; loading?: boolean; disabled?: boolean;
   style?: StyleProp<ViewStyle>; icon?: IconName; accessibilityHint?: string;
 }) {
   const press = usePressScale();
   const flat = StyleSheet.flatten(style) ?? {};
   const outer: ViewStyle = { flex: flat.flex, width: flat.width, alignSelf: flat.alignSelf, marginTop: flat.marginTop };
   const off = disabled || loading;
-  // A disabled main button turns plain grey rather than a faded gradient.
+  // A disabled main button turns plain grey rather than a faded black.
   const look = variant === "primary" && disabled ? "secondary" : variant;
-  const bg = look === "light" ? "#FFFFFF" : look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.cardAlt : "transparent";
-  const fg = disabled && variant === "primary" ? colors.faint : look === "light" ? "#1A1211" : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
+  const bg = look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.secondary : "transparent";
+  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
   return (
     <Pressable
       onPress={() => { haptic.tap(); onPress(); }}
@@ -387,7 +424,7 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
             <Text style={{ color: fg, fontFamily: fonts.heading, fontSize: 16 }}>{title}</Text>
           </Row>
         )}
-        <PressGlow glow={press.glow} strength={look === "primary" ? 0.2 : 0.08} radius={28} />
+        <PressGlow glow={press.glow} strength={look === "primary" ? 0.16 : 0.05} color={look === "primary" ? colors.onPrimary : undefined} radius={28} />
       </Animated.View>
     </Pressable>
   );
@@ -418,7 +455,7 @@ export function IconButton({ icon, label, onPress, color = colors.text, size = 2
         ]}
       >
         <Ionicons name={icon} size={size} color={filled ? colors.onPrimary : color} />
-        <PressGlow glow={press.glow} strength={0.14} radius={(size + 16) / 2} />
+        <PressGlow glow={press.glow} strength={0.08} radius={(size + 16) / 2} />
       </Animated.View>
     </Pressable>
   );
@@ -481,7 +518,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   return (
     <Pressable onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={label}>
       <Animated.View style={[styles.chip, on && { backgroundColor: colors.primary, borderColor: colors.primary }, { transform: [{ scale: press.scale }] }]}>
-        <Text style={{ color: on ? colors.onPrimary : colors.text, fontWeight: on ? "700" : "500" }}>{label}</Text>
+        <Text style={{ color: on ? colors.onPrimary : colors.text, fontFamily: on ? fonts.heading : fonts.medium, fontSize: 14 }}>{label}</Text>
       </Animated.View>
     </Pressable>
   );
@@ -499,7 +536,7 @@ export function Rating({ label, value, onChange, low, high }: { label: string; v
             <Tap key={n} onPress={() => { haptic.select(); onChange(n); }} style={{ flex: 1 }} scaleTo={0.9}
               accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={`${label}: ${n}`}>
               <View style={[{ height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.cardAlt }]}>
-                <Text style={{ color: on ? colors.onPrimary : colors.text, fontWeight: "700", fontSize: 16 }}>{n}</Text>
+                <Text style={{ color: on ? colors.onPrimary : colors.text, fontFamily: fonts.heading, fontSize: 16 }}>{n}</Text>
               </View>
             </Tap>
           );
@@ -530,7 +567,8 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, format
 // ---------- Feedback ----------
 
 /** Shown while a screen loads: a pulsing outline of the page, and a hint if it takes a while. */
-export function Loading({ error, onRetry }: { error?: string | null; onRetry?: () => void }) {
+export function Loading({ error, onRetry, tab }: { error?: string | null; onRetry?: () => void; /** On a main tab, which has no header bar. */ tab?: boolean }) {
+  const insets = useSafeAreaInsets();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (error) return;
@@ -551,7 +589,7 @@ export function Loading({ error, onRetry }: { error?: string | null; onRetry?: (
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14 }} accessibilityLabel="Loading" accessibilityRole="progressbar">
+    <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20, paddingTop: tab ? insets.top + 20 : 20, gap: 14 }} accessibilityLabel="Loading" accessibilityRole="progressbar">
       <Skeleton height={120} />
       <Skeleton height={180} />
       <Skeleton height={90} />
@@ -573,7 +611,7 @@ export function Skeleton({ height = 20, width = "100%", radius = 24 }: { height?
     loop.start();
     return () => loop.stop();
   }, [pulse, reduced]);
-  return <Animated.View style={{ height, width, borderRadius: radius, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, opacity: pulse }} />;
+  return <Animated.View style={{ height, width, borderRadius: radius, backgroundColor: colors.skeleton, opacity: pulse }} />;
 }
 
 /** Friendly placeholder for "nothing here yet", with an optional next step. */
@@ -616,7 +654,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
       <KeyboardSpace inModal style={{ flex: 1 }} onCovered={sheetKeyboard.reveal}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: anim }]}>
           {/* Blurs the screen behind on iPhone; on Android it's a plain dim (real blur there needs a wrapper around every screen). */}
-          <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
+          <BlurView intensity={20} tint={isDark() ? "dark" : "light"} style={StyleSheet.absoluteFill} />
           <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
         </Animated.View>
@@ -629,7 +667,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }],
           }}
         >
-          <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+          <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.track }} />
           <Row style={{ justifyContent: "space-between" }}>
             <T variant="h2" style={{ flex: 1 }}>{title}</T>
             <IconButton icon="close" label="Close" onPress={onClose} color={colors.muted} size={22} />
@@ -709,6 +747,7 @@ export function LineChart({ series, labels, height = 160, width = 320, unit = ""
   series: { values: (number | null)[]; color: string; dots?: boolean; strokeWidth?: number }[];
   labels?: string[]; height?: number; width?: number; unit?: string;
 }) {
+  const fillId = useSvgId("area");
   const all = series.flatMap((s) => s.values.filter((v): v is number => v != null));
   if (all.length === 0) return <T variant="small">No data yet.</T>;
   const pad = { l: 36, r: 8, t: 8, b: labels ? 20 : 8 };
@@ -721,22 +760,33 @@ export function LineChart({ series, labels, height = 160, width = 320, unit = ""
   return (
     <FadeIn>
       <Svg width={width} height={height}>
+        <Defs>
+          {series.map((s, i) => (
+            <LinearGradient key={i} id={`${fillId}${i}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={s.color} stopOpacity={0.24} />
+              <Stop offset="1" stopColor={s.color} stopOpacity={0.02} />
+            </LinearGradient>
+          ))}
+        </Defs>
         {[max, (max + min) / 2, min].map((v, i) => (
-          <SvgText key={i} x={pad.l - 6} y={y(v) + 4} fill={colors.faint} fontSize={10} textAnchor="end">{fmt(v)}{unit}</SvgText>
+          <SvgText key={i} x={pad.l - 6} y={y(v) + 4} fill={colors.faint} fontSize={10} fontFamily={fonts.body} textAnchor="end">{fmt(v)}{unit}</SvgText>
         ))}
         <Line x1={pad.l} x2={width - pad.r} y1={y(min)} y2={y(min)} stroke={colors.border} />
         {series.map((s, si) => {
           let d = "";
           s.values.forEach((v, i) => { if (v != null) d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; });
+          const known = s.values.flatMap((v, i) => (v != null ? [i] : []));
+          const main = (s.strokeWidth ?? 2) >= 3 && known.length > 1;
           return (
             <G key={si}>
+              {main ? <Path d={`${d}L${x(known[known.length - 1]).toFixed(1)},${height - pad.b}L${x(known[0]).toFixed(1)},${height - pad.b}Z`} fill={`url(#${fillId}${si})`} /> : null}
               <Path d={d} stroke={s.color} strokeWidth={s.strokeWidth ?? 2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
               {s.dots ? s.values.map((v, i) => (v != null ? <Circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill={s.color} /> : null)) : null}
             </G>
           );
         })}
         {labels ? [0, Math.floor((labels.length - 1) / 2), labels.length - 1].filter((v, i, a) => a.indexOf(v) === i && labels[v]).map((i) => (
-          <SvgText key={i} x={x(i)} y={height - 4} fill={colors.faint} fontSize={10} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{labels[i]}</SvgText>
+          <SvgText key={i} x={x(i)} y={height - 4} fill={colors.faint} fontSize={10} fontFamily={fonts.body} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}>{labels[i]}</SvgText>
         )) : null}
       </Svg>
     </FadeIn>
@@ -767,30 +817,30 @@ export function BarChart({ values, labels, goal, height = 140, width = 320, colo
       <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: grow.interpolate({ inputRange: [0, 1], outputRange: [base - height / 2, 0] }) }, { scaleY: grow }] }]}>
         <Svg width={width} height={height}>
           {values.map((v, i) => (
-            <Rect key={i} x={i * bw + bw * 0.22} y={base - h(v)} width={bw * 0.56} height={Math.max(1, h(v))} rx={Math.min(bw * 0.28, h(v) / 2)} fill={color} fillOpacity={!goal || v >= goal ? 1 : 0.6} />
+            <Rect key={i} x={i * bw + bw * 0.22} y={base - h(v)} width={bw * 0.56} height={Math.max(1, h(v))} rx={Math.min(bw * 0.28, h(v) / 2)} fill={color} fillOpacity={!goal || v >= goal ? 1 : 0.45} />
           ))}
         </Svg>
       </Animated.View>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         {goal ? <Line x1={0} x2={width} y1={base - h(goal)} y2={base - h(goal)} stroke={colors.muted} strokeDasharray="4 4" /> : null}
         {labels.map((l, i) => (
-          <SvgText key={i} x={i * bw + bw / 2} y={height - 4} fill={colors.faint} fontSize={10} textAnchor="middle">{l}</SvgText>
+          <SvgText key={i} x={i * bw + bw / 2} y={height - 4} fill={colors.faint} fontSize={10} fontFamily={fonts.body} textAnchor="middle">{l}</SvgText>
         ))}
       </Svg>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20, gap: 10, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
-  h1: { color: colors.text, fontFamily: fonts.display, fontSize: 30, lineHeight: 38, letterSpacing: -0.8 },
-  h2: { color: colors.text, fontFamily: fonts.heading, fontSize: 22, lineHeight: 29, letterSpacing: -0.4 },
-  h3: { color: colors.text, fontFamily: fonts.heading, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
+const styles = themed(() => StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20, gap: 10, borderWidth: 1, borderColor: colors.cardBorder, overflow: "hidden" },
+  h1: { color: colors.text, fontSize: 30, lineHeight: 38, letterSpacing: -0.6 },
+  h2: { color: colors.text, fontSize: 21, lineHeight: 28, letterSpacing: -0.3 },
+  h3: { color: colors.text, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
   body: { color: colors.text, fontSize: 15, lineHeight: 22 },
   small: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  label: { color: colors.muted, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8 },
-  button: { height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
-  input: { backgroundColor: colors.cardAlt, borderColor: colors.cardAlt, borderWidth: 1.5, borderRadius: radius.control, paddingHorizontal: 16, height: 54, color: colors.text, fontSize: 16 },
-  inputFocused: { borderColor: colors.primary },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardAlt },
-});
+  label: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  button: { height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  input: { backgroundColor: colors.cardAlt, borderColor: colors.inputBorder, borderWidth: 1.5, borderRadius: radius.control, paddingHorizontal: 16, height: 54, color: colors.text, fontSize: 16, fontFamily: fonts.body },
+  inputFocused: { borderColor: colors.primary, backgroundColor: colors.card },
+  chip: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+}));

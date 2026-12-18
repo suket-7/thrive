@@ -33,7 +33,7 @@ export function LogMenu({ visible, onClose }: { visible: boolean; onClose: () =>
     { icon: "camera", label: "Food photo", onPress: go("/food/photo") },
     { icon: "search", label: "Find food", onPress: go("/food/add") },
     { icon: "water", label: "Water +1", onPress: () => void water() },
-    { icon: "moon", label: "Sleep", onPress: go("/checkin") },
+    { icon: "happy", label: "How I feel", onPress: go("/checkin") },
     { icon: "barbell", label: "Workout", onPress: go("/(tabs)/train") },
     { icon: "navigate", label: "Run / ride", onPress: go("/track") },
   ];
@@ -46,7 +46,7 @@ export function LogMenu({ visible, onClose }: { visible: boolean; onClose: () =>
             <Tap onPress={() => { haptic.tap(); o.onPress(); }} accessibilityRole="button" accessibilityLabel={o.label}
               style={{ alignItems: "center", gap: 8, paddingVertical: 16, borderRadius: 20, backgroundColor: colors.cardAlt }}>
               <IconBadge icon={o.icon} size={44} />
-              <T variant="small" color={colors.text} style={{ fontWeight: "700" }}>{o.label}</T>
+              <T variant="small" color={colors.text} style={{ fontWeight: "600" }}>{o.label}</T>
             </Tap>
           </FadeIn>
         ))}

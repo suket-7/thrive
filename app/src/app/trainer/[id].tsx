@@ -5,7 +5,7 @@ import { Bar, Button, Card, CardHeader, ListRow, Loading, Row, Screen, T } from 
 import { api, type Nutrients, type Readiness, type Targets } from "@/lib/api";
 import { localDate, prettyDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
-import { bandColor, colors, section } from "@/lib/theme";
+import { bandColor, colors, fonts, section } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 interface ClientDetail {
@@ -96,7 +96,7 @@ export default function ClientScreen() {
           value={note} onChangeText={setNote} multiline maxLength={1000}
           placeholder="e.g. Great week! Add 2.5 kg to squats on Monday."
           placeholderTextColor={colors.faint} accessibilityLabel="Note to client"
-          style={{ minHeight: 64, color: colors.text, fontSize: 15, backgroundColor: colors.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 12, textAlignVertical: "top" }}
+          style={{ minHeight: 64, color: colors.text, fontFamily: fonts.body, fontSize: 15, backgroundColor: colors.cardAlt, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 12, textAlignVertical: "top" }}
         />
         <Button title="Send note" icon="send" onPress={send} loading={sending} disabled={!note.trim()} />
       </Card>

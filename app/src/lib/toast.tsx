@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Easing, Pressable, Text } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptic } from "./haptics";
 import { useReducedMotion } from "./motion";
-import { colors } from "./theme";
+import { colors, floating, fonts } from "./theme";
 
 type Kind = "success" | "error" | "info";
 interface Toast { id: number; message: string; kind: Kind }
@@ -15,7 +15,7 @@ const ToastContext = createContext<(message: string, kind?: Kind) => void>(() =>
 export const useToast = () => useContext(ToastContext);
 
 const ICON = { success: "checkmark-circle", error: "alert-circle", info: "information-circle" } as const;
-const TINT = { success: colors.primary, error: colors.danger, info: colors.accent };
+const tint = () => ({ success: colors.good, error: colors.danger, info: colors.accent });
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null);
@@ -64,13 +64,12 @@ function ToastView({ toast, onDone }: { toast: Toast; onDone: () => void }) {
         onPress={hide}
         accessibilityRole="alert"
         style={{
-          flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 14,
-          backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: TINT[toast.kind],
-          shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+          flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 20,
+          backgroundColor: colors.surface, ...floating,
         }}
       >
-        <Ionicons name={ICON[toast.kind]} size={22} color={TINT[toast.kind]} />
-        <Text style={{ color: colors.text, fontSize: 15, fontWeight: "600", flex: 1 }}>{toast.message}</Text>
+        <Ionicons name={ICON[toast.kind]} size={22} color={tint()[toast.kind]} />
+        <Text style={{ color: colors.text, fontSize: 15, fontFamily: fonts.medium, flex: 1 }}>{toast.message}</Text>
       </Pressable>
     </Animated.View>
   );

@@ -24,14 +24,16 @@ export default function Day() {
 
   if (!data) return <Loading error={error} onRetry={reload} />;
   const { weight } = data;
+  // Older servers still ask for sleep to be logged; it's tracked automatically now.
+  const todo = data.plan?.steps.filter((s) => s.id !== "checkin") ?? [];
 
   return (
     <Screen>
-      {data.plan?.steps.length ? (
+      {data.plan && todo.length ? (
         <>
           <T variant="h1">{data.plan.headline}</T>
           <Card style={{ paddingVertical: 8, gap: 0 }}>
-            {data.plan.steps.map((s, i) => {
+            {todo.map((s, i) => {
               const action = stepAction(s.id);
               const body = (
                 <Row style={{ alignItems: "flex-start", gap: 14, paddingVertical: 14, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>

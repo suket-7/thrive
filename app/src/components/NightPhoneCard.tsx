@@ -4,15 +4,16 @@ import { useCallback, useState } from "react";
 import { Alert, AppState, View } from "react-native";
 import { Button, Disclosure, ListRow, Row, T } from "@/components/ui";
 import {
-  hasUsageAccess, isNightPhoneOn, lastNightPhone, nightPhoneSupported, openUsageAccessSettings, setNightPhone, syncNightPhone, type NightPhone,
+  askForNightPhone, isNightPhoneOn, lastNightPhone, nightPhoneSupported, setNightPhone, type NightPhone,
 } from "@/lib/nightPhone";
+import { syncSleep } from "@/lib/sleepAuto";
 import { colors } from "@/lib/theme";
 
 const clock = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
 
 /**
- * "Phone at night" on the Recovery tab (Android builds only). Explains what it reads, asks first, then shows
+ * "Phone at night" on the Recovery screen (Android builds only). Explains what it reads, asks first, then shows
  * last night's screen time, pickups, longest phone-free stretch and top apps.
  */
 export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
@@ -20,14 +21,10 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
   const [night, setNight] = useState<NightPhone | null>(null);
 
   const refresh = useCallback(async () => {
-    const enabled = await isNightPhoneOn();
-    setOn(enabled);
-    if (!enabled) return;
+    const changed = await syncSleep().catch(() => false); // on failure, keep showing the last result
+    setOn(await isNightPhoneOn());
     setNight(await lastNightPhone());
-    try {
-      const r = await syncNightPhone();
-      if (r) { setNight(r); onSynced?.(); }
-    } catch { /* keep the last result */ }
+    if (changed) onSynced?.();
   }, [onSynced]);
 
   useFocusEffect(useCallback(() => {
@@ -35,29 +32,15 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
     void refresh();
     // Coming back from the Settings screen where usage access is turned on.
     const sub = AppState.addEventListener("change", (s) => {
-      if (s !== "active") return;
-      void (async () => {
-        if (hasUsageAccess() && !(await isNightPhoneOn())) await setNightPhone(true);
-        void refresh();
-      })();
+      if (s === "active") void refresh();
     });
     return () => sub.remove();
   }, [refresh]));
 
   if (!nightPhoneSupported || on === null) return null;
 
-  function turnOn() {
-    Alert.alert(
-      "Count phone use as lost sleep?",
-      "LiftIQ will read when your screen was on and which apps you used between bedtime and waking up. "
-        + "App names stay on this phone. Only the totals (minutes, pickups, longest phone-free stretch) are saved to your account.\n\n"
-        + "Next, Android opens Usage access: find LiftIQ and switch it on.",
-      [{ text: "Not now", style: "cancel" }, { text: "Continue", onPress: () => openUsageAccessSettings() }],
-    );
-  }
-
   function turnOff() {
-    Alert.alert("Stop tracking phone use at night?", "LiftIQ deletes the saved totals. To fully revoke access, also switch LiftIQ off in Settings → Usage access.", [
+    Alert.alert("Stop counting phone use at night?", "LiftIQ deletes the saved totals. To fully revoke access, also switch LiftIQ off in Settings → Usage access.", [
       { text: "Cancel", style: "cancel" },
       { text: "Stop", style: "destructive", onPress: async () => { await setNightPhone(false); setNight(null); setOn(false); onSynced?.(); } },
     ]);
@@ -65,12 +48,12 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
 
   if (!on) {
     return (
-      <Disclosure icon="phone-portrait" title="Phone at night" subtitle="Scrolling reels at 2 am isn't sleep">
+      <Disclosure icon="phone-portrait" title="Phone at night" subtitle="Optional. Takes scrolling off your sleep">
         <T variant="small">
-          Your sleep log says when you went to bed, not whether you were asleep. Turn this on and LiftIQ subtracts the time your phone was in use
-          during the night, plus time to fall back asleep after each pickup, from your sleep, so readiness reflects your real night.
+          LiftIQ can subtract the time your phone was in use during the night, plus time to fall back asleep after each pickup, so readiness
+          reflects your real night.
         </T>
-        <Button title="Turn on" icon="moon" onPress={turnOn} />
+        <Button title="Turn on" icon="moon" variant="secondary" onPress={askForNightPhone} />
       </Disclosure>
     );
   }
@@ -109,8 +92,8 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
             </View>
           ) : null}
         </>
-      ) : <T variant="small">Your first result appears tomorrow morning. The night window comes from your check-in&apos;s bed and wake times (11 pm to 7 am until you log them).</T>}
-      <ListRow first icon="close-circle-outline" label="Stop tracking phone use at night" onPress={turnOff} />
+      ) : <T variant="small">Your first result appears tomorrow morning. There is nothing you need to do.</T>}
+      <ListRow first icon="close-circle-outline" label="Stop counting phone use at night" onPress={turnOff} />
     </Disclosure>
   );
 }

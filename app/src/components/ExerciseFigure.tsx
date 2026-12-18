@@ -7,15 +7,14 @@ import { Glow } from "@/components/ui";
 import { drawFrame, type Palette } from "@/lib/exerciseDraw";
 import { motionFor, repPhase } from "@/lib/exerciseMotion";
 import { useReducedMotion } from "@/lib/motion";
-import { colors } from "@/lib/theme";
+import { colors, deep, isDark, pastel } from "@/lib/theme";
 
 export const MUSCLE_COLOURS = { primary: "#FF4D5E", secondary: "#FF9E57" };
-const PALETTE: Palette = {
-  body: "#C9D3E3", far: "#5C677B", joint: "#77839A", visor: "#1B2231", eye: "#5EF2FF", ...MUSCLE_COLOURS,
-  load: colors.accent, scene: "#3A4658", cable: colors.muted, bg: colors.bg,
-};
-/** On a coloured card the floor and shadow are a dark tint of whatever is behind, instead of grey-blue. */
-const ON_CARD: Palette = { ...PALETTE, far: "#8D8894", scene: "rgba(35, 6, 8, 0.34)", bg: "#3A1418" };
+/** In the box it stands in, or `onCard`: straight on a pastel card, whose colour the floor takes. */
+const palette = (onCard: boolean): Palette => ({
+  body: "#FFFFFF", far: "#AEB4C6", joint: "#8D94A9", visor: "#2A2A32", eye: "#5EF2FF", ...MUSCLE_COLOURS,
+  load: colors.load, cable: colors.faint, scene: onCard ? colors.shade : colors.stageFloor, bg: onCard ? pastel.lilac : colors.stage,
+});
 /** One rep (down and back up) takes this long. */
 const REP_MS = 2600;
 
@@ -52,20 +51,20 @@ export function ExerciseFigure({ exercise, size = 160, animate = true, bare = fa
   }, [playing]);
 
   const shapes = useMemo(
-    () => (motion ? drawFrame(motion, playing ? t : 1, exercise.equipment, exercise.primary, exercise.secondary, bare ? ON_CARD : PALETTE) : []),
+    () => (motion ? drawFrame(motion, playing ? t : 1, exercise.equipment, exercise.primary, exercise.secondary, palette(bare)) : []),
     [motion, playing, t, bare, exercise.equipment, exercise.primary, exercise.secondary],
   );
 
   if (!motion) return <View style={{ width: size, height: size }} />;
   return (
     <View
-      style={{ width: size, height: size, borderRadius: size / 8, backgroundColor: bare ? "transparent" : colors.bg, overflow: "hidden" }}
+      style={{ width: size, height: size, borderRadius: size / 8, backgroundColor: bare ? "transparent" : colors.stage, overflow: "hidden" }}
       accessible
       accessibilityRole="image"
       accessibilityLabel={`Animation of ${exercise.name}`}
     >
-      {bare ? <Glow color="#FFFFFF" size={size} opacity={0.22} style={{ top: 0, left: 0 }} /> : null}
-      <Svg width={size} height={size} viewBox="0 0 120 120">
+      {bare ? <Glow color={isDark() ? deep.lilac : "#FFFFFF"} size={size} opacity={isDark() ? 0.28 : 0.7} style={{ top: 0, left: 0 }} /> : null}
+      <Svg width={size} height={size} viewBox="0 0 120 120" style={{ position: "absolute" }}>
         {shapes.map((s, i) => {
           if (s.t === "line") return <Line key={i} x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} stroke={s.c} strokeWidth={s.w} strokeLinecap="round" opacity={s.o ?? 1} />;
           if (s.t === "circle") return <Circle key={i} cx={s.p[0]} cy={s.p[1]} r={s.r} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw ?? 0} opacity={s.o ?? 1} />;

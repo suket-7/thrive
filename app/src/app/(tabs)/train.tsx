@@ -1,15 +1,16 @@
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { ExerciseFigure } from "@/components/ExerciseFigure";
+import { TAB_FLOOR } from "@/components/FloatingTabBar";
 import { Glass, Hero } from "@/components/Hero";
-import { Button, Card, Loading, Menu, MenuRow, Row, Screen, T, Tap } from "@/components/ui";
+import { Button, Card, Loading, Menu, MenuRow, PageTitle, RoundButton, Row, Screen, T, Tap } from "@/components/ui";
 import type { Plan, Workout } from "@/lib/api";
 import { Move } from "@/components/Move";
 import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
 import { useExercises } from "@/lib/exercises";
 import { useStartWorkout } from "@/lib/startWorkout";
-import { colors, heroes } from "@/lib/theme";
+import { colors } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 interface NextResponse extends Plan { readiness: { score: number; band: string; headline: string } }
@@ -23,14 +24,15 @@ export default function Train() {
   const { byId } = useExercises();
   const { user } = useAuth();
 
-  if (!next.data) return <Loading error={next.error} onRetry={next.reload} />;
+  if (!next.data) return <Loading tab error={next.error} onRetry={next.reload} />;
   const plan = next.data;
   const lead = plan.exercises[0] ? byId(plan.exercises[0].exerciseId) : undefined;
   const open = active.data?.workout;
   const refresh = () => { void next.reload(); void active.reload(); void cardio.reload(); };
 
   return (
-    <Screen refreshing={next.loading} onRefresh={refresh}>
+    <Screen floor={TAB_FLOOR} refreshing={next.loading} onRefresh={refresh}>
+      <PageTitle title="Train" right={<RoundButton icon="time-outline" label="Workout history" onPress={() => router.push("/history")} />} />
       {open ? (
         <Card tint={colors.primary}>
           <T variant="label" color={colors.primary}>In progress</T>
@@ -40,18 +42,18 @@ export default function Train() {
       ) : null}
 
       {/* Next session from the program */}
-      <Hero colours={heroes.ember} style={{ minHeight: 240, justifyContent: "space-between", gap: 16 }}
+      <Hero tint="lilac" style={{ minHeight: 240, justifyContent: "space-between", gap: 16 }}
         art={lead ? <ExerciseFigure exercise={lead} size={176} bare /> : null}>
         <Row>
           <Glass icon="barbell" text={`${plan.exercises.length} exercises`} />
           <Glass icon="pulse" text={`Recovery ${plan.readiness.score}`} />
         </Row>
         <View style={{ maxWidth: "55%" }}>
-          <T variant="small" color="rgba(255,255,255,0.86)">Today&apos;s planned workout</T>
-          <T variant="h1" color="#FFFFFF">{plan.dayName}</T>
-          <T variant="small" color="rgba(255,255,255,0.86)">{plan.program.name}</T>
+          <T variant="small">Today&apos;s planned workout</T>
+          <T variant="h1">{plan.dayName}</T>
+          <T variant="small">{plan.program.name}</T>
         </View>
-        {!open ? <Button title="Start workout" variant="light" onPress={() => start(true)} loading={busy === "plan"} style={{ alignSelf: "flex-start" }} /> : <View />}
+        {!open ? <Button title="Start workout" onPress={() => start(true)} loading={busy === "plan"} style={{ alignSelf: "flex-start" }} /> : <View />}
       </Hero>
 
       {/* What's in it */}

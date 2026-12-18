@@ -2,7 +2,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { Bar, Button, Card, CardHeader, Chips, CountUp, Disclosure, FadeIn, IconButton, Input, Loading, Menu, MenuRow, Ring, Row, Screen, Sheet, Stepper, T, Tap } from "@/components/ui";
+import { Bar, Button, Card, CardHeader, Chips, CountUp, Disclosure, FadeIn, IconButton, Input, Loading, Menu, MenuRow, PageTitle, Ring, RoundButton, Row, Screen, Sheet, Stepper, T, Tap } from "@/components/ui";
+import { TAB_FLOOR } from "@/components/FloatingTabBar";
 import { WaterCard } from "@/components/WaterCard";
 import { SyncStatus } from "@/components/SyncStatus";
 import { api, type FoodEntry, type Meal, type Nutrients, type Targets } from "@/lib/api";
@@ -45,7 +46,7 @@ export default function FoodTab() {
   const [copying, setCopying] = useState<Meal | null>(null);
   const [saveMeal, setSaveMeal] = useState<{ meal: Meal; label: string } | null>(null);
 
-  if (!data) return <Loading error={error} onRetry={reload} />;
+  if (!data) return <Loading tab error={error} onRetry={reload} />;
   const t = data.targets;
   const totals = Object.fromEntries(Object.entries(data.totals).map(([k, v]) => [k, v + pending.reduce((n, p) => n + ((p.nutrients as Record<string, number>)[k] ?? 0), 0)])) as Nutrients;
   const left = Math.round(t.kcal - totals.kcal);
@@ -67,19 +68,20 @@ export default function FoodTab() {
   }
 
   return (
-    <Screen refreshing={loading} onRefresh={reload}>
+    <Screen floor={TAB_FLOOR} refreshing={loading} onRefresh={reload}>
+      <PageTitle title="Food" right={<RoundButton icon="search-outline" label="Find food" onPress={() => router.push(`/food/add?date=${date}`)} />} />
       <SyncStatus stale={stale} />
       <Row style={{ justifyContent: "space-between" }}>
-        <IconButton icon="chevron-back" label="Previous day" onPress={() => setDate(shiftDate(date, -1))} />
+        <IconButton icon="chevron-back" label="Previous day" size={20} style={{ backgroundColor: colors.card }} onPress={() => setDate(shiftDate(date, -1))} />
         <Tap onPress={() => setDate(localDate())} disabled={isToday} accessibilityRole="button" accessibilityLabel={isToday ? `Showing today` : `Showing ${prettyDate(date)}. Tap to go to today.`}>
           <T variant="h3" style={{ textAlign: "center" }}>{prettyDate(date)}</T>
           {!isToday ? <T variant="small" color={colors.accent} style={{ textAlign: "center" }}>Back to today</T> : null}
         </Tap>
-        <IconButton icon="chevron-forward" label="Next day" disabled={isToday} onPress={() => setDate(shiftDate(date, 1))} />
+        <IconButton icon="chevron-forward" label="Next day" size={20} style={{ backgroundColor: colors.card }} disabled={isToday} onPress={() => setDate(shiftDate(date, 1))} />
       </Row>
 
       <Card style={{ alignItems: "center", gap: 18, paddingVertical: 24 }}>
-        <Ring value={totals.kcal} max={t.kcal} size={184} stroke={14} color={totals.kcal > t.kcal * 1.05 ? colors.danger : colors.primary}
+        <Ring value={totals.kcal} max={t.kcal} size={184} stroke={14} color={totals.kcal > t.kcal * 1.05 ? colors.danger : colors.energy}
           label={`${Math.abs(left)} calories ${left >= 0 ? "left" : "over"}`}>
           <CountUp value={Math.abs(left)} style={{ fontSize: 46, lineHeight: 56, fontFamily: fonts.display }} />
           <T variant="label">{left >= 0 ? "kcal left" : "kcal over"}</T>
@@ -175,7 +177,7 @@ export default function FoodTab() {
       <WaterCard date={date} />
 
       <Disclosure icon="leaf" title="Nutrients" subtitle="Fibre, iron, calcium, B12 and more">
-        <Bar label="Fiber" value={totals.fiber} max={t.fiber} unit="g" color={colors.primary} />
+        <Bar label="Fiber" value={totals.fiber} max={t.fiber} unit="g" color={colors.good} />
         {Object.entries(t.micros).map(([k, m]) => (
           <Bar key={k} label={m.label} value={totals[k as keyof Nutrients] ?? 0} max={m.amount} unit={m.unit} kind={m.kind} color={colors.accent} />
         ))}

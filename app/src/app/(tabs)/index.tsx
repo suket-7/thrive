@@ -2,21 +2,19 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ComponentProps } from "react";
 import { AppState, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ExerciseFigure } from "@/components/ExerciseFigure";
-import { Glass, Hero, ProgressRow, WaveTile } from "@/components/Hero";
+import { HOME_FLOOR } from "@/components/FloatingTabBar";
+import { Columns, Curve, Ticks, Tile, WaveTile } from "@/components/Hero";
+import { Meter } from "@/components/Meter";
 import { SyncStatus } from "@/components/SyncStatus";
-import { Button, Card, CountUp, IconBadge, Loading, Ring, Row, Screen, T, Tap } from "@/components/ui";
+import { Button, Card, IconBadge, Loading, RoundButton, Row, Screen, T, Tap } from "@/components/ui";
 import { api, type FoodEntry, type Meal } from "@/lib/api";
 import { stepAction, type Dashboard } from "@/lib/dashboard";
 import { localDate, shiftDate, weekdayShort } from "@/lib/date";
-import { useExercises } from "@/lib/exercises";
 import { askForStepsOnce, enableSteps, stepsNeedPermission, syncSteps } from "@/lib/steps";
-import { isHealthConnected, lastHealthSync, syncHealth } from "@/lib/health";
+import { healthName, isHealthConnected, lastHealthSync, syncHealth } from "@/lib/health";
 import { haptic } from "@/lib/haptics";
-import { syncNightPhone } from "@/lib/nightPhone";
-import { syncDetectedSleep } from "@/lib/sleepAuto";
-import { bandColor, colors, fonts, heroes, radius } from "@/lib/theme";
+import { autoSleepStatus, enableAutoSleep, syncSleep, type AutoSleep } from "@/lib/sleepAuto";
+import { colors, deep, fonts, isDark, pastel } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { useApi } from "@/lib/useApi";
 
@@ -25,13 +23,18 @@ type IconName = ComponentProps<typeof Ionicons>["name"];
 const MEALS: { key: Meal; label: string }[] = [
   { key: "breakfast", label: "Breakfast" }, { key: "lunch", label: "Lunch" }, { key: "snacks", label: "Snacks" }, { key: "dinner", label: "Dinner" },
 ];
-const WATER = "#A4A8FF";
 
 function greeting(hour: number) {
   if (hour < 5) return "Up late";
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
+}
+
+/** 7.5 as "7h 30m" */
+function hoursMinutes(hours: number) {
+  const m = Math.round(hours * 60);
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 }
 
 /** Monday to Sunday of the week `date` is in. */
@@ -46,9 +49,13 @@ export default function Today() {
   const { data, error, loading, reload, stale } = useApi<Dashboard>(`/dashboard?date=${date}`);
   const food = useApi<{ entries: FoodEntry[] }>(`/nutrition/day?date=${date}`);
   const workouts = useApi<{ workouts: { _id: string; date: string; dayName?: string; setCount: number }[] }>("/workouts");
-  const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { byId } = useExercises();
+  // The last week of steps and sleep, for the drawings on the tiles.
+  const walked = useApi<{ days: { date: string; steps: number }[] }>(`/steps?date=${date}`);
+  const nights = useApi<{ history: { date: string; sleepHours?: number }[] }>(`/recovery?date=${date}`);
+  const reloadNights = nights.reload;
+  /** Null until known, so the offer to turn it on never flashes up. */
+  const [autoSleep, setAutoSleep] = useState<AutoSleep | null>(null);
   const [stepsOff, setStepsOff] = useState(false);
 
   /** When the steps on screen were last read from the phone. */
@@ -70,33 +77,38 @@ export default function Today() {
   }, [reload]);
 
   useFocusEffect(useCallback(() => {
-    // Last night's phone use (Android, if turned on) feeds the sleep part of readiness.
-    syncNightPhone().then((r) => { if (r) void reload(); }).catch(() => {});
-    // Sleep worked out from when the phone was left alone (Android, if turned on). Never replaces a typed or watch value.
-    syncDetectedSleep().then((r) => { if (r) void reload(); }).catch(() => {});
+    // Recent nights, worked out by the phone (Android). Uses the same permission as steps, so it starts as soon as that is given. Also on coming back from Android's settings.
+    const nightly = () => void syncSleep().catch(() => false).then(async (changed) => {
+      setAutoSleep(await autoSleepStatus());
+      if (changed) { void reload(); void reloadNights(); }
+    });
     const refresh = () => void refreshActivity().catch(() => {});
-    void askForStepsOnce().then(() => refreshActivity(true)).catch(() => {});
+    void askForStepsOnce().then(() => { nightly(); return refreshActivity(true); }).catch(() => {});
     const timer = setInterval(refresh, 60_000);
-    const sub = AppState.addEventListener("change", (state) => { if (state === "active") void refreshActivity(true).catch(() => {}); });
+    const sub = AppState.addEventListener("change", (state) => { if (state === "active") { nightly(); void refreshActivity(true).catch(() => {}); } });
     return () => { clearInterval(timer); sub.remove(); };
-  }, [reload, refreshActivity]));
+  }, [reload, reloadNights, refreshActivity]));
 
   const turnOnSteps = () => { void enableSteps().then(refreshActivity).catch(() => {}); };
 
-  if (!data) return <Loading error={error} onRetry={reload} />;
+  if (!data) return <Loading tab error={error} onRetry={reload} />;
   const { readiness: r, targets } = data;
 
   const firstName = data.name.split(" ")[0];
   const steps = data.plan?.steps ?? [];
-  // One thing at a time: the check-in comes first because the score depends on it.
-  const next = steps.find((s) => s.id === "checkin") ?? steps[0];
-  const action = next ? stepAction(next.id) : null;
+  // Older servers still ask for sleep to be logged; it's tracked automatically now.
+  const todo = steps.filter((x) => x.id !== "checkin").slice(0, 3);
   const water = data.water ?? { ml: 0, goal: 2500 };
   const stepCount = data.steps.today ?? 0;
-  const first = data.nextWorkout.exercises[0];
-  const figure = first ? byId(first.exerciseId) : undefined;
+  const last7 = Array.from({ length: 7 }, (_, i) => shiftDate(date, i - 6));
+  const walkedOn = new Map(walked.data?.days.map((d) => [d.date, d.steps]));
+  const sleptOn = new Map(nights.data?.history.map((h) => [h.date, h.sleepHours ?? 0]));
+  const lastNight = data.sleep.lastNight;
+  const sleepOffer = autoSleep === "off" ? "Tap to turn on" : autoSleep === "health" ? `Tap to connect ${healthName}` : null;
+  const left = Math.round(targets.kcal - data.today.kcal);
   const toFood = () => router.push("/(tabs)/food");
   const trainedOn = new Set(workouts.data?.workouts.map((w) => w.date));
+  const trainedThisWeek = weekOf(date).filter((d) => trainedOn.has(d)).length;
 
   async function addGlass() {
     try {
@@ -109,7 +121,7 @@ export default function Today() {
 
   // Today so far, one line per thing.
   const log: { key: string; icon: IconName; title: string; detail: string; onPress: () => void }[] = [];
-  if (data.sleep.lastNight != null) log.push({ key: "sleep", icon: "moon", title: "Sleep", detail: `${data.sleep.lastNight.toFixed(1)} h`, onPress: () => router.push("/checkin") });
+  if (data.sleep.lastNight != null) log.push({ key: "sleep", icon: "moon", title: "Sleep", detail: hoursMinutes(data.sleep.lastNight), onPress: () => router.push("/recovery") });
   for (const m of MEALS) {
     const items = food.data?.entries.filter((e) => e.meal === m.key) ?? [];
     if (items.length) log.push({ key: m.key, icon: "restaurant", title: m.label, detail: `${Math.round(items.reduce((n, e) => n + e.nutrients.kcal, 0))} kcal · ${items.map((e) => e.foodName).join(", ")}`, onPress: toFood });
@@ -119,54 +131,18 @@ export default function Today() {
   }
 
   return (
-    <Screen refreshing={loading} onRefresh={() => { void refreshActivity(true).catch(() => reload()); void food.reload(); void workouts.reload(); }}>
-      <View style={{ height: insets.top }} />
-      <SyncStatus stale={stale} />
-
+    <Screen floor={HOME_FLOOR} refreshing={loading} onRefresh={() => { void refreshActivity(true).catch(() => reload()); void food.reload(); void workouts.reload(); void walked.reload(); void nights.reload(); }}>
       <Row style={{ gap: 12 }}>
         <Tap onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel="Account and settings"
-          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-          <T variant="h2" color={colors.onPrimary}>{firstName.charAt(0).toUpperCase()}</T>
+          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: isDark() ? colors.primarySoft : pastel.lilac, borderWidth: isDark() ? 1 : 0, borderColor: deep.lilac + "55", alignItems: "center", justifyContent: "center" }}>
+          <T variant="h2">{firstName.charAt(0).toUpperCase()}</T>
         </Tap>
-        <View style={{ flex: 1 }}>
-          <T variant="small">{greeting(new Date().getHours())}</T>
-          <T variant="h2" numberOfLines={1}>{firstName}</T>
-        </View>
+        <T numberOfLines={1} style={{ flex: 1, fontSize: 16 }}>{greeting(new Date().getHours())} <T style={{ fontSize: 16, fontWeight: "700" }}>{firstName}</T></T>
+        <RoundButton icon="notifications-outline" label="Reminders" onPress={() => router.push("/reminders")} />
       </Row>
+      <SyncStatus stale={stale} />
 
-      {/* This week: ticked days had a workout */}
-      <Row style={{ justifyContent: "space-between" }}>
-        {weekOf(date).map((day) => {
-          const today = day === date;
-          const done = trainedOn.has(day);
-          return (
-            <View key={day} style={{ alignItems: "center", gap: 6 }} accessible accessibilityLabel={`${weekdayShort(day)}${done ? ", trained" : ""}${today ? ", today" : ""}`}>
-              <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 9, backgroundColor: today ? "#FFFFFF" : "transparent" }}>
-                <T variant="small" color={today ? "#1A1211" : colors.muted} style={{ fontWeight: "700" }}>{weekdayShort(day)}</T>
-              </View>
-              <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: done ? colors.primary : today ? colors.primarySoft : colors.cardAlt, borderWidth: today ? 2 : 0, borderColor: colors.primary }}>
-                {done ? <Ionicons name="checkmark" size={18} color={colors.onPrimary} />
-                  : today ? <Ionicons name="flame" size={17} color={colors.primary} />
-                    : <T variant="small">{Number(day.slice(8))}</T>}
-              </View>
-            </View>
-          );
-        })}
-      </Row>
-
-      {/* Ask the coach, by typing or by voice */}
-      <Row style={{ gap: 0, padding: 6, borderRadius: 32, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
-        <Tap onPress={() => { haptic.tap(); router.push("/coach"); }} accessibilityRole="button" accessibilityLabel="Ask the AI coach" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="sparkles" size={20} color={colors.onPrimary} />
-          </View>
-          <T color={colors.muted}>Ask your <T style={{ fontWeight: "800" }}>AI coach</T></T>
-        </Tap>
-        <Tap onPress={() => { haptic.tap(); router.push("/talk"); }} accessibilityRole="button" accessibilityLabel="Log your day by voice"
-          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: colors.cardAlt, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="mic" size={20} color={colors.text} />
-        </Tap>
-      </Row>
+      <T variant="h1" style={{ fontSize: 31, lineHeight: 39, marginTop: 6, marginBottom: 4 }}>Here&apos;s your day{"\n"}at a glance</T>
 
       {data.health ? (
         <Card tint={colors.warn}>
@@ -186,37 +162,97 @@ export default function Today() {
         </Card>
       ) : null}
 
-      {/* The one thing to do next */}
-      {next ? (
-        <Hero colours={heroes.coral} style={{ minHeight: 210, justifyContent: "space-between", gap: 14 }}
-          art={figure && next.id === "train" ? <ExerciseFigure exercise={figure} size={164} bare /> : <View style={{ flex: 1, justifyContent: "center", paddingRight: 16 }}><Ionicons name={next.icon as IconName} size={96} color="rgba(255,255,255,0.3)" /></View>}>
-          <Glass icon="sparkles" text="Next up" />
-          <View style={{ maxWidth: "62%", gap: 6 }}>
-            <T variant="h2" color="#FFFFFF" numberOfLines={3}>{next.title}</T>
-            <T variant="small" color="rgba(255,255,255,0.86)" numberOfLines={3}>{next.why}</T>
-          </View>
-          <Row style={{ gap: 14 }}>
-            {action ? <Button title={action.label} variant="light" onPress={action.open} style={{ height: 46, alignSelf: "flex-start" }} /> : null}
-            <T variant="small" color="#FFFFFF" style={{ fontWeight: "700" }} onPress={() => router.push("/day")}>Full plan →</T>
+      <Row style={{ gap: 12 }}>
+        <Tile tint="sky" icon="heart" value={`${r.score} / 100`} label="Recovery" onPress={() => router.push("/recovery")}>
+          <Ticks pct={r.score / 100} />
+        </Tile>
+        <Tile tint="lilac" icon="footsteps" value={stepCount.toLocaleString()}
+          label={stepsOff ? "Tap to turn on" : readAt ? `Steps · ${readAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : "Steps"}
+          onPress={stepsOff ? turnOnSteps : () => router.push("/(tabs)/progress?open=steps")}>
+          <Curve tint="lilac" values={last7.map((d) => (d === date ? stepCount : walkedOn.get(d) ?? 0))} />
+        </Tile>
+      </Row>
+
+      <Row>
+        <Tile tint="sage" icon="moon" big height={196} value={lastNight != null ? hoursMinutes(lastNight) : sleepOffer ? "Automatic sleep" : "Sleep"} label={lastNight != null ? "Total sleep" : sleepOffer ?? "No night recorded yet. Nothing to log"}
+          onPress={lastNight == null && autoSleep === "off" ? () => void enableAutoSleep().then(() => autoSleepStatus()).then(setAutoSleep).catch(() => {}) : () => router.push(lastNight == null && autoSleep === "health" ? "/health" : "/recovery")}>
+          <Columns values={last7.map((d) => (d === date ? lastNight ?? 0 : sleptOn.get(d) ?? 0))} labels={last7.map((d) => weekdayShort(d))} />
+        </Tile>
+      </Row>
+
+      {/* What to do next, most important first */}
+      {todo.length ? (
+        <>
+          <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
+            <T variant="h2">Up next</T>
+            <T variant="small" style={{ fontSize: 14 }} onPress={() => router.push("/day")}>See all</T>
           </Row>
-        </Hero>
+          {todo.map((x, i) => {
+            const action = stepAction(x.id);
+            const open = action?.open ?? (() => router.push("/day"));
+            return (
+              <Card key={x.id + x.title} onPress={!i && action ? undefined : open} accessibilityLabel={`${x.title}. ${x.why}`} style={{ padding: 16, gap: 14 }}>
+                <Row style={{ gap: 14 }}>
+                  <IconBadge icon={x.icon as IconName} size={52} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T variant="h3" numberOfLines={2}>{x.title}</T>
+                    <T variant="small" numberOfLines={2}>{x.why}</T>
+                  </View>
+                  {i || !action ? <Ionicons name="chevron-forward" size={20} color={colors.text} /> : null}
+                </Row>
+                {!i && action ? <Button title={action.label} onPress={open} style={{ height: 48 }} /> : null}
+              </Card>
+            );
+          })}
+        </>
       ) : null}
 
-      <ProgressRow icon="flash" color="#E9C08A" label="Calories" value={Math.round(data.today.kcal).toLocaleString()} goal={`${targets.kcal.toLocaleString()} kcal`} pct={data.today.kcal / targets.kcal} onPress={toFood} />
-      <ProgressRow icon="nutrition" color={colors.protein} label="Protein" value={String(Math.round(data.today.protein))} goal={`${targets.protein} g`} pct={data.today.protein / targets.protein} onPress={toFood} />
-      <ProgressRow icon="footsteps" color={colors.primary} label={stepsOff ? "Steps · tap to turn on" : readAt ? `Steps · read ${readAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : "Steps"} value={stepCount.toLocaleString()} goal={data.steps.goal.toLocaleString()} pct={stepCount / data.steps.goal}
-        onPress={stepsOff ? turnOnSteps : () => router.push("/(tabs)/progress?open=steps")} />
+      <Card style={{ marginTop: 4, gap: 16 }}>
+        <T variant="h3">Nutrition</T>
+        <Row style={{ gap: 18, alignItems: "flex-end" }}>
+          <View>
+            <T style={{ fontSize: 30, lineHeight: 36, letterSpacing: -0.8, fontFamily: fonts.display }}>{Math.round(data.today.kcal).toLocaleString()}</T>
+            <T variant="small">of {targets.kcal.toLocaleString()} kcal</T>
+          </View>
+          <View style={{ flex: 1, paddingBottom: 6 }}>
+            <Meter pct={data.today.kcal / targets.kcal} over={left < -0.05 * targets.kcal} text={left >= 0 ? `${left.toLocaleString()} left` : `${(-left).toLocaleString()} over`} />
+          </View>
+        </Row>
+        <Row style={{ justifyContent: "space-between" }}>
+          {([["Protein", "fish", data.today.protein, targets.protein, colors.protein], ["Carbs", "leaf", data.today.carbs, targets.carbs, colors.carbs], ["Fat", "water", data.today.fat, targets.fat, colors.fat]] as const).map(([label, icon, value, goal, color]) => (
+            <View key={label} style={{ gap: 4 }} accessible accessibilityLabel={`${label}: ${Math.round(value)} of ${Math.round(goal)} grams`}>
+              <T style={{ fontSize: 17 }}>{Math.round(value)}<T variant="small"> / {Math.round(goal)} g</T></T>
+              <Row style={{ gap: 5 }}>
+                <Ionicons name={icon} size={14} color={color} />
+                <T variant="small">{label}</T>
+              </Row>
+            </View>
+          ))}
+        </Row>
+        <Tap onPress={() => { haptic.tap(); toFood(); }} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="View food breakdown"
+          style={{ height: 48, borderRadius: 16, borderWidth: 1, borderColor: colors.border, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }}>
+          <T color={colors.muted}>View breakdown</T>
+          <Ionicons name="arrow-forward" size={17} color={colors.muted} />
+        </Tap>
+      </Card>
 
       <Row style={{ gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Card style={{ height: 176, borderRadius: radius.card, alignItems: "center", justifyContent: "center", paddingHorizontal: 8, gap: 6 }} onPress={() => router.push("/recovery")} accessibilityLabel={`Recovery ${r.score} out of 100. ${r.headline}`}>
-            <Ring value={r.score} max={100} size={106} stroke={11} color={bandColor(r.band)}>
-              <CountUp value={r.score} style={{ fontSize: 30, lineHeight: 38, fontFamily: fonts.display }} />
-            </Ring>
-            <T variant="small" color={colors.text}>Recovery</T>
-          </Card>
-        </View>
-        <WaveTile icon="water" color={WATER} pct={water.ml / water.goal} value={`${(water.ml / 1000).toFixed(2)} L`} label="Tap to add a glass" onPress={() => void addGlass()} />
+        <WaveTile icon="water" pct={water.ml / water.goal} value={`${(water.ml / 1000).toFixed(2)} L`} label={`of ${water.goal / 1000} L water`} onPress={() => void addGlass()} />
+        <Tile tint="peach" icon="barbell" value={`${trainedThisWeek} day${trainedThisWeek === 1 ? "" : "s"}`} label="Trained this week" onPress={() => router.push("/history")}>
+          <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", padding: 14 }}>
+            {weekOf(date).map((day) => {
+              const done = trainedOn.has(day);
+              return (
+                <View key={day} style={{ alignItems: "center", gap: 5 }} accessible accessibilityLabel={`${weekdayShort(day)}${done ? ", trained" : ""}${day === date ? ", today" : ""}`}>
+                  <View style={{ width: 17, height: 42, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: done ? colors.primary : colors.shade, borderWidth: day === date ? 1.5 : 0, borderColor: colors.primary }}>
+                    {done ? <Ionicons name="checkmark" size={12} color={colors.onPrimary} /> : null}
+                  </View>
+                  <T variant="small" color={day === date ? colors.text : undefined} style={{ fontSize: 11, lineHeight: 14 }}>{weekdayShort(day).charAt(0)}</T>
+                </View>
+              );
+            })}
+          </View>
+        </Tile>
       </Row>
 
       {log.length ? (
@@ -228,7 +264,7 @@ export default function Today() {
                 style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: colors.border }}>
                 <IconBadge icon={l.icon} size={38} />
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontWeight: "700" }}>{l.title}</T>
+                  <T style={{ fontWeight: "600" }}>{l.title}</T>
                   <T variant="small" numberOfLines={1}>{l.detail}</T>
                 </View>
                 <Ionicons name="chevron-forward" size={16} color={colors.faint} />

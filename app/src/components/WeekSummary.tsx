@@ -48,7 +48,7 @@ export function WeekCard({ s }: { s: Summary }) {
         <Stat icon="nutrition" color={colors.protein} label="Protein target hit" value={`${w.proteinDays} of ${w.foodDays || 0} days`} compare={delta(w.proteinDays, l.proteinDays)} />
         <Stat icon="moon" color={section.recovery} label="Avg sleep" value={w.avgSleep != null ? `${w.avgSleep} h` : "–"} compare={delta(w.avgSleep, l.avgSleep, " h")} />
         <Stat icon="footsteps" color={section.today} label="Avg steps" value={w.avgSteps != null ? w.avgSteps.toLocaleString() : "–"} compare={delta(w.avgSteps, l.avgSteps)} />
-        <Stat icon="water" color="#38BDF8" label="Water goal reached" value={`${w.waterDays} day${w.waterDays === 1 ? "" : "s"}`} compare={delta(w.waterDays, l.waterDays)} />
+        <Stat icon="water" color={colors.water} label="Water goal reached" value={`${w.waterDays} day${w.waterDays === 1 ? "" : "s"}`} compare={delta(w.waterDays, l.waterDays)} />
       </View>
     </Disclosure>
   );

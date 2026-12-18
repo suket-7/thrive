@@ -2,7 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 import { Button, Card, CardHeader, Ring, Row, T } from "@/components/ui";
-import { cancelSleepTimer, finishSleepTimer, sleepStartedAt, startSleepTimer, syncDetectedSleep } from "@/lib/sleepAuto";
+import { cancelSleepTimer, finishSleepTimer, sleepStartedAt, startSleepTimer, autoSleepStatus, canStopAutoSleep, enableAutoSleep, stopAutoSleep, type AutoSleep } from "@/lib/sleepAuto";
 import { colors, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 
@@ -13,23 +13,27 @@ export interface SleepSummary {
 
 const hm = (h: number) => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")} min`;
 const clock = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-const bandColor = (b: SleepSummary["band"]) => (b === "good" ? colors.primary : b === "ok" ? colors.warn : colors.danger);
+const bandColor = (b: SleepSummary["band"]) => (b === "good" ? colors.good : b === "ok" ? colors.warn : colors.danger);
 
 /**
  * Sleep on the Recovery screen: a score for last night, how much sleep you owe this week, how steady your
- * bed and wake times are, and a "Good night" timer. On Android the phone also works out sleep by itself when
- * "Phone at night" is on, and Health Connect / Apple Health fill it in from a watch.
+ * bed and wake times are. Nights come from the phone itself (Android) or a watch through Health Connect / Apple
+ * Health. Only when neither is set up is there a "Good night" timer.
  */
 export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary | null; goal: number; onChanged: () => void }) {
   const toast = useToast();
   const [since, setSince] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<AutoSleep | null>(null);
+  const [canStop, setCanStop] = useState(false);
+  /** Sleep fills itself in, so the timer isn't offered. */
+  const auto = status === "on";
 
+  const refreshAuto = useCallback(async () => { setStatus(await autoSleepStatus()); setCanStop(await canStopAutoSleep()); }, []);
   useFocusEffect(useCallback(() => {
     void sleepStartedAt().then(setSince);
-    // Android: work out last night from when the phone was left alone.
-    syncDetectedSleep().then((r) => { if (r) onChanged(); }).catch(() => {});
-  }, [onChanged]));
+    void refreshAuto();
+  }, [refreshAuto]));
 
   async function goodNight() {
     await startSleepTimer();
@@ -48,6 +52,12 @@ export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary 
     } finally {
       setBusy(false);
     }
+  }
+  function stop() {
+    Alert.alert("Turn off automatic sleep?", "LiftIQ stops tracking your nights. Sleep already recorded stays.", [
+      { text: "Keep on", style: "cancel" },
+      { text: "Turn off", style: "destructive", onPress: () => void stopAutoSleep().catch(() => {}).then(refreshAuto) },
+    ]);
   }
   function cancel() {
     Alert.alert("Cancel this sleep timer?", "Nothing will be logged.", [
@@ -74,7 +84,7 @@ export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary 
               </View>
               <View>
                 <T variant="label">Sleep owed this week</T>
-                <T variant="h3" color={s.debtHours >= 3 ? colors.warn : colors.primary}>{s.debtHours > 0 ? hm(s.debtHours) : "None"}</T>
+                <T variant="h3" color={s.debtHours >= 3 ? colors.warn : colors.good}>{s.debtHours > 0 ? hm(s.debtHours) : "None"}</T>
               </View>
             </View>
           </Row>
@@ -94,7 +104,7 @@ export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary 
           ) : null}
           {s.tips.map((tip) => <T key={tip} variant="small" color={colors.text}>• {tip}</T>)}
         </>
-      ) : <T variant="small">Log a night to see your sleep score. The easiest ways: tap Good night below, connect your watch in Health apps, or do the morning check-in.</T>}
+      ) : <T variant="small">{auto ? "Your sleep is tracked automatically. Your score appears after your next night." : "Turn on automatic sleep or connect your watch in Health apps, and your score appears here by itself."}</T>}
 
       {since ? (
         <>
@@ -102,6 +112,11 @@ export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary 
           <Button title="I'm up" icon="sunny" onPress={wake} loading={busy} />
           <Button title="Cancel" variant="ghost" onPress={cancel} />
         </>
+      ) : canStop ? (
+        <T variant="small" color={colors.faint}>Worked out by your phone from movement and light.{" "}
+          <T variant="small" color={colors.text} style={{ fontWeight: "600" }} onPress={stop}>Turn off</T></T>
+      ) : auto || !status ? null : status === "off" ? (
+        <Button title="Track my sleep automatically" icon="moon" onPress={() => void enableAutoSleep().then(refreshAuto).catch(() => {})} />
       ) : <Button title="Good night" icon="moon" variant="secondary" onPress={goodNight} accessibilityHint="Starts timing your sleep" />}
     </Card>
   );

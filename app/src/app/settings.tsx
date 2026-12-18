@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { Alert, View } from "react-native";
 import { Card, CardHeader, ListRow, Row, Screen, T } from "@/components/ui";
+import { LookPicker } from "@/components/LookPicker";
 import { api, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { HEALTH_NOTICE, openUrl, PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from "@/lib/legal";
@@ -41,6 +42,7 @@ export default function Settings() {
   }
   return (
     <Screen>
+      <LookPicker />
       <Card>
         <Row style={{ gap: 12 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>

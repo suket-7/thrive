@@ -84,7 +84,9 @@ class NightUsageModule : Module() {
       when (event.eventType) {
         15 -> if (onSince == null) onSince = t // SCREEN_INTERACTIVE
         16 -> { // SCREEN_NON_INTERACTIVE
-          onSince?.let { screenOn.add(longArrayOf(it, t)) }
+          // Going off with no "on" before it: the screen was already on when the window began.
+          val since = onSince ?: if (screenOn.isEmpty()) start else null
+          since?.let { screenOn.add(longArrayOf(it, t)) }
           onSince = null
           closeApp(t)
         }
@@ -132,6 +134,8 @@ class NightUsageModule : Module() {
       "longestDarkMinutes" to (longestDark / 60_000).toInt(),
       "longestDarkStart" to darkFrom.toDouble(),
       "longestDarkEnd" to darkTo.toDouble(),
+      // Every time the screen was on, as start, end, start, end...
+      "screenOn" to screenOn.flatMap { listOf(it[0].toDouble(), it[1].toDouble()) },
       "apps" to apps,
       "screenEvents" to screenEvents,
     )

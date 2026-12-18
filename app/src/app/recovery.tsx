@@ -1,11 +1,12 @@
 import { router } from "expo-router";
 import { useWindowDimensions, View } from "react-native";
 import { NightPhoneCard } from "@/components/NightPhoneCard";
+import { DotScale } from "@/components/Meter";
 import { SleepCard, type SleepSummary } from "@/components/SleepCard";
-import { Bar, BarChart, Button, CountUp, Disclosure, EmptyState, Loading, Ring, Row, Screen, T } from "@/components/ui";
+import { Bar, BarChart, Button, CountUp, Disclosure, EmptyState, Loading, Row, Screen, T } from "@/components/ui";
 import type { Readiness } from "@/lib/api";
 import { dayOfMonth, localDate } from "@/lib/date";
-import { bandColor, colors, fonts, statusColor } from "@/lib/theme";
+import { colors, fonts, section, statusColor } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 interface RecoveryResponse {
@@ -18,6 +19,8 @@ interface RecoveryResponse {
 
 const COMPONENT_LABELS = { sleep: "Sleep", wellness: "How you feel", load: "Training load", nutrition: "Yesterday's nutrition" } as const;
 
+const BAND = { high: "Well recovered", normal: "Okay", low: "Run down" } as const;
+
 export default function Recovery() {
   const date = localDate();
   const { width } = useWindowDimensions();
@@ -28,21 +31,21 @@ export default function Recovery() {
   return (
     <Screen refreshing={loading} onRefresh={reload}>
       <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
-        <Ring value={r.score} max={100} size={196} stroke={14} color={bandColor(r.band)} label={`Recovery ${r.score} out of 100`}>
-          <CountUp value={r.score} style={{ fontSize: 58, lineHeight: 68, fontFamily: fonts.display }} />
-          <T variant="label">recovery</T>
-        </Ring>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6 }} accessible accessibilityLabel={`Recovery ${r.score} out of 100`}>
+          <CountUp value={r.score} style={{ fontSize: 64, lineHeight: 74, letterSpacing: -2.5, fontFamily: fonts.display }} />
+          <T variant="h2" color={colors.faint} style={{ marginBottom: 12 }}>/ 100</T>
+        </View>
+        <DotScale score={r.score} text={BAND[r.band]} />
         <T variant="h1" style={{ textAlign: "center", marginTop: 6 }}>{r.headline}</T>
         <T style={{ textAlign: "center" }} color={colors.muted}>{r.advice}</T>
       </View>
-      <Button title={data.log ? "Update check-in" : "Do today's check-in"} icon="sunny" variant={data.log ? "secondary" : "primary"} onPress={() => router.push("/checkin")} />
 
       <Disclosure icon="analytics" title="What's driving it" subtitle="Sleep, mood, training and food">
         {(Object.keys(COMPONENT_LABELS) as (keyof typeof COMPONENT_LABELS)[]).map((k) => {
           const c = r.components[k];
           return (
             <View key={k} style={{ gap: 2 }}>
-              <Bar label={`${COMPONENT_LABELS[k]} · ${Math.round(c.weight * 100)}% of score`} value={c.score} max={100} color={c.missing ? colors.faint : c.score >= 75 ? colors.primary : c.score >= 50 ? colors.warn : colors.danger} />
+              <Bar label={`${COMPONENT_LABELS[k]} · ${Math.round(c.weight * 100)}% of score`} value={c.score} max={100} color={c.missing ? colors.faint : c.score >= 75 ? colors.good : c.score >= 50 ? colors.warn : colors.danger} />
               <T variant="small">{c.detail}</T>
             </View>
           );
@@ -78,12 +81,13 @@ export default function Recovery() {
             values={data.history.map((h) => h.sleepHours ?? 0)}
             labels={data.history.map((h, i) => (i % 2 === 0 ? dayOfMonth(h.date) : ""))}
             goal={8}
-            color={colors.primary}
+            color={section.recovery}
           />
-        ) : <EmptyState icon="moon-outline" title="No sleep logged yet" text="Log sleep in your morning check-in to see your trend here." action={{ title: "Do the check-in", onPress: () => router.push("/checkin") }} />}
+        ) : <EmptyState icon="moon-outline" title="No nights yet" text="Nights show up here by themselves once automatic sleep is on or your watch is connected." />}
       </Disclosure>
 
       <NightPhoneCard onSynced={reload} />
+      <Button title="How do you feel today?" icon="happy" variant="secondary" onPress={() => router.push("/checkin")} accessibilityHint="Optional. Makes your recovery score more accurate" />
     </Screen>
   );
 }

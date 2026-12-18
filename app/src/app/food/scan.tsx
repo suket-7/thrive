@@ -7,7 +7,7 @@ import { Button, EmptyState, IconButton, Input, Row, Sheet, T } from "@/componen
 import { api, ApiError, type Food } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors } from "@/lib/theme";
+import { colors, onDark, themed } from "@/lib/theme";
 
 const FRAME_HEIGHT = 170;
 
@@ -128,16 +128,16 @@ export default function Scan() {
           icon={torch ? "flashlight" : "flashlight-outline"}
           label={torch ? "Turn off flashlight" : "Turn on flashlight"}
           onPress={() => setTorch((t) => !t)}
-          color={torch ? colors.onPrimary : colors.text}
+          color={torch ? colors.onPrimary : onDark.text}
           filled={torch}
-          style={!torch ? { backgroundColor: "rgba(0,0,0,0.55)" } : undefined}
+          style={!torch ? { backgroundColor: onDark.panel } : undefined}
         />
       </View>
 
       <View style={[styles.footer, { bottom: 24 + insets.bottom }]} accessibilityLiveRegion="polite">
         <Row style={{ justifyContent: "center" }}>
-          {looking ? <ActivityIndicator color={colors.primary} /> : null}
-          <T style={{ textAlign: "center", flexShrink: 1 }}>{status ?? "Point the camera at the barcode on the packet"}</T>
+          {looking ? <ActivityIndicator color={onDark.text} /> : null}
+          <T color={onDark.text} style={{ textAlign: "center", flexShrink: 1 }}>{status ?? "Point the camera at the barcode on the packet"}</T>
         </Row>
         <Button title="Type the barcode instead" icon="keypad-outline" variant="secondary" onPress={openTyping} disabled={looking} style={{ height: 44 }} />
       </View>
@@ -147,7 +147,7 @@ export default function Scan() {
   );
 }
 
-/** The aiming box: green corners and a scan line that sweeps up and down while scanning. */
+/** The aiming box: white corners and a scan line that sweeps up and down while scanning. */
 function ScanFrame({ active }: { active: boolean }) {
   const reduced = useReducedMotion();
   const sweep = useState(() => new Animated.Value(0))[0];
@@ -161,7 +161,7 @@ function ScanFrame({ active }: { active: boolean }) {
     return () => loop.stop();
   }, [active, reduced, sweep]);
 
-  const corner = { position: "absolute" as const, width: 34, height: 34, borderColor: colors.primary };
+  const corner = { position: "absolute" as const, width: 34, height: 34, borderColor: onDark.text };
   return (
     <View style={styles.frame} pointerEvents="none" accessible={false}>
       <View style={[corner, { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 16 }]} />
@@ -171,8 +171,8 @@ function ScanFrame({ active }: { active: boolean }) {
       {active && !reduced ? (
         <Animated.View
           style={{
-            position: "absolute", left: 14, right: 14, height: 2, borderRadius: 1, backgroundColor: colors.primary,
-            shadowColor: colors.primary, shadowOpacity: 0.9, shadowRadius: 8, elevation: 4,
+            position: "absolute", left: 14, right: 14, height: 2, borderRadius: 1, backgroundColor: onDark.text,
+            shadowColor: onDark.text, shadowOpacity: 0.9, shadowRadius: 8, elevation: 4,
             transform: [{ translateY: sweep.interpolate({ inputRange: [0, 1], outputRange: [12, FRAME_HEIGHT - 14] }) }],
           }}
         />
@@ -181,9 +181,9 @@ function ScanFrame({ active }: { active: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" },
   frame: { position: "absolute", top: "32%", left: "10%", right: "10%", height: FRAME_HEIGHT },
   topBar: { position: "absolute", right: 16 },
-  footer: { position: "absolute", left: 20, right: 20, backgroundColor: "rgba(0,0,0,0.72)", padding: 14, borderRadius: 16, gap: 12 },
-});
+  footer: { position: "absolute", left: 20, right: 20, backgroundColor: onDark.panel, padding: 14, borderRadius: 16, gap: 12 },
+}));

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, FlatList, Modal, TextInput, View } from "react-native";
 import { Button, Card, CardHeader, Chips, EmptyState, IconButton, Input, Loading, Row, Screen, T, Tap } from "@/components/ui";
 import { api, type Food, type Nutrients } from "@/lib/api";
-import { colors, section } from "@/lib/theme";
+import { colors, fonts, section } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 
 interface Ingredient { food: Food; grams: number }
@@ -156,7 +156,7 @@ function GramsBox({ value, onChange, label }: { value: number; onChange: (g: num
         value={draft ?? String(value)} onFocus={() => setDraft(String(value))} onBlur={() => setDraft(null)} selectTextOnFocus
         onChangeText={(t) => { setDraft(t); const n = Number(t.replace(",", ".")); if (n > 0) onChange(Math.min(20000, n)); }}
         keyboardType="decimal-pad" accessibilityLabel={label}
-        style={{ width: 70, height: 40, borderRadius: 10, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border, color: colors.text, textAlign: "center", fontSize: 15, fontWeight: "600" }}
+        style={{ width: 70, height: 40, borderRadius: 10, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, textAlign: "center", fontSize: 15, fontWeight: "600" }}
       />
       <T variant="small">g</T>
     </Row>

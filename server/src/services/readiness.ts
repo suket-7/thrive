@@ -45,7 +45,7 @@ export function phoneSleepLossHours(r: RecoveryInput): number {
 }
 
 function sleepComponent(r: RecoveryInput | null, goal: number): Component {
-  if (!r?.sleepHours) return { score: 70, weight: 0.35, detail: "No sleep logged - assuming average.", missing: true };
+  if (!r?.sleepHours) return { score: 70, weight: 0.35, detail: "No sleep recorded for last night, so this assumes an average night.", missing: true };
   const lost = phoneSleepLossHours(r);
   const slept = r.sleepHours - lost;
   const hoursScore = clamp((slept / goal) * 100);

@@ -1,29 +1,41 @@
-import { Stack } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 // Registers the background route task before any screen exists.
 import "@/lib/tracking";
 import { AuthProvider } from "@/lib/auth";
 import { colors, fonts } from "@/lib/theme";
-import { PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, useFonts } from "@expo-google-fonts/plus-jakarta-sans";
+import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, useFonts } from "@expo-google-fonts/plus-jakarta-sans";
 import { ToastProvider } from "@/lib/toast";
-import { useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { loadLook, useScheme } from "@/lib/appearance";
 import { startOutbox } from "@/lib/outbox";
 
 export default function RootLayout() {
   // Send changes made without internet whenever the connection is back.
   useEffect(() => startOutbox(), []);
-  // Wait for the heading font so text doesn't jump; if it fails to load, carry on with the phone's font.
-  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
-  if (!fontsLoaded && !fontError) return null;
+  const scheme = useScheme();
+  const [lookReady, setLookReady] = useState(false);
+  useEffect(() => { void loadLook().finally(() => setLookReady(true)); }, []);
+  // Wait for the typeface so text doesn't jump; if it fails to load, carry on with the phone's font.
+  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+  if (!lookReady || (!fontsLoaded && !fontError)) return null;
+  // What shows behind screens while they slide.
+  const base = scheme === "dark" ? DarkTheme : DefaultTheme;
+  const theme = { ...base, colors: { ...base.colors, background: colors.bg, card: colors.bg, text: colors.text, border: colors.border, primary: colors.text } };
   return (
+    <ThemeProvider value={theme}>
     <AuthProvider>
       <ToastProvider>
-        <StatusBar style="light" />
+        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
         <Stack
+          // A new look redraws each screen in place. The tabs do this for themselves, so the open tab is kept.
+          screenLayout={({ children, route }) => <Fragment key={route.name === "(tabs)" ? "tabs" : scheme}>{children}</Fragment>}
           screenOptions={{
             headerStyle: { backgroundColor: colors.bg },
             headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: fonts.heading },
+            headerTitleStyle: { fontFamily: fonts.heading, fontSize: 17 },
+            headerTitleAlign: "center",
+            headerBackButtonDisplayMode: "minimal",
             headerShadowVisible: false,
             contentStyle: { backgroundColor: colors.bg },
             animation: "slide_from_right",
@@ -46,7 +58,7 @@ export default function RootLayout() {
           <Stack.Screen name="food/scan" options={{ title: "Scan barcode", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="food/photo" options={{ title: "AI food log", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="food/custom" options={{ title: "Add from label", presentation: "modal", animation: "slide_from_bottom" }} />
-          <Stack.Screen name="checkin" options={{ title: "Morning check-in", presentation: "modal", animation: "slide_from_bottom" }} />
+          <Stack.Screen name="checkin" options={{ title: "How you feel", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="coach" options={{ title: "AI Coach" }} />
           <Stack.Screen name="exercises" options={{ title: "Exercise library" }} />
           <Stack.Screen name="reminders" options={{ title: "Reminders" }} />
@@ -75,5 +87,6 @@ export default function RootLayout() {
         </Stack>
       </ToastProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

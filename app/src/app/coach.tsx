@@ -2,10 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Animated, Easing, FlatList, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Backdrop } from "@/components/Backdrop";
 import { KeyboardSpace } from "@/components/KeyboardSpace";
 import { MicOrb } from "@/components/MicOrb";
 import { useSpeechRecorder, voiceSupported } from "@/components/VoiceRecorder";
+import { CoachFace } from "@/components/FloatingTabBar";
 import { Button, Card, Chips, FadeIn, T, Tap } from "@/components/ui";
 import { api, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -13,7 +13,7 @@ import { openUrl, PRIVACY_URL } from "@/lib/legal";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors } from "@/lib/theme";
+import { colors, fonts, pastel } from "@/lib/theme";
 
 /** Three dots that bounce while the coach is writing. */
 function Typing() {
@@ -132,7 +132,6 @@ export default function Coach() {
 
   return (
     <KeyboardSpace style={{ flex: 1, backgroundColor: colors.bg }} onCovered={() => list.current?.scrollToEnd({ animated: true })}>
-      <Backdrop />
       <FlatList
         ref={list}
         data={messages}
@@ -141,6 +140,7 @@ export default function Coach() {
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 8 }}>
+            {messages.length === 0 ? <View style={{ alignItems: "center", paddingVertical: 14 }}><CoachFace size={84} /></View> : null}
             <T color={colors.muted}>Ask anything, or just tell me what you ate, how you slept or if you feel ill, and I will log it.</T>
             <T variant="small" color={colors.faint}>Not medical advice. For pain, injury or health conditions, see a doctor or physiotherapist.</T>
             {provider === "mock" ? <T variant="small" color={colors.warn}>Basic mode: answers are rule-based until an AI key is added on the server.</T> : null}
@@ -163,13 +163,13 @@ export default function Coach() {
           <FadeIn style={{ alignSelf: item.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%" }}>
           <View style={{
             padding: 12, borderRadius: 16, borderBottomRightRadius: item.role === "user" ? 4 : 16, borderBottomLeftRadius: item.role === "user" ? 16 : 4,
-            backgroundColor: item.role === "user" ? colors.primaryDark : colors.card, borderWidth: item.role === "user" ? 0 : 1, borderColor: colors.border,
+            backgroundColor: item.role === "user" ? pastel.lilac : colors.card, borderWidth: item.role === "user" ? 0 : 1, borderColor: colors.border,
           }}>
             <T>{item.content}</T>
           </View>
           {item.logged?.saved.length ? (
-            <View style={{ marginTop: 6, padding: 12, borderRadius: 16, gap: 6, backgroundColor: colors.primarySoft }}>
-              <T variant="label" color={colors.primary}>{item.undone ? "Food, water and exercise removed" : "Saved to your app"}</T>
+            <View style={{ marginTop: 6, padding: 12, borderRadius: 16, gap: 6, backgroundColor: pastel.sage }}>
+              <T variant="label" color={colors.text}>{item.undone ? "Food, water and exercise removed" : "Saved to your app"}</T>
               {item.logged.saved.map((s, i) => <T key={`${i}-${s.text}`} variant="small" color={colors.text}>{s.text}</T>)}
               {!item.undone && (item.logged.undo.food.length || item.logged.undo.cardio.length || item.logged.undo.waterMl) ? (
                 <T variant="small" color={colors.primary} style={{ fontWeight: "700" }} onPress={() => void undo(item._id, item.logged!)}>Undo</T>
@@ -194,7 +194,7 @@ export default function Coach() {
           accessibilityLabel="Message to your coach"
           placeholderTextColor={colors.faint}
           multiline
-          style={{ flex: 1, maxHeight: 120, minHeight: 44, backgroundColor: colors.cardAlt, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.text, fontSize: 16 }}
+          style={{ flex: 1, maxHeight: 120, minHeight: 44, backgroundColor: colors.cardAlt, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.text, fontFamily: fonts.body, fontSize: 16 }}
         />
         {voiceSupported && provider === "gemini" ? (
           <View style={{ alignSelf: "flex-end" }}>

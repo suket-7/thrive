@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { BackHandler, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Card, Chips, CountUp, FadeIn, IconButton, Input, Loading, Row, Screen, T, Tap } from "@/components/ui";
+import { Button, Card, Chips, CountUp, FadeIn, IconBadge, IconButton, Input, Loading, Row, Screen, T, Tap } from "@/components/ui";
 import { Pop } from "@/components/Pop";
 import { api, type Profile, type User } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
 import { HEALTH_NOTICE } from "@/lib/legal";
-import { colors, fonts } from "@/lib/theme";
+import { colors, fonts, pastel } from "@/lib/theme";
 
 type Equip = ProgramInfo["equipment"];
 const LEVELS = ["beginner", "intermediate", "advanced"];
@@ -142,7 +142,7 @@ function Questions({ user }: { user: User }) {
           {result.note ? <T variant="small" color={colors.warn}>{result.note}</T> : null}
           <T variant="small">It is a starting estimate. Weigh in a few mornings a week and log whole days of food, and LiftIQ adjusts it after about two weeks.</T>
         </Card>
-        <Button title="Start" variant="light" onPress={() => router.replace("/(tabs)")} />
+        <Button title="Start" onPress={() => router.replace("/(tabs)")} />
       </Screen>
     );
   }
@@ -150,10 +150,8 @@ function Questions({ user }: { user: User }) {
   /** A single-choice answer: records it and moves to the next question. */
   const Choice = ({ title, detail, selected, onPick, icon }: { title: string; detail?: string; selected: boolean; onPick: () => void; icon: ComponentProps<typeof Ionicons>["name"] }) => (
     <Tap onPress={() => { if (pop) return; haptic.success(); onPick(); celebrate(icon, title); }} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={detail ? `${title}. ${detail}` : title}>
-      <Row style={{ gap: 14, padding: 12, borderRadius: 22, backgroundColor: selected ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: selected ? "#FFFFFF" : "rgba(255,255,255,0.1)" }}>
-        <View style={{ width: 46, height: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}>
-          <Ionicons name={icon} size={22} color={colors.text} />
-        </View>
+      <Row style={{ gap: 14, padding: 12, borderRadius: 22, backgroundColor: selected ? pastel.lilac : colors.card, borderWidth: 1.5, borderColor: selected ? colors.primary : "transparent" }}>
+        <IconBadge icon={icon} size={46} color={selected ? "white" : undefined} />
         <View style={{ flex: 1 }}>
           <T variant="h3">{title}</T>
           {detail ? <T variant="small">{detail}</T> : null}
@@ -182,7 +180,7 @@ function Questions({ user }: { user: User }) {
           <FadeIn key={value} delay={i * 45} style={{ width: "47%", flexGrow: 1 }}>
             <Tap onPress={() => { haptic.select(); onToggle(on ? chosen.filter((c) => c !== value) : [...chosen, value]); }} scaleTo={0.9}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
-              <View style={{ alignItems: "center", gap: 8, paddingVertical: 18, borderRadius: 24, borderWidth: 1.5, borderColor: on ? "#FFFFFF" : "rgba(255,255,255,0.1)", backgroundColor: on ? "rgba(255,146,112,0.35)" : "rgba(255,255,255,0.08)" }}>
+              <View style={{ alignItems: "center", gap: 8, paddingVertical: 18, borderRadius: 24, borderWidth: 1.5, borderColor: on ? colors.primary : "transparent", backgroundColor: on ? pastel.lilac : colors.card }}>
                 <Ionicons name={on ? "checkmark-circle" : icon} size={28} color={colors.text} />
                 <T variant="h3">{label}</T>
               </View>
@@ -214,7 +212,7 @@ function Questions({ user }: { user: User }) {
           <T style={{ flex: 1 }}>I&apos;m pregnant or breastfeeding</T>
         </Tap>
       ) : null}
-      <Button title="Continue" variant="light" onPress={() => celebrate("body", "Got it!")} disabled={!form.sex || !numbersOk} />
+      <Button title="Continue" onPress={() => celebrate("body", "Got it!")} disabled={!form.sex || !numbersOk} />
     </> });
   } else if (step === "body") {
     content = Question({ title: "Which is closest to you?", why: "Muscle burns more than fat, so two people of the same weight need different amounts.", children: <>
@@ -229,7 +227,7 @@ function Questions({ user }: { user: User }) {
   } else if (step === "styles") {
     content = Question({ title: "What do you love doing?", why: "Pick as many as you like. The app puts these first.", children: <>
       {Picks({ chosen: form.trainingStyles ?? [], onToggle: (v) => set("trainingStyles", v), options: [["strength", "Lifting", "barbell"], ["running", "Running", "fitness"], ["walking", "Walking", "walk"], ["cycling", "Cycling", "bicycle"], ["yoga", "Yoga", "body"], ["hiit", "HIIT", "flash"], ["sports", "Sports", "football"], ["swimming", "Swimming", "water"]] })}
-      <Button title="Continue" variant="light" disabled={!form.trainingStyles?.length} onPress={() => celebrate("heart", "Great mix!")} />
+      <Button title="Continue" disabled={!form.trainingStyles?.length} onPress={() => celebrate("heart", "Great mix!")} />
     </> });
   } else if (step === "dietStyle") {
     content = Question({ title: "How do you want to eat?", why: "This changes your protein, carbs and fat.", children: <>
@@ -239,12 +237,12 @@ function Questions({ user }: { user: User }) {
   } else if (step === "cuisine") {
     content = Question({ title: "What food is home for you?", why: "Your coach suggests dishes you actually eat.", children: <>
       {Picks({ chosen: form.cuisines ?? [], onToggle: (v) => set("cuisines", v), options: [["north_indian", "North Indian", "flame"], ["south_indian", "South Indian", "restaurant"], ["east_indian", "East Indian", "fish"], ["west_indian", "West Indian", "leaf"], ["mess", "Mess / canteen", "fast-food"], ["outside", "Eat out often", "storefront"], ["continental", "Continental", "pizza"], ["any", "Anything", "happy"]] })}
-      <Button title="Continue" variant="light" disabled={!form.cuisines?.length} onPress={() => celebrate("restaurant", "Tasty!")} />
+      <Button title="Continue" disabled={!form.cuisines?.length} onPress={() => celebrate("restaurant", "Tasty!")} />
     </> });
   } else if (step === "avoid") {
     content = Question({ title: "Anything you leave out?", why: "Allergies or choice: we won't suggest these.", children: <>
       {Picks({ chosen: form.avoid ?? [], onToggle: (v) => set("avoid", v as Profile["avoid"]), options: [["dairy", "Dairy", "cafe"], ["gluten", "Gluten", "ban"], ["nuts", "Nuts", "ellipse"], ["soy", "Soy", "leaf"], ["eggs", "Eggs", "egg"]] })}
-      <Button title={form.avoid?.length ? "Continue" : "I eat all of these"} variant="light" onPress={() => { set("avoid", form.avoid ?? []); celebrate("shield-checkmark", "Noted!"); }} />
+      <Button title={form.avoid?.length ? "Continue" : "I eat all of these"} onPress={() => { set("avoid", form.avoid ?? []); celebrate("shield-checkmark", "Noted!"); }} />
     </> });
   } else if (step === "meals") {
     content = Question({ title: "How many meals a day?", children: <>
@@ -259,7 +257,7 @@ function Questions({ user }: { user: User }) {
       <Chips options={[2, 3, 4, 5, 6].map((d) => ({ label: String(d), value: d }))} value={form.trainingDaysPerWeek} onChange={(v) => set("trainingDaysPerWeek", v)} />
       <T variant="label">Length of a workout</T>
       <Chips options={[30, 45, 60, 90].map((m) => ({ label: `${m} min`, value: m }))} value={form.sessionMinutes} onChange={(v) => set("sessionMinutes", v)} />
-      <Button title="Continue" variant="light" onPress={() => celebrate("barbell", "Let's go!")} disabled={!form.experience || !form.trainingDaysPerWeek} />
+      <Button title="Continue" onPress={() => celebrate("barbell", "Let's go!")} disabled={!form.experience || !form.trainingDaysPerWeek} />
     </> });
   } else if (step === "place") {
     content = Question({ title: "Where do you train?", why: "We pick a program to match. You can change it later.", children: <>
@@ -291,7 +289,7 @@ function Questions({ user }: { user: User }) {
         </Card>
       ) : null}
       {error ? <T color={colors.danger}>{error}</T> : null}
-      <Button title="Show my plan" variant="light" onPress={save} loading={busy} disabled={!form.goal || !form.sex || !numbersOk || !form.diet || (needsNotice && !accepted)} />
+      <Button title="Show my plan" onPress={save} loading={busy} disabled={!form.goal || !form.sex || !numbersOk || !form.diet || (needsNotice && !accepted)} />
     </> });
   }
 
@@ -300,11 +298,11 @@ function Questions({ user }: { user: User }) {
       <Row style={{ paddingTop: insets.top + 12, paddingHorizontal: 20, gap: 14, height: insets.top + 64 }}>
         {index > 0 || canLeave ? <IconButton icon="arrow-back" label="Back" onPress={() => (index > 0 ? back() : router.back())} /> : null}
         <View style={{ flex: 1, height: 26, justifyContent: "center" }} accessible accessibilityLabel={`Question ${index + 1} of ${steps.length}`}>
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" }}>
-            <View style={{ width: `${((index + 1) / steps.length) * 100}%`, height: "100%", borderRadius: 2, backgroundColor: "#FFFFFF" }} />
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.track }}>
+            <View style={{ width: `${((index + 1) / steps.length) * 100}%`, height: "100%", borderRadius: 2, backgroundColor: colors.primary }} />
           </View>
-          <View style={{ position: "absolute", left: `${((index + 0.5) / steps.length) * 88}%`, paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: "center", backgroundColor: "#FFFFFF" }}>
-            <T variant="small" color="#1A1211" style={{ fontWeight: "800" }}>{index + 1}/{steps.length}</T>
+          <View style={{ position: "absolute", left: `${((index + 0.5) / steps.length) * 88}%`, paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: "center", backgroundColor: colors.primary }}>
+            <T variant="small" color={colors.onPrimary} style={{ fontWeight: "800" }}>{index + 1}/{steps.length}</T>
           </View>
         </View>
       </Row>

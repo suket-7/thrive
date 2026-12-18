@@ -13,7 +13,7 @@ import { haptic } from "@/lib/haptics";
 import { cancelRestAlert, scheduleRestAlert } from "@/lib/reminders";
 import { BAR, plateColor, platesPerSide, warmupSets } from "@/lib/plates";
 import { useReducedMotion } from "@/lib/motion";
-import { colors } from "@/lib/theme";
+import { colors, fonts, pastel } from "@/lib/theme";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/workoutDraft";
 
 interface LastSets { date: string; sets: { weight: number; reps: number; rir: number | null }[] }
@@ -293,7 +293,7 @@ export default function WorkoutScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ title: workout.dayName ?? "Workout" }} />
       {restEnd ? (
-        <View style={{ backgroundColor: colors.primaryDark }} accessibilityLiveRegion="polite">
+        <View style={{ backgroundColor: pastel.sky }} accessibilityLiveRegion="polite">
           <Row style={{ padding: 12, justifyContent: "space-between" }}>
             <Row>
               <Ionicons name="timer-outline" size={22} color={colors.text} />
@@ -304,7 +304,7 @@ export default function WorkoutScreen() {
               <Button title="Skip" variant="secondary" style={{ height: 36 }} onPress={() => setRestEnd(null)} />
             </Row>
           </Row>
-          <View style={{ height: 4, backgroundColor: "rgba(0,0,0,0.25)" }}>
+          <View style={{ height: 4, backgroundColor: colors.shade }}>
             <View style={{ height: 4, width: `${Math.max(0, Math.min(100, (restLeft * 1000 / restTotal) * 100))}%`, backgroundColor: colors.primary }} />
           </View>
         </View>
@@ -569,7 +569,7 @@ function NumberBox({ value, onChange, decimal, editable }: { value: number; onCh
         if (!Number.isNaN(n)) onChange(n);
       }}
       // flexBasis/minWidth 0: share the row evenly (text boxes otherwise insist on a default width)
-      style={{ flexGrow: 1, flexBasis: 0, minWidth: 0, height: 42, borderRadius: 10, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border, color: colors.text, fontSize: 16, fontWeight: "600", textAlign: "center" }}
+      style={{ flexGrow: 1, flexBasis: 0, minWidth: 0, height: 42, borderRadius: 10, backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 16, fontWeight: "600", textAlign: "center" }}
     />
   );
 }
