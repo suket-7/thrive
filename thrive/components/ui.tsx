@@ -13,23 +13,16 @@ export function Glass({ href, children, className = "" }: { href: string; childr
   );
 }
 
-export function Nav({ cta = "Get Thrive", href = "/download" }: { cta?: string; href?: string }) {
-  return (
-    <header className="nav">
-      <Link href="/#top" className="logo" aria-label="Thrive home"><Mark />thrive</Link>
-      <Glass href={href} className="glass-nav">{cta}</Glass>
-    </header>
-  );
-}
-
 export function Footer() {
   return (
     <footer className="foot">
+      <Link href="/#top" className="foot-brand"><Mark size={16} />thrive</Link>
       <nav aria-label="Legal">
         <a href="/terms">Terms of use</a><i>•</i>
         <Link href="/privacy-choices">Your privacy choices</Link><i>•</i>
         <a href="/privacy">Privacy policy</a><i>•</i>
-        <Link href="/manifesto">Why Thrive</Link>
+        <Link href="/manifesto">Why Thrive</Link><i>•</i>
+        <Link href="/download">Get Thrive</Link>
       </nav>
       <span>© 2026 Thrive</span>
     </footer>

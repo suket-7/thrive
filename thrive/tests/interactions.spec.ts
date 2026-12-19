@@ -65,12 +65,53 @@ test("phone deck: click, arrow keys and swipe", async ({ page }) => {
   await expect(front).toHaveAccessibleName("Home screen");
 });
 
-test("every button leads to the download page, and the logo returns home", async ({ page }) => {
+test("before launch, no button promises a download", async ({ page }) => {
   await page.goto("/");
-  for (const link of await page.locator("a.glass").all()) await expect(link).toHaveAttribute("href", "/download");
+  await expect(page.getByRole("link", { name: /Get it on/ })).toHaveCount(0);
+  await expect(page.locator(".hero .soon")).toHaveText("Coming soon to Android and iPhone");
   await page.locator(".glass-nav").click();
   await expect(page.getByRole("heading", { name: "Get Thrive" })).toBeVisible();
+  await expect(page.locator(".get-status")).toBeVisible();
   await page.getByRole("link", { name: "Thrive home" }).click();
+  await expect(page.locator(".hero")).toBeVisible();
+});
+
+test("header links lead to their sections, also from other pages", async ({ page }) => {
+  for (const [label, id] of [["Features", "features"], ["How it works", "how"], ["Science", "science"], ["FAQ", "faq"]]) {
+    await page.goto("/manifesto");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
+    // The heading must end up on screen and clear of the fixed header.
+    await expect.poll(async () => (await page.locator(`#${id} h2`).boundingBox())?.y ?? 0, { message: label }).toBeLessThan(260);
+    await page.waitForTimeout(700);
+    expect((await page.locator(`#${id} h2`).boundingBox())!.y, label).toBeGreaterThan(104);
+  }
+});
+
+test("phone menu opens, closes with Escape, and navigates", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const menu = page.locator("#menu");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await menu.getByRole("link", { name: "FAQ" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#faq h2")).toBeInViewport();
+});
+
+test("questions open, and unknown pages offer a way back", async ({ page }) => {
+  await page.goto("/");
+  const first = page.locator(".faq details").first();
+  await expect(first.locator("p")).toBeHidden();
+  await first.locator("summary").click();
+  await expect(first.locator("p")).toBeVisible();
+  expect((await page.goto("/no-such-page"))!.status()).toBe(404);
+  await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page.locator(".hero")).toBeVisible();
 });
 

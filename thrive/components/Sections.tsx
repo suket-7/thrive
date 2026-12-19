@@ -57,7 +57,7 @@ export function WholeDay() {
       </Reveal>
       <div className="board" ref={stage}>
         <div className="w1" data-drift="34"><div className="widget" data-at={0.5}><small>Recovery</small><Ring at={0.8} to={0.71} color="#f7c566"><b><Count at={0.8} to={71} /></b></Ring><span>Train as planned</span></div></div>
-        <div className="w2" data-drift="62"><div className="widget" data-at={0.9}><small>Romanian deadlift · next set</small><strong>145 lb × 7</strong><span>Same weight, one more rep.</span></div></div>
+        <div className="w2" data-drift="62"><div className="widget" data-at={0.9}><small>Romanian deadlift · next set</small><strong>65 kg × 7</strong><span>Same weight, one more rep.</span></div></div>
         <Phone><Shot name="recovery" alt="Thrive recovery screen" /></Phone>
         <div className="w3" data-drift="56"><div className="widget" data-at={0.7}><small>Protein</small><strong><Count at={1} to={89} /> / 150 g</strong><Fill at={1} to={0.593} color="#f58fbe" /><span>61 g to go</span></div></div>
         <div className="w4" data-drift="28"><div className="widget" data-at={1.1}><small>Steps</small><strong><Count at={1.4} to={5200} /></strong><Fill at={1.4} to={0.65} color="#ff9270" /><span>Goal 8,000</span></div></div>
@@ -77,7 +77,7 @@ export function Science() {
   const stats = useRef<HTMLUListElement>(null);
   useStory(stats, { run: 0 });
   return (
-    <section className="science">
+    <section className="science" id="science">
       <Reveal>
         <h2><Chars lines={["The science behind your plan."]} /></h2>
         <p className="lead" data-after>Understand how Thrive turns your daily data into personalized recommendations.</p>

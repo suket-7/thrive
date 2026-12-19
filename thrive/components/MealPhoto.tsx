@@ -30,31 +30,31 @@ export function MealPhoto() {
         </Phone>
       </div>
       <svg className="duo-arrow" viewBox="0 0 140 90" aria-hidden="true">
-        <path pathLength={100} strokeDasharray="100" d="M6 38C28 62 62 68 76 46 88 25 68 5 57 17 43 34 66 74 130 54" data-at={1.5} data-fx="draw" data-for={1} />
-        <path d="M115 46l15 8-12 12" data-at={2.4} />
+        <path pathLength={100} strokeDasharray="100" d="M6 38C28 62 62 68 76 46 88 25 68 5 57 17 43 34 66 74 130 54" data-at={0.6} data-fx="draw" data-for={0.7} />
+        <path d="M115 46l15 8-12 12" data-at={1.3} />
       </svg>
       <div className="duo-b">
-        <div data-at={2.3}>
+        <div data-at={1}>
           <Phone>
             <div className="review">
               <Photo className="review-photo" sizes="500px" />
               <div className="review-body">
                 <h4>Check your meal</h4>
                 {ITEMS.map(([name, match, portion], i) => (
-                  <div key={name} className="card row" data-at={3 + i * 0.2}>
-                    <i className="tick" data-at={3.5 + i * 0.25} data-fx="tick"><CheckIcon /></i>
+                  <div key={name} className="card row" data-at={1.8 + i * 0.2}>
+                    <i className="tick" data-at={2.3 + i * 0.25} data-fx="tick"><CheckIcon /></i>
                     <div><b>{name}</b><small>{match}</small></div><span className="portion">{portion}</span>
                   </div>
                 ))}
-                <div className="review-total" data-at={3.9}>
-                  <div><b><Count at={4} to={460} /></b><small>cal</small></div><div><b><Count at={4} to={41} /> g</b><small>protein</small></div><div><b><Count at={4} to={12} /> g</b><small>carbs</small></div><div><b><Count at={4} to={26} /> g</b><small>fat</small></div>
+                <div className="review-total" data-at={2.7}>
+                  <div><b><Count at={2.8} to={460} /></b><small>cal</small></div><div><b><Count at={2.8} to={41} /> g</b><small>protein</small></div><div><b><Count at={2.8} to={12} /> g</b><small>carbs</small></div><div><b><Count at={2.8} to={26} /> g</b><small>fat</small></div>
                 </div>
-                <div className="cta" data-at={4.8}>Add 3 items to dinner</div>
+                <div className="cta" data-at={3.6}>Add 3 items to dinner</div>
               </div>
             </div>
           </Phone>
         </div>
-        {ITEMS.map(([name, , , cal], i) => <div key={name} className={`tag tag-${i}`} data-at={3.2 + i * 0.22}>{name}<b>{cal} cal</b></div>)}
+        {ITEMS.map(([name, , , cal], i) => <div key={name} className={`tag tag-${i}`} data-at={2 + i * 0.22}>{name}<b>{cal} cal</b></div>)}
       </div>
     </>
   );

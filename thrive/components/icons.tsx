@@ -11,6 +11,8 @@ export const UpIcon = () => <Line strokeWidth="2.2"><path d="M12 19V5M6 11l6-6 6
 export const ReplayIcon = () => <Line><path d="M4 5v5h5" /><path d="M4.6 10A8 8 0 1 1 4 13.5" /></Line>;
 export const PauseIcon = () => <Line strokeWidth="2.2"><path d="M9 6v12M15 6v12" /></Line>;
 export const PlayIcon = () => <Line fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></Line>;
+export const MenuIcon = () => <Line strokeWidth="2"><path d="M4 8.5h16M4 15.5h16" /></Line>;
+export const CloseIcon = () => <Line strokeWidth="2"><path d="m6 6 12 12M18 6 6 18" /></Line>;
 export const AndroidIcon = () => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0v1H4zm4.2-2.6a1 1 0 1 0 0-2 1 1 0 0 0 0 2m7.6 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2" /><path d="m7.4 9.5-1.9-3M16.6 9.5l1.9-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
 );

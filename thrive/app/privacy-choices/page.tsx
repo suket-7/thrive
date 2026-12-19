@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Footer, Nav } from "@/components/ui";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Your privacy choices" };
+export const metadata: Metadata = { title: "Your privacy choices", description: "The controls you have over your data in the Thrive app, and where to find them.", alternates: { canonical: "/privacy-choices" } };
 
 export default function PrivacyChoices() {
   return (
     <>
       <Nav />
-      <main className="page">
+      <main className="page" id="main">
         <h1>Your privacy choices</h1>
         <p>These are the controls you have in the Thrive app. The full details are in the <a href="/privacy">privacy policy</a>.</p>
         <h2>AI coach</h2>

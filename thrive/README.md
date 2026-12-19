@@ -6,13 +6,15 @@ Next.js 16 (App Router), TypeScript, Tailwind CSS 4 and GSAP.
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
-npm test         # Playwright tests; run the build first
+npm test         # Playwright tests; run the build first. Without Edge: PW_CHANNEL=chrome npm test
 npx vercel --prod
 ```
 
 | What | Where |
 |---|---|
-| Store links, site address, legal links | `lib/site.ts` |
+| Store links, site address, header links, legal links | `lib/site.ts` |
+| Header and phone menu | `components/Nav.tsx` |
+| Main buttons, how it works, common questions | `components/Info.tsx` |
 | Demo scenes in the selector | `components/scenes.tsx` |
 | Meal photo demo (two phones) | `components/MealPhoto.tsx`, photo in `public/food/` (CC0, from rawpixel.com image 5905447) |
 | How scenes are timed (`data-at`, `data-fx`) | `lib/useStory.ts` |
@@ -23,5 +25,5 @@ npx vercel --prod
 
 - Use the arrow keys in the selector to move between demos.
 - `/privacy` and `/terms` forward to the pages published by `server/`, so there is one version of each.
-- When a store link in `lib/site.ts` is filled in, `/download` swaps "Coming soon" for a real button.
+- While the store links in `lib/site.ts` are empty, the site says "Coming soon". Fill one in and the home page and `/download` show a real button for that store (and `/download` its QR code).
 - `tests/layout.spec.ts` holds the measurements the layout is checked against.
