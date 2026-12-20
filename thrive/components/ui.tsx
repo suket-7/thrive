@@ -1,29 +1,29 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { LAUNCHED } from "@/lib/site";
 import { Mark } from "./icons";
+import { SiteLink } from "./SiteLink";
 
 export function Glass({ href, children, className = "", track }: { href: string; children: ReactNode; className?: string; track?: string }) {
   return (
-    <Link href={href} className={`glass ${className}`} data-track={track}>
+    <SiteLink href={href} className={`glass ${className}`} data-track={track}>
       <span className="glass-label">{children}</span>
       <span className="glass-shine" />
       <span className="glass-ring" />
-    </Link>
+    </SiteLink>
   );
 }
 
 export function Footer() {
   return (
     <footer className="foot">
-      <Link href="/#top" className="brand foot-brand"><Mark /><span>Thrive</span></Link>
+      <SiteLink href="/#top" className="brand foot-brand"><Mark /><span>Thrive</span></SiteLink>
       <nav aria-label="Legal">
         <a href="/terms">Terms of use</a><i>•</i>
-        <Link href="/privacy-choices">Your privacy choices</Link><i>•</i>
+        <SiteLink href="/privacy-choices">Your privacy choices</SiteLink><i>•</i>
         <a href="/privacy">Privacy policy</a><i>•</i>
-        <Link href="/manifesto">Why Thrive</Link><i>•</i>
-        {LAUNCHED ? <Link href="/download">Get Thrive</Link> : <Link href="/waitlist">Join the waitlist</Link>}
+        <SiteLink href="/manifesto">Why Thrive</SiteLink><i>•</i>
+        {LAUNCHED ? <SiteLink href="/download">Get Thrive</SiteLink> : <SiteLink href="/waitlist">Join the waitlist</SiteLink>}
       </nav>
       <span>© 2026 Thrive</span>
     </footer>

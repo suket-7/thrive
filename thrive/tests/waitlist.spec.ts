@@ -41,13 +41,13 @@ for (const width of [1440, 390]) {
     let sent: Record<string, unknown> = {};
     await page.route(API, async (route) => { sent = route.request().postDataJSON(); await route.fulfill({ json: { ok: true } }); });
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
+    await page.goto("/?from=instagram");
     await page.locator(".hero .glass").click();
     const email = page.locator("#waitlist").getByLabel("Your email");
     await expect(email).toBeInViewport();
     await email.fill("sam@example.com");
     await email.press("Enter");
     await expect(page.getByRole("heading", { name: "You're on the list." })).toBeInViewport();
-    expect(sent).toMatchObject({ email: "sam@example.com" });
+    expect(sent).toMatchObject({ email: "sam@example.com", from: "instagram" });
   });
 }

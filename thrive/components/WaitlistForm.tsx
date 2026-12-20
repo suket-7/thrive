@@ -2,6 +2,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { WAITLIST_KEY, WAITLIST_URL } from "@/lib/site";
 
+/** Where the visitor came from, e.g. "instagram" for a link with ?from=instagram. Read on arrival, because the site's own links drop it. */
+const from = typeof window === "undefined" ? undefined : new URLSearchParams(location.search).get("from") ?? undefined;
+
 export function WaitlistForm() {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
@@ -21,7 +24,7 @@ export function WaitlistForm() {
         method: "POST",
         headers: { Authorization: `Bearer ${WAITLIST_KEY}`, "Content-Type": "application/json" },
         signal: AbortSignal.timeout(20_000),
-        body: JSON.stringify({ email, company: data.get("company"), from: new URLSearchParams(location.search).get("from") ?? undefined }),
+        body: JSON.stringify({ email, company: data.get("company"), from }),
       });
       if (res.ok) {
         window.umami?.track("waitlist-join", { page: location.pathname });

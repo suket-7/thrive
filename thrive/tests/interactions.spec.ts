@@ -158,3 +158,15 @@ test("reduced motion shows finished demos", async ({ page }) => {
   await expect(page.locator(".review-total b").first()).toHaveText("460");
   await expect(page.locator(".pair-front .dial b")).toHaveText("1,407");
 });
+
+test("section links also scroll for visitors from Instagram or Facebook, every time", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?fbclid=abc");
+  const link = page.locator(".nav-links").getByRole("link", { name: "FAQ" });
+  for (let i = 0; i < 2; i++) {
+    await link.click();
+    await expect(page.locator("#faq h2")).toBeInViewport();
+    await page.getByRole("link", { name: "Thrive home" }).click();
+    await expect(page.locator("h1")).toBeInViewport();
+  }
+});

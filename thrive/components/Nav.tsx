@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LAUNCHED, NAV_LINKS } from "@/lib/site";
 import { CloseIcon, Mark, MenuIcon } from "./icons";
+import { SiteLink } from "./SiteLink";
 import { Glass } from "./ui";
 
 /** Fixed header. It gets a frosted background once the page scrolls; below 1024px the links move into a menu. */
@@ -33,12 +33,12 @@ export function Nav({ cta = LAUNCHED ? "Get Thrive" : "Join waitlist", href = LA
     };
   }, [open]);
 
-  const links = NAV_LINKS.map(([label, to]) => <Link key={to} href={to} onClick={() => setOpen(false)}>{label}</Link>);
+  const links = NAV_LINKS.map(([label, to]) => <SiteLink key={to} href={to} onClick={() => setOpen(false)}>{label}</SiteLink>);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="nav" ref={header} data-solid={scrolled || open || undefined}>
-        <Link href="/#top" className="brand logo" aria-label="Thrive home" onClick={() => setOpen(false)}><Mark /><span>Thrive</span></Link>
+        <SiteLink href="/#top" className="brand logo" aria-label="Thrive home" onClick={() => setOpen(false)}><Mark /><span>Thrive</span></SiteLink>
         <nav className="nav-links" aria-label="Main">{links}</nav>
         <div className="nav-end">
           <button ref={toggle} className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
