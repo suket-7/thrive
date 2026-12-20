@@ -59,5 +59,5 @@ export function Phone({ children, className = "", style }: { children?: ReactNod
 }
 
 export function Shot({ name, alt, eager }: { name: string; alt: string; eager?: boolean }) {
-  return <Image draggable={false} className="shot" src={`/screenshots/${name}.png`} alt={alt} width={780} height={1688} sizes="378px" preload={eager} />;
+  return <Image draggable={false} className="shot" src={`/screenshots/light/${name}.png`} alt={alt} width={780} height={1688} sizes="378px" preload={eager} />;
 }

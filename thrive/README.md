@@ -18,7 +18,7 @@ npx vercel --prod
 | Demo scenes in the selector | `components/scenes.tsx` |
 | Meal photo demo (two phones) | `components/MealPhoto.tsx`, photo in `public/food/` (CC0, from rawpixel.com image 5905447) |
 | How scenes are timed (`data-at`, `data-fx`) | `lib/useStory.ts` |
-| Phones at the top | `components/Deck.tsx`, images in `public/screenshots/` |
+| Phones at the top | `components/Deck.tsx`, images in `public/screenshots/light/` (780 x 1688, with 46 pt left clear at the top for the island). Give changed images a new folder or name: Vercel caches them by address |
 | Gallery, whole-day cards, science | `components/Sections.tsx` |
 | Rotating closing line | `PHRASES` in `components/Motion.tsx` |
 | Sizes, colours, glass effect | `app/globals.css` |
