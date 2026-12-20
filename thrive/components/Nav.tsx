@@ -38,7 +38,7 @@ export function Nav({ cta = "Get Thrive", href = "/download" }: { cta?: string; 
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="nav" ref={header} data-solid={scrolled || open || undefined}>
-        <Link href="/#top" className="logo" aria-label="Thrive home" onClick={() => setOpen(false)}><Mark />thrive</Link>
+        <Link href="/#top" className="logo" aria-label="Thrive home" onClick={() => setOpen(false)}><Mark />Thrive</Link>
         <nav className="nav-links" aria-label="Main">{links}</nav>
         <div className="nav-end">
           <button ref={toggle} className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
