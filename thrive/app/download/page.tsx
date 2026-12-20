@@ -20,7 +20,7 @@ export default async function Download() {
       <Nav cta="Learn more" href="/#how" />
       <main className="get" id="main">
         <div className="get-card">
-          <Mark size={42} />
+          <Mark size={56} />
           <h1>Get Thrive</h1>
           <p>Take the guesswork out of getting fit.</p>
           {live.length

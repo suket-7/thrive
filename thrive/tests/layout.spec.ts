@@ -45,3 +45,24 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1363, 936], [1280, 80
     expect(errors).toEqual([]);
   });
 }
+
+for (const width of [1440, 390, 320]) {
+  test(`logo: the word is level with the ring and clear of the menu at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of [".logo", ".foot-brand"]) {
+      const off = await page.locator(selector).evaluate((e) => {
+        const ring = e.querySelector("svg")!.getBoundingClientRect(), word = e.querySelector("span")!, box = word.getBoundingClientRect(), css = getComputedStyle(word);
+        const c = document.createElement("canvas").getContext("2d")!;
+        c.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+        const t = c.measureText("T");
+        const baseline = box.y + (box.height - t.fontBoundingBoxAscent - t.fontBoundingBoxDescent) / 2 + t.fontBoundingBoxAscent;
+        return Math.abs(baseline - t.actualBoundingBoxAscent / 2 - ring.y - ring.height / 2);
+      });
+      expect(off, selector).toBeLessThanOrEqual(1);
+    }
+    const logo = (await page.locator(".logo").boundingBox())!, toggle = await page.locator(".nav-toggle").boundingBox();
+    if (toggle) expect(logo.x + logo.width).toBeLessThanOrEqual(toggle.x);
+  });
+}

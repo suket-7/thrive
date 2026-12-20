@@ -47,9 +47,13 @@ button { cursor: pointer; }
 .nav-menu a:hover { background: #f5f5f3; }
 .skip { position: fixed; z-index: 60; top: 12px; left: 12px; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: #fff; transform: translateY(-80px); }
 .skip:focus { transform: none; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif), serif; font-size: 35px; line-height: 1; letter-spacing: -.02em; color: var(--ink); transition: opacity .2s; }
+/* The logo scales with its font size. Newsreader's capitals are .711em tall: the ring is that times 1.618, the gap that divided by 1.618.
+   The word is nudged down so the middle of its capitals lines up with the middle of the ring. */
+.brand { display: inline-flex; align-items: center; gap: .44em; font-family: var(--serif), serif; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
+.brand svg { flex: none; width: 1.15em; height: 1.15em; }
+.brand span { transform: translateY(.114em); }
+.logo { font-size: 38px; transition: opacity .2s; }
 .logo:hover { opacity: .75; }
-.logo svg { width: 32px; height: 32px; }
 .glass-nav { height: 56px; }
 .glass-nav .glass-label { width: 146px; justify-content: center; padding: 0; font-size: 16.5px; }
 
@@ -247,7 +251,7 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
 .widget strong { font-family: var(--serif), serif; font-size: 34px; font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
 .widget .fill { width: 100%; }
 
-.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; max-width: 1180px; margin: 64px auto 0; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; max-width: 1180px; margin: 72px auto 0; }
 .facts article { padding: 30px 26px 34px; border-radius: 32px; background: linear-gradient(#fff, #fbfbfb); border: 1px solid #f0f0ef; box-shadow: 0 24px 34px -26px rgb(25 25 25 / .2), inset 0 -4px 8px rgb(229 229 229 / .3); }
 .facts em { display: block; font-size: 44px; }
 .facts h3 { margin: 20px 0 8px; font-size: 20.85px; font-weight: 500; letter-spacing: -.04em; }
@@ -260,7 +264,7 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
 .steps li > div { display: flex; align-items: center; justify-content: space-between; }
 .steps li span { font-family: var(--serif), serif; font-size: 34px; line-height: 1; color: var(--foot); }
 
-.faq-list { max-width: 760px; margin: 52px auto 0; border-top: 1px solid #e8e8e5; }
+.faq-list { max-width: 760px; margin: 72px auto 0; border-top: 1px solid #e8e8e5; }
 .faq details { border-bottom: 1px solid #e8e8e5; }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 4px; font-size: 20px; letter-spacing: -.025em; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
@@ -289,8 +293,7 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
 
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 85px; padding: 22px 24px 30px; border-top: 1px solid #efefef; font-size: 14.5px; color: var(--foot); }
 .foot nav { display: flex; gap: 14px; }
-.foot-brand { display: inline-flex; align-items: center; gap: 7px; font-family: var(--serif), serif; font-size: 22px; letter-spacing: -.02em; color: var(--ink); }
-.foot-brand svg { width: 18px; height: 18px; }
+.foot-brand { font-size: 22px; }
 .foot a:hover { color: var(--ink); }
 
 /* ---------- Download ---------- */
@@ -358,7 +361,8 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
   .board { grid-template-columns: repeat(2, minmax(0, 270px)); gap: 18px; margin-top: 52px; }
   .board .phone { grid-area: 1 / 1 / 2 / 3; justify-self: center; margin-bottom: 22px; }
   .w1 { grid-area: 2 / 1; } .w2 { grid-area: 3 / 1; } .w3 { grid-area: 2 / 2; } .w4 { grid-area: 3 / 2; }
-  .facts { grid-template-columns: repeat(2, 1fr); margin-top: 48px; }
+  .facts { grid-template-columns: repeat(2, 1fr); margin-top: 52px; }
+  .faq-list { margin-top: 52px; }
   .steps { grid-template-columns: 1fr; max-width: 560px; }
   .closing { height: 800px; }
   .closing::before { inset: 10% 20px; border-radius: 44px; }
@@ -371,8 +375,7 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
   .nav-end { gap: 4px; }
   .faq summary { padding: 20px 2px; font-size: 18px; }
   .faq details p { font-size: 16px; }
-  .logo { font-size: 28px; gap: 8px; }
-  .logo svg { width: 26px; height: 26px; }
+  .logo { font-size: 29px; }
   .glass-nav { height: 40px; }
   .glass-nav .glass-label { width: 94px; font-size: 13px; }
   .actions { flex-direction: column; align-items: center; }
@@ -402,7 +405,7 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
   .continuity p { margin-top: 20px; }
   .pair { --phone: min(212px, 52vw); margin: 44px -20px 0; }
   .pair .pair-front { margin: 40px 0 0 -22px; }
-  .shots { --phone: 240px; display: flex; justify-content: flex-start; gap: 22px; margin: 40px -28px 0; padding: 4px calc(50% - 92px) 50px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .shots { --phone: 240px; display: flex; justify-content: flex-start; gap: 22px; margin: 48px -28px 0; padding: 4px calc(50% - 92px) 50px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .shots figure { flex: 0 0 var(--phone); scroll-snap-align: center; }
   .board { gap: 12px; margin-inline: -8px; }
   .widget { padding: 17px; border-radius: 24px; }

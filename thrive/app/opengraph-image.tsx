@@ -12,7 +12,7 @@ export default async function ShareImage() {
   const [serif, sans] = await Promise.all(["Newsreader", "HostGrotesk"].map((name) => readFile(join(process.cwd(), `assets/${name}-Regular.ttf`))));
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, color: "#191919", background: "linear-gradient(135deg, #ffffff 30%, #ffe1d6 75%, #dcd3f6)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: "Newsreader", fontSize: 58, letterSpacing: -1 }}><Mark size={56} />Thrive</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 26, fontFamily: "Newsreader", fontSize: 58, letterSpacing: -1 }}><Mark size={67} /><div style={{ marginTop: 13 }}>Thrive</div></div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontFamily: "Newsreader", fontSize: 92, lineHeight: 1.05, letterSpacing: -4, maxWidth: 900 }}>Take the guesswork out of getting fit.</div>
         <div style={{ marginTop: 28, fontSize: 34, color: "#5b5b5b" }}>Workouts, nutrition, sleep, and recovery in one AI coach.</div>

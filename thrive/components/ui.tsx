@@ -16,7 +16,7 @@ export function Glass({ href, children, className = "" }: { href: string; childr
 export function Footer() {
   return (
     <footer className="foot">
-      <Link href="/#top" className="foot-brand"><Mark size={18} />Thrive</Link>
+      <Link href="/#top" className="brand foot-brand"><Mark /><span>Thrive</span></Link>
       <nav aria-label="Legal">
         <a href="/terms">Terms of use</a><i>•</i>
         <Link href="/privacy-choices">Your privacy choices</Link><i>•</i>
