@@ -284,6 +284,8 @@ h2 { font-size: var(--h2); line-height: 1.02; letter-spacing: -.04em; font-weigh
 .closing .lead { margin-top: 27px; }
 .closing .glass { height: 74px; }
 .closing .actions { margin-top: 47px; }
+.closing .wait-form, .closing .wait-done { width: 100%; max-width: 500px; }
+.closing .wait-done h2 { text-align: center; }
 .rotor { display: grid; justify-items: center; height: 1.15em; }
 .rotor-row { grid-area: 1 / 1; display: inline-flex; align-items: center; white-space: nowrap; }
 .rotor-row:not([data-first]) { visibility: hidden; }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const API = "**/api/waitlist";
+const API = "**/functions/v1/waitlist";
 
 test("waitlist: joins with an email and the link's source", async ({ page }) => {
   let sent: Record<string, unknown> = {};
@@ -35,3 +35,19 @@ test("waitlist: a server problem keeps the email so you can try again", async ({
   await page.getByRole("button", { name: "Join waitlist" }).click();
   await expect(page.locator(".wait-done")).toBeVisible();
 });
+
+for (const width of [1440, 390]) {
+  test(`waitlist: the home page button leads to a form that works at ${width}px`, async ({ page }) => {
+    let sent: Record<string, unknown> = {};
+    await page.route(API, async (route) => { sent = route.request().postDataJSON(); await route.fulfill({ json: { ok: true } }); });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.locator(".hero .glass").click();
+    const email = page.locator("#waitlist").getByLabel("Your email");
+    await expect(email).toBeInViewport();
+    await email.fill("sam@example.com");
+    await email.press("Enter");
+    await expect(page.getByRole("heading", { name: "You're on the list." })).toBeInViewport();
+    expect(sent).toMatchObject({ email: "sam@example.com" });
+  });
+}

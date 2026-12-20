@@ -70,7 +70,8 @@ test("before launch, no button promises a download", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Get it on/ })).toHaveCount(0);
   await expect(page.locator(".hero .soon")).toHaveText("Coming soon to Android and iPhone");
   await page.locator(".glass-nav").click();
-  await expect(page.getByRole("heading", { name: "Get Thrive" })).toBeVisible();
+  await expect(page).toHaveURL(/\/waitlist$/);
+  await page.goto("/download");
   await expect(page.locator(".get-status")).toBeVisible();
   await page.getByRole("link", { name: "Thrive home" }).click();
   await expect(page.locator(".hero")).toBeVisible();

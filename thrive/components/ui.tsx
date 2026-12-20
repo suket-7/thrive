@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { LAUNCHED } from "@/lib/site";
 import { Mark } from "./icons";
 
 export function Glass({ href, children, className = "", track }: { href: string; children: ReactNode; className?: string; track?: string }) {
@@ -22,7 +23,7 @@ export function Footer() {
         <Link href="/privacy-choices">Your privacy choices</Link><i>•</i>
         <a href="/privacy">Privacy policy</a><i>•</i>
         <Link href="/manifesto">Why Thrive</Link><i>•</i>
-        <Link href="/download">Get Thrive</Link>
+        {LAUNCHED ? <Link href="/download">Get Thrive</Link> : <Link href="/waitlist">Join the waitlist</Link>}
       </nav>
       <span>© 2026 Thrive</span>
     </footer>

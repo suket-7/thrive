@@ -25,7 +25,7 @@ export default async function Download() {
           <p>Take the guesswork out of getting fit.</p>
           {live.length
             ? live.map((p) => <a key={p.name} className="get-main" href={p.url} data-track={`get-${p.name.toLowerCase()}`}>{p.icon}Download for {p.name}</a>)
-            : <><p className="get-status">Coming soon to your phone</p><p>We&apos;re getting the app ready. The download links will appear on this page.</p></>}
+            : <><p className="get-status">Coming soon to your phone</p><p>We&apos;re getting the app ready. Join the waitlist and we&apos;ll email you when you can download it.</p></>}
           {live.length > 0 && <>
             <div className="get-or">Open on your phone</div>
             <div className="qr" role="img" aria-label="QR code for this page" dangerouslySetInnerHTML={{ __html: qr }} />
@@ -36,7 +36,7 @@ export default async function Download() {
               ? <a key={p.name} href={p.url} data-track={`get-${p.name.toLowerCase()}`}>{p.icon}{p.name}</a>
               : <span key={p.name}>{p.icon}{p.name}<small>soon</small></span>)}
           </div>
-          {!live.length && <div className="get-explore"><Glass href="/#features" track="explore-features">Explore the features</Glass></div>}
+          {!live.length && <div className="get-explore"><Glass href="/waitlist" track="join-waitlist">Join the waitlist</Glass></div>}
         </div>
       </main>
       <Footer />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { STORES } from "@/lib/site";
+import { LAUNCHED, STORES } from "@/lib/site";
 import { AndroidIcon, art, PhoneIcon, type ArtName } from "./icons";
 import { Reveal } from "./Motion";
 import { Chars, Glass } from "./ui";
@@ -13,7 +13,7 @@ export function GetApp() {
       <div className="actions">
         {android && <Glass href={android} track="get-android"><AndroidIcon />Get it on Android</Glass>}
         {ios && <Glass href={ios} track="get-iphone"><PhoneIcon />Get it on iPhone</Glass>}
-        {!android && !ios && <Glass href="/#how" track="see-how-it-works">See how it works</Glass>}
+        {!LAUNCHED && <Glass href="/#waitlist" track="join-waitlist">Join the waitlist</Glass>}
       </div>
       {soon && <p className="soon">{soon}</p>}
     </>
@@ -41,7 +41,7 @@ export function HowItWorks() {
 }
 
 const QUESTIONS: [string, ReactNode][] = [
-  ["When can I download Thrive?", STORES.android || STORES.ios ? <>You can <a href="/download">get it here</a>.</> : "Thrive is coming soon to Android and iPhone. The download links will appear on this site when it's ready."],
+  ["When can I download Thrive?", LAUNCHED ? <>You can <a href="/download">get it here</a>.</> : <>Thrive is coming soon to Android and iPhone. <a href="/waitlist">Join the waitlist</a> and we&apos;ll email you when it&apos;s ready.</>],
   ["Do I need a gym?", "No. Most of the 12 programs are made for a gym, and there are also plans for dumbbells only and for bodyweight only."],
   ["Do I need a smartwatch?", "No. If you have one, Thrive can read steps, sleep, and resting heart rate through Health Connect or Apple Health. You can also enter steps and sleep yourself."],
   ["How accurate are the calories?", "They are estimates, based on food composition databases and, for photos, on AI. You can check and correct each item before you add it."],

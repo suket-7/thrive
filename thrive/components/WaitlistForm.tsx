@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { API_URL } from "@/lib/site";
+import { WAITLIST_KEY, WAITLIST_URL } from "@/lib/site";
 
 export function WaitlistForm() {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -17,14 +17,16 @@ export function WaitlistForm() {
     setError("");
     setState("sending");
     try {
-      const res = await fetch(`${API_URL}/api/waitlist`, {
+      const res = await fetch(WAITLIST_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // The server can take a while to wake up.
-        signal: AbortSignal.timeout(60_000),
+        headers: { Authorization: `Bearer ${WAITLIST_KEY}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20_000),
         body: JSON.stringify({ email, company: data.get("company"), from: new URLSearchParams(location.search).get("from") ?? undefined }),
       });
-      if (res.ok) return setState("done");
+      if (res.ok) {
+        window.umami?.track("waitlist-join", { page: location.pathname });
+        return setState("done");
+      }
       fail(res.status === 429 ? "Too many attempts. Please try again in an hour." : res.status === 400 ? "Please check your email address." : "That didn't work. Please try again in a minute.");
     } catch {
       fail("We couldn't reach the server. Check your connection and try again.");

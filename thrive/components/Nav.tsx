@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { NAV_LINKS } from "@/lib/site";
+import { LAUNCHED, NAV_LINKS } from "@/lib/site";
 import { CloseIcon, Mark, MenuIcon } from "./icons";
 import { Glass } from "./ui";
 
 /** Fixed header. It gets a frosted background once the page scrolls; below 1024px the links move into a menu. */
-export function Nav({ cta = "Get Thrive", href = "/download" }: { cta?: string; href?: string }) {
+export function Nav({ cta = LAUNCHED ? "Get Thrive" : "Join waitlist", href = LAUNCHED ? "/download" : "/waitlist" }: { cta?: string; href?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
