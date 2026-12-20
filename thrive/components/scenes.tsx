@@ -35,10 +35,10 @@ export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode 
       <>
         <div className="card" data-at={0.3}>
           <h4>Back Squat</h4><small className="coral">Quads, Glutes</small>
-          <p className="note">Last time: 135×8 · 135×8 · 135×8</p>
-          <p className="violet" data-at={1.1}>You hit your rep target. Go up to 145 lb.</p>
-          <div className="set head"><b>Set</b><span>lb</span><span>Reps</span><i /></div>
-          <Set n={1} kg="145" reps={5} at={2.2} /><Set n={2} kg="145" reps={5} at={3.3} /><Set n={3} kg="145" reps={5} at={4.4} />
+          <p className="note">Last time: 60×8 · 60×8 · 60×8</p>
+          <p className="violet" data-at={1.1}>You hit your rep target. Go up to 65 kg.</p>
+          <div className="set head"><b>Set</b><span>kg</span><span>Reps</span><i /></div>
+          <Set n={1} kg="65" reps={5} at={2.2} /><Set n={2} kg="65" reps={5} at={3.3} /><Set n={3} kg="65" reps={5} at={4.4} />
         </div>
         <div className="card row" data-at={5}><em>{art.dumbbell}</em><div><b>All sets done</b><small>Next: Barbell Bench Press</small></div></div>
       </>
