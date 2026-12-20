@@ -6,6 +6,7 @@ import { Reveal, Rotor } from "@/components/Motion";
 import { Gallery, Science, WholeDay } from "@/components/Sections";
 import { Nav } from "@/components/Nav";
 import { Chars, Footer } from "@/components/ui";
+import { LatestPosts } from "@/components/PostCard";
 import { UseCases } from "@/components/UseCases";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { LAUNCHED } from "@/lib/site";
@@ -35,6 +36,7 @@ export default function Home() {
         <Gallery />
         <WholeDay />
         <Science />
+        <LatestPosts />
         <Faq />
         <section className="closing" id="waitlist">
           <h2><span className="sr-only">Let Thrive figure out your next workout, daily calories, protein goal, next set, recovery day, and training plan</span><span aria-hidden="true">Let Thrive figure out your</span><Rotor /></h2>

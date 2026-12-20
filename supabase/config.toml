@@ -1,5 +1,8 @@
 project_id = "wfrxnxyaxplwyibvkbxu"
 
-# The website sends the project's public key (WAITLIST_KEY in thrive/lib/site.ts). The function checks and limits everything else itself.
+# The website sends the project's public key (SUPABASE_KEY in thrive/lib/site.ts). The function checks and limits everything else itself.
 [functions.waitlist]
+verify_jwt = true
+
+[functions.blog]
 verify_jwt = true

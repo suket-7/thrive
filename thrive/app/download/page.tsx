@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { AndroidIcon, Mark, PhoneIcon } from "@/components/icons";
+import { pageMeta } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer, Glass } from "@/components/ui";
 import { SITE_URL, STORES } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Get Thrive", description: "Get the Thrive app for Android and iPhone.", alternates: { canonical: "/download" } };
+export const metadata: Metadata = pageMeta("Get Thrive", "Thrive, the AI fitness coach for workouts, food, sleep, and recovery, is coming soon to Android and iPhone. Join the waitlist.", "/download");
 
 const platforms = [
   { name: "Android", url: STORES.android, icon: <AndroidIcon /> },

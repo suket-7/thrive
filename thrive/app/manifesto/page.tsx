@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer, Glass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Why Thrive", description: "Most fitness apps only see part of your day. Why Thrive starts from all of it.", alternates: { canonical: "/manifesto" } };
+export const metadata: Metadata = pageMeta("Why Thrive", "Most fitness apps only see part of your day. Why Thrive starts from all of it.", "/manifesto");
 
 export default function Manifesto() {
   return (

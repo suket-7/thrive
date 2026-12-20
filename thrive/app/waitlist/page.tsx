@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import { art, type ArtName } from "@/components/icons";
+import { pageMeta } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer, Phone, Shot } from "@/components/ui";
 import { WaitlistForm } from "@/components/WaitlistForm";
 
-const description = "Thrive is coming soon to Android and iPhone. Join the waitlist and we'll email you when it's ready.";
-export const metadata: Metadata = {
-  title: "Join the waitlist",
-  description,
-  alternates: { canonical: "/waitlist" },
-  openGraph: { title: "Join the Thrive waitlist", description, url: "/waitlist", siteName: "Thrive", type: "website" },
-};
+export const metadata: Metadata = pageMeta("Join the Waitlist", "Thrive is coming soon to Android and iPhone. Join the waitlist and we'll email you when it's ready.", "/waitlist");
 
 const POINTS: [ArtName, string][] = [
   ["camera", "Snap your meal and get its calories and protein"],

@@ -22,6 +22,7 @@ export function Footer() {
         <a href="/terms">Terms of use</a><i>•</i>
         <SiteLink href="/privacy-choices">Your privacy choices</SiteLink><i>•</i>
         <a href="/privacy">Privacy policy</a><i>•</i>
+        <SiteLink href="/blog">Blog</SiteLink><i>•</i>
         <SiteLink href="/manifesto">Why Thrive</SiteLink><i>•</i>
         {LAUNCHED ? <SiteLink href="/download">Get Thrive</SiteLink> : <SiteLink href="/waitlist">Join the waitlist</SiteLink>}
       </nav>

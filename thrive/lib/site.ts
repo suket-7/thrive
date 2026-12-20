@@ -3,10 +3,11 @@ export const SITE_URL = "https://movewiththrive.com";
 /** The app's server. It publishes the legal pages. */
 const API = "https://liftiq-api-vu89.onrender.com";
 
-/** Saves waitlist sign-ups in Supabase. Its code is in supabase/functions/waitlist. */
-export const WAITLIST_URL = "https://wfrxnxyaxplwyibvkbxu.supabase.co/functions/v1/waitlist";
-/** Supabase's "anon" key. It is public and made for websites: it can't read or change the list. */
-export const WAITLIST_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmcnhueHlheHBsd3lpYnZrYnh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzU5OTksImV4cCI6MjExMzM1MTk5OX0.uQeVqxK-PG7t1AHIzYQCrVaZh3fONnVK_05c63RZvOM";
+/** Holds the waitlist and the blog. The code of its functions is in supabase/functions. */
+export const SUPABASE_URL = "https://wfrxnxyaxplwyibvkbxu.supabase.co";
+export const WAITLIST_URL = `${SUPABASE_URL}/functions/v1/waitlist`;
+/** Supabase's "anon" key. It is public and made for websites: it can call the functions, but not read or change the tables. */
+export const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmcnhueHlheHBsd3lpYnZrYnh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzU5OTksImV4cCI6MjExMzM1MTk5OX0.uQeVqxK-PG7t1AHIzYQCrVaZh3fONnVK_05c63RZvOM";
 
 /** The "Website ID" from Umami (Settings → Websites → Edit). It is public, not a secret. While empty, nothing is tracked. */
 export const UMAMI_ID: string = "06f47477-eba1-48a9-8fd9-3694c54644d4";
@@ -22,6 +23,7 @@ export const NAV_LINKS = [
   ["How it works", "/#how"],
   ["Science", "/#science"],
   ["FAQ", "/#faq"],
+  ["Blog", "/blog"],
   ["Why Thrive", "/manifesto"],
 ] as const;
 

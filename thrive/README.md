@@ -17,6 +17,8 @@ npx vercel --prod
 | Header and phone menu | `components/Nav.tsx` |
 | Main buttons, how it works, common questions | `components/Info.tsx` |
 | Waitlist page (`/waitlist`, also at the end of the home page; add `?from=instagram` to a link to either to see where people came from) | `app/waitlist/page.tsx`, `components/WaitlistForm.tsx`. Saved in Supabase by `supabase/functions/waitlist`; see the emails in the Supabase dashboard, table `waitlist` |
+| Blog articles (`/blog`) | Supabase dashboard, table `posts` (text in Markdown) and storage bucket `blog` (photos, 1600 × 900). New rows need `published` = true. The site picks up changes within an hour or two. Served by `supabase/functions/blog`, shown by `lib/blog.ts` and `app/blog/` |
+| Search and share details | `lib/seo.ts`, `app/sitemap.ts`, `components/JsonLd.tsx` |
 | Demo scenes in the selector | `components/scenes.tsx` |
 | Meal photo demo (two phones) | `components/MealPhoto.tsx`, photo in `public/food/` (CC0, from rawpixel.com image 5905447) |
 | How scenes are timed (`data-at`, `data-fx`) | `lib/useStory.ts` |
