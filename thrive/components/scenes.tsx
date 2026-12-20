@@ -25,7 +25,8 @@ export const Composer = () => <div className="composer"><span className="app-rou
 const Set = ({ n, kg, reps, at }: At & { n: number; kg: string; reps: number }) => (
   <div className="set"><b>{n}</b><span>{kg}</span><span>{reps}</span><i className="tick" data-at={at} data-fx="tick"><CheckIcon /></i></div>
 );
-const PINK = "#f58fbe", BLUE = "#8fb4ff", GOLD = "#f7c566", CORAL = "#ff9270", GREEN = "#63d6a0", VIOLET = "#a4a8ff";
+/* The app's own colours for protein, carbs, fat, calories, "doing well" and sleep. */
+export const PINK = "#a63e62", BLUE = "#2b7772", GOLD = "#8f620c", CORAL = "#ee7650", GREEN = "#26724f", VIOLET = "#8c4c78";
 
 /** Sample data for the US site: 2,400 cal and 150 g protein a day, breakfast 353 cal / 31 g, lunch 640 cal / 58 g. */
 export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode }[] = [
@@ -99,7 +100,7 @@ export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode 
   {
     id: "recovery", name: "Recovery", icon: "heart", view: (
       <>
-        <div className="big" data-at={0.3}><Ring at={0.7} to={0.71} color={GOLD}><b><Count at={0.7} to={71} /></b><small>recovery</small></Ring></div>
+        <div className="big" data-at={0.3}><Ring at={0.7} to={0.71} color={GREEN}><b><Count at={0.7} to={71} /></b><small>recovery</small></Ring></div>
         <h3 data-at={1.8}>Train as planned</h3>
         <div className="card macros" data-at={2.5}>
           <label>Sleep<span>35%</span></label><Fill at={2.8} to={0.88} color={VIOLET} />

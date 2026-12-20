@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { prefersReduced } from "@/lib/gsap";
 import { useStory } from "@/lib/useStory";
 import { art } from "./icons";
-import { Bar, Composer, Count, Fill, Iq, Me, Ring } from "./scenes";
+import { Bar, Composer, CORAL, Count, Fill, Iq, Me, PINK, Ring, VIOLET } from "./scenes";
 import { Phone } from "./ui";
 
 /** Slow drifting colour with a little film grain, drawn small and scaled up by the browser. */
@@ -62,11 +62,11 @@ export function Continuity() {
           <div className="app">
             <h3 className="app-h">Today</h3>
             <div className="card big">
-              <Ring at={3} from={0.147} to={0.414} color="#ff9270"><b><Count at={3} from={2047} to={1407} /></b><small>calories left</small></Ring>
+              <Ring at={3} from={0.147} to={0.414} color={CORAL}><b><Count at={3} from={2047} to={1407} /></b><small>calories left</small></Ring>
             </div>
             <div className="card macros">
-              <label>Protein<span><Count at={3} from={31} to={89} /> / 150 g</span></label><Fill at={3} from={0.207} to={0.593} color="#f58fbe" />
-              <label>Sleep<span><Count at={3.4} from={0} to={7} /> / 8 hr</span></label><Fill at={3.4} to={0.88} color="#a4a8ff" />
+              <label>Protein<span><Count at={3} from={31} to={89} /> / 150 g</span></label><Fill at={3} from={0.207} to={0.593} color={PINK} />
+              <label>Sleep<span><Count at={3.4} from={0} to={7} /> / 8 hr</span></label><Fill at={3.4} to={0.88} color={VIOLET} />
             </div>
             <div className="card row"><em>{art.roti}</em><div><b>Breakfast</b><small>Greek yogurt, granola</small></div><span>353</span></div>
             <div className="card row" data-at={3.2}><em>{art.bowl}</em><div><b>Lunch</b><small>Chicken sandwich, protein shake</small></div><span>640</span></div>
