@@ -7,16 +7,20 @@ export const config = {
   port: Number(process.env.PORT ?? 4000),
   mongoUri: process.env.MONGODB_URI?.trim() || "",
   jwtSecret: process.env.JWT_SECRET?.trim() || "dev-only-secret-change-me",
-  /** "gemini" (free key from Google AI Studio), "anthropic" (paid) or "mock" (rule-based, no key). */
-  coachProvider: (process.env.COACH_PROVIDER?.trim() || "mock") as "mock" | "gemini" | "anthropic",
+  /** "gemini" (free key from Google AI Studio), "openrouter" (paid), "anthropic" (paid) or "mock" (rule-based, no key). */
+  coachProvider: (process.env.COACH_PROVIDER?.trim() || "mock") as "mock" | "gemini" | "openrouter" | "anthropic",
   anthropicKey: process.env.ANTHROPIC_API_KEY?.trim() || "",
   coachModel: process.env.COACH_MODEL?.trim() || "claude-opus-5-5",
   /** AI coach messages per user per 24 hours (the free mock coach is not limited). */
   coachDailyLimit: Number(process.env.COACH_DAILY_LIMIT?.trim() || 30),
   /** Comma-separated browser origins allowed to call the API. Empty = any (the mobile app sends no Origin). */
   corsOrigins: (process.env.CORS_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-  /** Photo food logging: "gemini", "anthropic" or "off". Only the photo is sent, never the user's other data. */
-  photoProvider: (process.env.PHOTO_PROVIDER?.trim() || "gemini") as "gemini" | "anthropic" | "off",
+  /** Photo food logging: "gemini", "openrouter", "anthropic" or "off". Only the photo is sent, never the user's other data. */
+  photoProvider: (process.env.PHOTO_PROVIDER?.trim() || "gemini") as "gemini" | "openrouter" | "anthropic" | "off",
+  /** OpenRouter (https://openrouter.ai). If GEMINI_API_KEY is also set, Gemini is the backup when OpenRouter fails. */
+  openrouterKey: process.env.OPENROUTER_API_KEY?.trim() || "",
+  /** Must accept images and audio: https://openrouter.ai/models */
+  openrouterModel: process.env.OPENROUTER_MODEL?.trim() || "google/gemini-3.5-flash-lite",
   geminiKey: process.env.GEMINI_API_KEY?.trim() || "",
   geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   /** Gemini model for the coach. Flash-lite replies in a couple of seconds; on the free tier the bigger flash models often time out. */
@@ -53,6 +57,7 @@ if (isProd) {
   if (!config.supportEmail) problems.push("SUPPORT_EMAIL must be set: the privacy policy and terms pages list it as the contact address");
   if (!config.operatorName) problems.push("OPERATOR_NAME must be set: the privacy policy and terms pages name who runs LiftIQ");
   if (config.coachProvider === "gemini" && !config.geminiKey) problems.push("GEMINI_API_KEY must be set when COACH_PROVIDER=gemini");
+  if ((config.coachProvider === "openrouter" || config.photoProvider === "openrouter") && !config.openrouterKey) problems.push("OPENROUTER_API_KEY must be set when COACH_PROVIDER or PHOTO_PROVIDER is openrouter");
   if (config.coachProvider === "anthropic" && !config.anthropicKey) problems.push("ANTHROPIC_API_KEY must be set when COACH_PROVIDER=anthropic");
   if (problems.length) {
     console.error(`[config] Not starting in production:\n - ${problems.join("\n - ")}`);

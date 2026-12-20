@@ -46,8 +46,11 @@ const UserSchema = new Schema(
     disclaimerAcceptedAt: Date,
     /** Consent to send this user's data to the third-party AI provider for coaching. */
     aiConsentAt: Date,
+    /** The companies that consent covers (services/consent.ts). Empty = given before this was recorded, for Google. */
+    aiConsentTo: { type: [String], default: undefined },
     /** Consent to send food photos to the photo-recognition provider. */
     photoConsentAt: Date,
+    photoConsentTo: { type: [String], default: undefined },
     /** When the user finished (or skipped) the first-run app tour. Unset = show it. */
     tourSeenAt: Date,
     /** Code other people enter to add this user as a friend, or as their trainer. Made on first use. */

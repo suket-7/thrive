@@ -8,6 +8,7 @@ import { saveDay } from "./voice";
 import { ACTIVITIES } from "../data/activities";
 import { analyzeDay, voiceEnabled } from "../services/photo";
 import { coachSharesForTraining, getCoach } from "../services/coach";
+import { coachConsent } from "../services/consent";
 import { addDays, dateParam } from "../services/dates";
 import { buildInsights } from "../services/insights";
 import { buildSnapshot, nextWorkout, programFor, readinessFor, targetsFor, weightData } from "../services/snapshot";
@@ -146,10 +147,13 @@ r.get("/review/weekly", async (req, res) => {
 });
 
 // ---------- AI coach ----------
+/** The app shows the coach's mic only for "gemini", so installed versions are told that for OpenRouter too. */
+const appName = (provider: string) => (provider === "openrouter" ? "gemini" : provider);
+
 r.get("/coach/messages", async (req, res) => {
   const msgs = await CoachMessage.find({ user: me(req)._id }).sort({ createdAt: -1 }).limit(50).lean();
   const coach = getCoach();
-  res.json({ messages: msgs.reverse(), provider: coach.name, sharedWith: coach.sharedWith, sharesForTraining: coachSharesForTraining() });
+  res.json({ messages: msgs.reverse(), provider: appName(coach.name), sharedWith: coach.sharedWith, sharesForTraining: coachSharesForTraining() });
 });
 
 r.post("/coach/messages", async (req, res) => {
@@ -158,7 +162,7 @@ r.post("/coach/messages", async (req, res) => {
   // App Store rule 5.1.2: ask before sending personal data to a third-party AI.
   const coach = getCoach();
   const paid = coach.name !== "mock";
-  if (paid && !user.aiConsentAt) throw new HttpError(403, "Please allow the AI coach to read your data first");
+  if (paid && !coachConsent(user)) throw new HttpError(403, "Please allow the AI coach to read your data first");
   // Reserve a slot before counting, so parallel requests can't slip past the limit.
   const use = paid ? await CoachUse.create({ user: user._id }) : null;
   if (use) {
@@ -173,7 +177,7 @@ r.post("/coach/messages", async (req, res) => {
   // What the message reports (food, water, sleep, illness...) is saved first, so the answer allows for it.
   // Questions alone log nothing. If this step fails the coach still answers, and is told nothing was saved.
   let logged: Awaited<ReturnType<typeof saveDay>> = { saved: [], undo: { food: [], cardio: [], waterMl: 0 } };
-  if (coach.name === "gemini" && voiceEnabled()) {
+  if ((coach.name === "gemini" || coach.name === "openrouter") && voiceEnabled()) {
     try {
       const said = await analyzeDay({ text: body.message }, body.hour ?? 12, ACTIVITIES.map((a) => a.id));
       logged = await saveDay(req, body.date, said);
@@ -193,10 +197,10 @@ r.post("/coach/messages", async (req, res) => {
     if (use) await CoachUse.deleteOne({ _id: use._id }); // failed replies don't count toward the daily limit
     // Not saved: an error notice in the history would be sent back to the AI as if the coach had said it.
     const notice = { _id: `error-${Date.now()}`, role: "assistant", content: "The coach is unavailable right now. Please try again in a minute." };
-    return res.json({ reply: notice, provider: coach.name, logged });
+    return res.json({ reply: notice, provider: appName(coach.name), logged });
   }
   const reply = await CoachMessage.create({ user: user._id, role: "assistant", content });
-  res.json({ reply: reply.toObject(), provider: coach.name, logged });
+  res.json({ reply: reply.toObject(), provider: appName(coach.name), logged });
 });
 
 r.delete("/coach/messages", async (req, res) => {

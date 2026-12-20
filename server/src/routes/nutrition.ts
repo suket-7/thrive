@@ -6,6 +6,7 @@ import { auth, dateSchema, HttpError, me, parse } from "../http";
 import { Food, FoodLog, FoodReport, NUTRIENT_KEYS, PhotoScan, type Nutrients } from "../models";
 import { dateParam } from "../services/dates";
 import { scaleNutrients, sumNutrients } from "../services/nutrition";
+import { photoConsent } from "../services/consent";
 import { analyzePhoto, analyzeText, analyzeVoice, photoEnabled, providerLabel, sharesForTraining, voiceEnabled, type PhotoResult } from "../services/photo";
 import { targetsFor } from "../services/snapshot";
 
@@ -205,7 +206,7 @@ export async function photoStatus(req: Request) {
   const used = await PhotoScan.countDocuments({ user: me(req)._id, createdAt: { $gte: new Date(Date.now() - DAY_MS) } });
   return {
     enabled: photoEnabled(), voice: voiceEnabled(), provider: providerLabel(), sharesForTraining: sharesForTraining(),
-    consent: Number(me(req).photoConsentAt ?? 0) >= VOICE_IN_CONSENT, remaining: Math.max(0, config.photoDailyLimit - used), dailyLimit: config.photoDailyLimit,
+    consent: photoConsent(me(req)) && Number(me(req).photoConsentAt ?? 0) >= VOICE_IN_CONSENT, remaining: Math.max(0, config.photoDailyLimit - used), dailyLimit: config.photoDailyLimit,
   };
 }
 

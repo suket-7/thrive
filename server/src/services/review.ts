@@ -1,6 +1,7 @@
 import { EXERCISE_BY_ID } from "../data/exercises";
 import { RecoveryLog, StepLog, WeeklyReview, Workout, type UserDoc } from "../models";
 import { COACH_BUSY_PREFIX, getCoach } from "./coach";
+import { coachConsent } from "./consent";
 import { addDays } from "./dates";
 import { buildSnapshot, dailyTotals, programFor, weightData } from "./snapshot";
 import { bestE1rm, type WorkoutLike } from "./training";
@@ -123,7 +124,7 @@ Keep it under 120 words. Be warm and direct, like a good coach.`;
 export async function getWeeklyReview(user: UserDoc, today: string) {
   const { weekStart, weekEnd } = reviewWeek(today);
   const coach = getCoach();
-  const useAi = coach.name !== "mock" && Boolean(user.aiConsentAt);
+  const useAi = coach.name !== "mock" && coachConsent(user);
   const existing = await WeeklyReview.findOne({ user: user._id, weekStart }).lean();
   // Keep a saved review, unless it's the rule-based one and the AI is now available.
   if (existing && (existing.provider !== "mock" || !useAi)) return existing;

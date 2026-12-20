@@ -8,6 +8,7 @@ import { auth, dateSchema, HttpError, isAdmin, me, parse, signToken } from "../h
 import { CardioLog, CoachMessage, Connection, TrainerNote, CoachUse, ExerciseNote, Food, FoodLog, FoodReport, Measurement, PhotoScan, Recipe, RecoveryLog, Routine, SavedMeal, StepLog, User, WaterLog, WeeklyReview, WeightLog, Workout, type UserDoc } from "../models";
 import { dateParam } from "../services/dates";
 import { config } from "../config";
+import { coachCompanies, coachConsent, photoCompanies, photoConsent } from "../services/consent";
 import { emailConfigured, sendEmail } from "../services/email";
 import { targetsFor } from "../services/snapshot";
 
@@ -15,7 +16,7 @@ const r = Router();
 
 const publicUser = (u: UserDoc) => ({
   id: String(u._id), name: u.name, email: u.email, onboarded: u.onboarded, profile: u.profile,
-  disclaimerAccepted: Boolean(u.disclaimerAcceptedAt), aiConsent: Boolean(u.aiConsentAt), photoConsent: Boolean(u.photoConsentAt),
+  disclaimerAccepted: Boolean(u.disclaimerAcceptedAt), aiConsent: coachConsent(u), photoConsent: photoConsent(u),
   favoriteExercises: u.favoriteExercises ?? [],
   tourSeen: Boolean(u.tourSeenAt),
   isTrainer: Boolean(u.isTrainer),
@@ -242,14 +243,14 @@ r.put("/me/fasting", auth, async (req, res) => {
 /** Records consent before the coach sends the user's data to the AI provider. */
 r.put("/me/ai-consent", auth, async (req, res) => {
   const { consent } = parse(z.object({ consent: z.boolean() }), req.body);
-  const updated = await User.findByIdAndUpdate(me(req)._id, consent ? { aiConsentAt: new Date() } : { $unset: { aiConsentAt: 1 } }, { returnDocument: "after" }).lean<UserDoc>();
+  const updated = await User.findByIdAndUpdate(me(req)._id, consent ? { aiConsentAt: new Date(), aiConsentTo: coachCompanies() } : { $unset: { aiConsentAt: 1, aiConsentTo: 1 } }, { returnDocument: "after" }).lean<UserDoc>();
   res.json({ user: publicUser(updated!) });
 });
 
 /** Records consent before food photos are sent to the photo-recognition provider. */
 r.put("/me/photo-consent", auth, async (req, res) => {
   const { consent } = parse(z.object({ consent: z.boolean() }), req.body);
-  const updated = await User.findByIdAndUpdate(me(req)._id, consent ? { photoConsentAt: new Date() } : { $unset: { photoConsentAt: 1 } }, { returnDocument: "after" }).lean<UserDoc>();
+  const updated = await User.findByIdAndUpdate(me(req)._id, consent ? { photoConsentAt: new Date(), photoConsentTo: photoCompanies() } : { $unset: { photoConsentAt: 1, photoConsentTo: 1 } }, { returnDocument: "after" }).lean<UserDoc>();
   res.json({ user: publicUser(updated!) });
 });
 

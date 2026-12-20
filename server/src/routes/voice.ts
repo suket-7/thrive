@@ -6,6 +6,7 @@ import { ACTIVITIES, ACTIVITY_BY_ID, cardioKcal } from "../data/activities";
 import { CardioLog, FoodLog, NUTRIENT_KEYS, PhotoScan, RecoveryLog, StepLog, WaterLog, WeightLog, User, type Nutrients } from "../models";
 import { config } from "../config";
 import { scaleNutrients } from "../services/nutrition";
+import { coachConsent } from "../services/consent";
 import { analyzeDay, transcribe } from "../services/photo";
 import { readinessFor, targetsFor } from "../services/snapshot";
 import { matchFood, photoStatus } from "./nutrition";
@@ -139,7 +140,7 @@ r.post("/voice/day", async (req, res) => {
 const transcribeLimit = rateLimit({ windowMs: 24 * 60 * 60 * 1000, limit: 40, keyGenerator: (req) => String(me(req)._id), message: { error: "You've used voice a lot today. Please type instead." } });
 r.post("/coach/transcribe", transcribeLimit, async (req, res) => {
   const body = parse(z.object({ audio: z.string().min(100).max(950_000), mimeType: z.enum(["audio/mp4", "audio/webm"]).default("audio/mp4") }), req.body);
-  if (!me(req).aiConsentAt) throw new HttpError(403, "Please allow the AI coach to read your data first");
+  if (!coachConsent(me(req))) throw new HttpError(403, "Please allow the AI coach to read your data first");
   res.json({ text: (await transcribe(body.audio, body.mimeType)).slice(0, 2000) });
 });
 

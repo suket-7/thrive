@@ -3,10 +3,12 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { config } from "../config";
 import { HttpError } from "../http";
+import { openrouterLabel } from "./consent";
+import { openrouterChat, type Part } from "./openrouter";
 
 /**
  * Food photo recognition. Only the image is sent to the provider - no name, profile or logs.
- * Switch providers with PHOTO_PROVIDER=gemini|anthropic in server/.env.
+ * Switch providers with PHOTO_PROVIDER=gemini|openrouter|anthropic in server/.env.
  */
 
 export const PhotoResult = z.object({
@@ -34,13 +36,13 @@ const PROMPT = `You are a nutrition assistant for an Indian fitness app. Identif
 - Nutrition per 100 g should reflect typical home cooking, including oil or ghee.
 - If the photo has no food, return an empty items list and say so in notes.`;
 
-export const providerLabel = () => (config.photoProvider === "gemini" ? "Google Gemini" : "Anthropic Claude");
-export const photoEnabled = () =>
-  (config.photoProvider === "gemini" && !!config.geminiKey) || (config.photoProvider === "anthropic" && !!config.anthropicKey);
-/** Spoken meals need a model that accepts audio: Gemini does, Claude doesn't. */
-export const voiceEnabled = () => config.photoProvider === "gemini" && !!config.geminiKey;
-/** True when the provider's terms let it use the photos to improve its own products. */
-export const sharesForTraining = () => config.photoProvider === "gemini" && config.geminiFreeTier;
+export const providerLabel = () => (config.photoProvider === "openrouter" ? openrouterLabel() : config.photoProvider === "gemini" ? "Google Gemini" : "Anthropic Claude");
+export const photoEnabled = () => voiceEnabled() || (config.photoProvider === "anthropic" && !!config.anthropicKey);
+/** Spoken meals need a model that accepts audio: Gemini does (also through OpenRouter), Claude doesn't. */
+export const voiceEnabled = () =>
+  (config.photoProvider === "gemini" && !!config.geminiKey) || (config.photoProvider === "openrouter" && !!config.openrouterKey);
+/** True when the provider's terms let it use the photos to improve its own products (Gemini free tier, also as a backup). */
+export const sharesForTraining = () => ["gemini", "openrouter"].includes(config.photoProvider) && !!config.geminiKey && config.geminiFreeTier;
 
 const MEAL_RULES = `List every distinct food and drink they mention.
 - Use common Indian names (e.g. "chapati", "dal tadka", "jeera rice", "masala chai"). Put the user's own words and Hindi/regional names in searchTerms.
@@ -64,23 +66,23 @@ ${MEAL_RULES}
 
 export async function analyzePhoto(base64: string, mimeType: "image/jpeg" | "image/png" | "image/webp"): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "Photo logging isn't set up on the server yet.");
-  return config.photoProvider === "gemini"
-    ? gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: PROMPT }], PhotoResult, GEMINI_SCHEMA)
-    : claude([{ type: "image", source: { type: "base64", media_type: mimeType, data: base64 } }, { type: "text", text: PROMPT }]);
+  return config.photoProvider === "anthropic"
+    ? claude([{ type: "image", source: { type: "base64", media_type: mimeType, data: base64 } }, { type: "text", text: PROMPT }])
+    : ask([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: PROMPT }], PhotoResult, GEMINI_SCHEMA);
 }
 
 /** Turns a typed or dictated meal ("2 roti, 1 katori dal, thoda chawal") into foods with grams. */
 export async function analyzeText(text: string): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "AI food logging isn't set up on the server yet.");
-  return config.photoProvider === "gemini"
-    ? gemini([{ text: TEXT_PROMPT + text }], PhotoResult, GEMINI_SCHEMA)
-    : claude([{ type: "text", text: TEXT_PROMPT + text }]);
+  return config.photoProvider === "anthropic"
+    ? claude([{ type: "text", text: TEXT_PROMPT + text }])
+    : ask([{ text: TEXT_PROMPT + text }], PhotoResult, GEMINI_SCHEMA);
 }
 
 /** Turns a recording of someone saying what they ate into foods with grams. The audio is never stored. */
 export async function analyzeVoice(base64: string, mimeType: string): Promise<VoiceResult> {
   if (!voiceEnabled()) throw new HttpError(503, "Voice logging isn't set up on the server yet. You can type what you ate instead.");
-  return gemini([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: VOICE_PROMPT }], VoiceResult, VOICE_SCHEMA);
+  return ask([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: VOICE_PROMPT }], VoiceResult, VOICE_SCHEMA);
 }
 
 // ---------- A whole day in one go ----------
@@ -100,7 +102,7 @@ export const DayResult = z.object({
   activities: z.array(z.object({ activity: z.string(), minutes: z.number(), intensity: z.enum(["easy", "moderate", "hard"]) })),
 });
 
-/** Turns "I slept 6 hours, had 2 roti and dal, feeling sore" into what to log. Gemini only. */
+/** Turns "I slept 6 hours, had 2 roti and dal, feeling sore" into what to log. Needs Gemini or OpenRouter. */
 export async function analyzeDay(input: { audio: string; mimeType: string } | { text: string }, hour: number, activityIds: string[]) {
   if (!voiceEnabled()) throw new HttpError(503, "Voice logging isn't set up on the server yet.");
   const prompt = `The user of an Indian fitness app tells you about their day, in English, Hindi, Hinglish or another Indian language. It is now ${hour}:00 for them.
@@ -141,14 +143,14 @@ Extract only what they actually say. Never guess or fill in anything they did no
   const parts: GeminiPart[] = "audio" in input
     ? [{ inline_data: { mime_type: input.mimeType, data: input.audio } }, { text: prompt }]
     : [{ text: `${prompt}\n\nWhat they said:\n${input.text}` }];
-  return gemini(parts, DayResult, schema);
+  return ask(parts, DayResult, schema);
 }
 
 // ---------- Speech to text, for asking the coach ----------
 export async function transcribe(audio: string, mimeType: string) {
   if (!voiceEnabled()) throw new HttpError(503, "Voice isn't set up on the server yet. You can type instead.");
   const prompt = "Write down what is said in this recording, in Latin letters, in the language spoken (English, Hindi or Hinglish). It is a question to a fitness coach. If there is no clear speech, return an empty string. Never guess.";
-  const result = await gemini([{ inline_data: { mime_type: mimeType, data: audio } }, { text: prompt }], z.object({ heard: z.string() }),
+  const result = await ask([{ inline_data: { mime_type: mimeType, data: audio } }, { text: prompt }], z.object({ heard: z.string() }),
     { type: "OBJECT", properties: { heard: { type: "STRING" } }, required: ["heard"] });
   return result.heard.trim();
 }
@@ -212,8 +214,28 @@ type GeminiPart = { text: string } | { inline_data: { mime_type: string; data: s
 /** Tried in order when the configured model is out of free requests, overloaded, slow or retired. Each model has its own quota. */
 const BACKUP_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
-async function gemini<R>(parts: GeminiPart[], result: z.ZodType<R>, schema: object): Promise<R> {
+/** Asks OpenRouter when it's the chosen provider, with Gemini as the backup if its key is set. Otherwise asks Gemini. */
+async function ask<R>(parts: GeminiPart[], result: z.ZodType<R>, schema: object): Promise<R> {
+  if (config.photoProvider !== "openrouter") return gemini(parts, result, schema);
   const started = Date.now();
+  try {
+    const text = await openrouterChat([{ role: "user", content: parts.map(openrouterPart) }], { maxTokens: 8000, timeoutMs: 35_000, schema });
+    return result.parse(JSON.parse(text));
+  } catch (e) {
+    console.error(`[photo] ${(e as Error).message.slice(0, 500)}`);
+    if (config.geminiKey) return gemini(parts, result, schema, started);
+    throw new HttpError(502, "The food AI isn't available right now. Please try again in a minute.");
+  }
+}
+
+function openrouterPart(p: GeminiPart): Part {
+  if ("text" in p) return { type: "text", text: p.text };
+  const { mime_type, data } = p.inline_data;
+  if (mime_type.startsWith("image/")) return { type: "image_url", image_url: { url: `data:${mime_type};base64,${data}` } };
+  return { type: "input_audio", input_audio: { data, format: mime_type === "audio/webm" ? "webm" : "m4a" } }; // audio/mp4 is an .m4a file
+}
+
+async function gemini<R>(parts: GeminiPart[], result: z.ZodType<R>, schema: object, started = Date.now()): Promise<R> {
   let error: unknown;
   for (const model of new Set([config.geminiModel, ...BACKUP_MODELS])) {
     if (Date.now() - started > 45_000) break; // the app stops waiting after 90 seconds

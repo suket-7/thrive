@@ -8,7 +8,7 @@ import { photoEnabled, providerLabel, sharesForTraining } from "./photo";
  * Have them reviewed by a lawyer before launch.
  */
 
-const UPDATED = "14 December 2026";
+const UPDATED = "20 December 2026";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

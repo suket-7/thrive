@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { config } from "../config";
+import { openrouterLabel } from "./consent";
 import { buildInsights } from "./insights";
+import { Declined, openrouterChat } from "./openrouter";
 import type { Snapshot } from "./snapshot";
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
@@ -199,6 +201,28 @@ function geminiProvider(): CoachProvider {
   };
 }
 
+// ---------- OpenRouter provider: paid, with Gemini (if its key is set) and then the rule-based coach as backups ----------
+function openrouterProvider(): CoachProvider {
+  return {
+    name: "openrouter",
+    sharedWith: openrouterLabel(),
+    async reply(history, s) {
+      try {
+        const turns = geminiContents(withoutFallbacks(history).slice(-20));
+        return plainText(await openrouterChat([
+          { role: "system", content: `${SYSTEM_PROMPT}\n\nUser data (JSON):\n${JSON.stringify({ ...s, insights: buildInsights(s) })}` },
+          ...turns.map((t) => ({ role: t.role === "model" ? "assistant" as const : "user" as const, content: t.parts[0].text })),
+        ], { maxTokens: 4000, timeoutMs: 25_000 }));
+      } catch (e) {
+        if (e instanceof Declined) return "I can't help with that one. Try asking about your training, nutrition, or recovery.";
+        console.error(`[coach] ${(e as Error).message}`);
+      }
+      if (config.geminiKey) return geminiProvider().reply(history, s);
+      return `${COACH_BUSY_PREFIX}\n\n${await mock.reply(history, s)}`;
+    },
+  };
+}
+
 let current: CoachProvider | null = null;
 
 export function getCoach(): CoachProvider {
@@ -207,6 +231,13 @@ export function getCoach(): CoachProvider {
 }
 
 function pickCoach(): CoachProvider {
+  if (config.coachProvider === "openrouter") {
+    if (!config.openrouterKey) {
+      console.warn("[coach] COACH_PROVIDER=openrouter but OPENROUTER_API_KEY is empty - using mock coach.");
+      return mock;
+    }
+    return openrouterProvider();
+  }
   if (config.coachProvider === "gemini") {
     if (!config.geminiKey) {
       console.warn("[coach] COACH_PROVIDER=gemini but GEMINI_API_KEY is empty - using mock coach.");
@@ -224,5 +255,5 @@ function pickCoach(): CoachProvider {
   return mock;
 }
 
-/** True when the AI provider's terms let it use coach chats to improve its own products (Gemini free tier). */
-export const coachSharesForTraining = () => getCoach().name === "gemini" && config.geminiFreeTier;
+/** True when the AI provider's terms let it use coach chats to improve its own products (Gemini free tier, also as a backup). */
+export const coachSharesForTraining = () => ["gemini", "openrouter"].includes(getCoach().name) && !!config.geminiKey && config.geminiFreeTier;

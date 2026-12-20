@@ -74,6 +74,18 @@ The free tier has per-minute and per-day limits. When Google refuses a request, 
 user's data with the rule-based coach instead of failing. On the free tier Google may use the chats to improve
 its products; the app says so before the user turns the coach on, and so does the privacy policy.
 
+**OpenRouter (paid).** One key for many AI models, for the coach and for photo, text and voice food logging:
+
+```
+COACH_PROVIDER=openrouter
+PHOTO_PROVIDER=openrouter
+OPENROUTER_API_KEY=...      # from openrouter.ai/settings/keys; set a credit limit on it
+OPENROUTER_MODEL=           # optional; empty = google/gemini-3.5-flash-lite. Must accept images and audio
+```
+
+Keep `GEMINI_API_KEY` set and Gemini answers when OpenRouter fails. Users are asked for permission again after the
+switch, because their data goes to a new company.
+
 **Claude (paid).**
 
 ```
