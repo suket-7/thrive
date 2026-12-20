@@ -8,7 +8,7 @@ import { CORAL, Count, Fill, GREEN, PINK, Ring } from "./scenes";
 import { Chars, Phone, Shot } from "./ui";
 
 const SCREENS = [
-  ["today", "Home", "Your daily plan, calories, protein, and steps."],
+  ["home", "Home", "Your daily plan, calories, protein, and steps."],
   ["workout", "Workout", "Know exactly what to lift on every set."],
   ["train", "Train", "Follow your plan with animated exercise guides."],
   ["food", "Food", "Track meals, calories, and macros in one place."],

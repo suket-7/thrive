@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Phone, Shot } from "./ui";
 
 const CARDS = [
-  ["today", "Home"],
+  ["home", "Home"],
   ["train", "Train"],
   ["food", "Food"],
 ] as const;

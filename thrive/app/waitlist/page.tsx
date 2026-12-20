@@ -31,7 +31,7 @@ export default function WaitlistPage() {
             {POINTS.map(([icon, text]) => <li key={icon}><em>{art[icon]}</em>{text}</li>)}
           </ul>
         </div>
-        <Phone><Shot name="today" alt="Thrive home screen with calories, protein, recovery and steps, shown with sample data" eager /></Phone>
+        <Phone><Shot name="home" alt="Thrive home screen with calories, protein, recovery and steps, shown with sample data" eager /></Phone>
       </main>
       <Footer />
     </>
