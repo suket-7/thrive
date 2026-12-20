@@ -75,6 +75,7 @@ export function privacyPage() {
 <h2>What we collect</h2>
 <ul>
   <li><strong>Account:</strong> your name, email address and password. We store only a scrambled (hashed) form of your password, never the password itself.</li>
+  <li><strong>Waitlist:</strong> if you join the waitlist on our website, your email address and which link brought you there. We use it only to tell you when the app is ready. Email us to be removed.</li>
   <li><strong>Profile:</strong> sex, birth year, height, weight, goal and pace, activity level, training experience, diet type, training days, session length and program, an estimate of body fat, the kinds of training and food you like and any foods you leave out, whether you are pregnant or breastfeeding (if you say so), and step and sleep goals.</li>
   <li><strong>What you log:</strong> food entries and foods you add, workouts (exercises, sets, weights, reps, notes), workouts you save and exercises you mark as favourites, recipes and saved meals, water, body weight and measurements, exercise notes, cardio and sports sessions, daily steps, sleep, and morning check-ins (energy, soreness, stress, motivation).</li>
   <li><strong>Steps:</strong> with your permission, the app counts your steps with the phone itself (on Android using Google Play services' on-device recording, without a Google account; on iPhone using the motion sensor) and saves the daily totals to your account. Elsewhere you type them in.</li>

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { auth, HttpError, parse, requireAdmin } from "../http";
-import { Food, FoodReport, NUTRIENT_KEYS } from "../models";
+import { Food, FoodReport, NUTRIENT_KEYS, Waitlist } from "../models";
 
 /**
  * Food review, for the people listed in ADMIN_EMAILS: fix values against IFCT 2017 or the packet label,
@@ -9,6 +9,14 @@ import { Food, FoodReport, NUTRIENT_KEYS } from "../models";
  */
 const r = Router();
 r.use("/admin", auth, requireAdmin);
+
+/** Everyone waiting for launch, newest first, and how many came from each place. */
+r.get("/admin/waitlist", async (_req, res) => {
+  const people = await Waitlist.find().sort({ createdAt: -1 }).select("email from createdAt -_id").lean();
+  const sources: Record<string, number> = {};
+  for (const p of people) sources[p.from ?? "direct"] = (sources[p.from ?? "direct"] ?? 0) + 1;
+  res.json({ total: people.length, sources, people });
+});
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Shared foods only: private foods typed in by a user (no barcode) are theirs alone. */

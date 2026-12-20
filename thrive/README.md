@@ -15,6 +15,7 @@ npx vercel --prod
 | Store links, site address, header links, legal links | `lib/site.ts` |
 | Header and phone menu | `components/Nav.tsx` |
 | Main buttons, how it works, common questions | `components/Info.tsx` |
+| Waitlist page (`/waitlist`; add `?from=instagram` to a link to see where people came from) | `app/waitlist/page.tsx`, `components/WaitlistForm.tsx`. Saved by `server/src/routes/waitlist.ts` |
 | Demo scenes in the selector | `components/scenes.tsx` |
 | Meal photo demo (two phones) | `components/MealPhoto.tsx`, photo in `public/food/` (CC0, from rawpixel.com image 5905447) |
 | How scenes are timed (`data-at`, `data-fx`) | `lib/useStory.ts` |

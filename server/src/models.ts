@@ -378,6 +378,16 @@ const PhotoScanSchema = new Schema(
 );
 export const PhotoScan = mongoose.model("PhotoScan", PhotoScanSchema);
 
+// ---------- Waitlist (emails left on the website before launch) ----------
+const WaitlistSchema = new Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    from: String,
+  },
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
+export const Waitlist = mongoose.model("Waitlist", WaitlistSchema);
+
 // ---------- Weekly review (one per user per Monday-to-Sunday week, written once and then kept) ----------
 const WeeklyReviewSchema = new Schema(
   {

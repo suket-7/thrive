@@ -2,5 +2,5 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/download", "/manifesto", "/privacy-choices"].map((path) => ({ url: new URL(path, SITE_URL).href }));
+  return ["/", "/download", "/waitlist", "/manifesto", "/privacy-choices"].map((path) => ({ url: new URL(path, SITE_URL).href }));
 }
