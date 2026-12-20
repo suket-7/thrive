@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Host_Grotesk, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
+import { Analytics } from "@/components/Analytics";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable}`}><body>{children}</body></html>;
+  return <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable}`}><body>{children}<Analytics /></body></html>;
 }

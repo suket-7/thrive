@@ -14,7 +14,7 @@ export default function Manifesto() {
         <p>Thrive starts from your day. What you ate, in the portions you eat it in. What you lifted last time. How you slept. Then it answers one question: what should I do next?</p>
         <p>We think advice should show its working. When the weight goes up, you can see why. When it&apos;s a day to hold back, you can see that too.</p>
         <p>And we think your data is yours. The app asks before anything goes to an AI service, and you can delete your account from inside the app.</p>
-        <div className="page-next"><Glass href="/#how">See how it works</Glass></div>
+        <div className="page-next"><Glass href="/#how" track="see-how-it-works">See how it works</Glass></div>
       </main>
       <Footer />
     </>

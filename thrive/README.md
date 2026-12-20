@@ -13,6 +13,7 @@ npx vercel --prod
 | What | Where |
 |---|---|
 | Store links, site address, header links, legal links | `lib/site.ts` |
+| Visitor statistics (Umami) | `UMAMI_ID` in `lib/site.ts`; clicks marked with `data-track` are sent by `components/Analytics.tsx` |
 | Header and phone menu | `components/Nav.tsx` |
 | Main buttons, how it works, common questions | `components/Info.tsx` |
 | Waitlist page (`/waitlist`; add `?from=instagram` to a link to see where people came from) | `app/waitlist/page.tsx`, `components/WaitlistForm.tsx`. Saved by `server/src/routes/waitlist.ts` |

@@ -11,9 +11,9 @@ export function GetApp() {
   return (
     <>
       <div className="actions">
-        {android && <Glass href={android}><AndroidIcon />Get it on Android</Glass>}
-        {ios && <Glass href={ios}><PhoneIcon />Get it on iPhone</Glass>}
-        {!android && !ios && <Glass href="/#how">See how it works</Glass>}
+        {android && <Glass href={android} track="get-android"><AndroidIcon />Get it on Android</Glass>}
+        {ios && <Glass href={ios} track="get-iphone"><PhoneIcon />Get it on iPhone</Glass>}
+        {!android && !ios && <Glass href="/#how" track="see-how-it-works">See how it works</Glass>}
       </div>
       {soon && <p className="soon">{soon}</p>}
     </>
@@ -54,7 +54,7 @@ export function Faq() {
     <section className="faq" id="faq">
       <h2>Common questions.</h2>
       <div className="faq-list">
-        {QUESTIONS.map(([q, a]) => <details key={q}><summary>{q}<i aria-hidden="true" /></summary><p>{a}</p></details>)}
+        {QUESTIONS.map(([q, a]) => <details key={q}><summary data-track="faq-open" data-track-detail={q}>{q}<i aria-hidden="true" /></summary><p>{a}</p></details>)}
       </div>
     </section>
   );

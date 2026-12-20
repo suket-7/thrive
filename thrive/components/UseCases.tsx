@@ -75,7 +75,7 @@ function Rail({ active, onPick }: { active: number; onPick: (i: number) => void 
       {Array.from({ length: COPIES * N }, (_, k) => {
         const i = k % N, main = k - center > -N / 2 && k - center <= N / 2; // one copy of each, nearest the pill
         return (
-          <button key={k} className="case" onClick={() => onPick(i)} tabIndex={k === center ? 0 : -1} aria-hidden={!main || undefined} aria-pressed={main ? i === active : undefined}>
+          <button key={k} className="case" data-track="demo-pick" data-track-detail={SCENES[i].name} onClick={() => onPick(i)} tabIndex={k === center ? 0 : -1} aria-hidden={!main || undefined} aria-pressed={main ? i === active : undefined}>
             <em>{art[SCENES[i].icon]}</em>{SCENES[i].name}
           </button>
         );

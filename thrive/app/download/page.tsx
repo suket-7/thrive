@@ -24,7 +24,7 @@ export default async function Download() {
           <h1>Get Thrive</h1>
           <p>Take the guesswork out of getting fit.</p>
           {live.length
-            ? live.map((p) => <a key={p.name} className="get-main" href={p.url}>{p.icon}Download for {p.name}</a>)
+            ? live.map((p) => <a key={p.name} className="get-main" href={p.url} data-track={`get-${p.name.toLowerCase()}`}>{p.icon}Download for {p.name}</a>)
             : <><p className="get-status">Coming soon to your phone</p><p>We&apos;re getting the app ready. The download links will appear on this page.</p></>}
           {live.length > 0 && <>
             <div className="get-or">Open on your phone</div>
@@ -33,10 +33,10 @@ export default async function Download() {
           </>}
           <div className="platforms">
             {platforms.map((p) => p.url
-              ? <a key={p.name} href={p.url}>{p.icon}{p.name}</a>
+              ? <a key={p.name} href={p.url} data-track={`get-${p.name.toLowerCase()}`}>{p.icon}{p.name}</a>
               : <span key={p.name}>{p.icon}{p.name}<small>soon</small></span>)}
           </div>
-          {!live.length && <div className="get-explore"><Glass href="/#features">Explore the features</Glass></div>}
+          {!live.length && <div className="get-explore"><Glass href="/#features" track="explore-features">Explore the features</Glass></div>}
         </div>
       </main>
       <Footer />

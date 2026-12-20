@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Mark } from "./icons";
 
-export function Glass({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+export function Glass({ href, children, className = "", track }: { href: string; children: ReactNode; className?: string; track?: string }) {
   return (
-    <Link href={href} className={`glass ${className}`}>
+    <Link href={href} className={`glass ${className}`} data-track={track}>
       <span className="glass-label">{children}</span>
       <span className="glass-shine" />
       <span className="glass-ring" />

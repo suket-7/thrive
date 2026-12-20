@@ -44,7 +44,7 @@ export function Nav({ cta = "Get Thrive", href = "/download" }: { cta?: string; 
           <button ref={toggle} className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
             {open ? <CloseIcon /> : <MenuIcon />}
           </button>
-          <Glass href={href} className="glass-nav">{cta}</Glass>
+          <Glass href={href} className="glass-nav" track="header-button">{cta}</Glass>
         </div>
         <nav id="menu" className="nav-menu" aria-label="Menu" hidden={!open}>{links}</nav>
       </header>
