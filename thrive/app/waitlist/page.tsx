@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { art, type ArtName } from "@/components/icons";
-import { pageMeta } from "@/lib/seo";
+import { breadcrumb, pageMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 import { Footer, Phone, Shot } from "@/components/ui";
 import { WaitlistForm } from "@/components/WaitlistForm";
@@ -16,7 +17,8 @@ const POINTS: [ArtName, string][] = [
 export default function WaitlistPage() {
   return (
     <>
-      <Nav cta="See features" href="/#features" />
+      <JsonLd data={[breadcrumb(["Waitlist", "/waitlist"])]} />
+      <Nav cta="See features" href="/features" />
       <main className="wait" id="main">
         <div>
           <h1>Be first to try Thrive.</h1>

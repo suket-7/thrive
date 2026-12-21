@@ -5,7 +5,7 @@ import { useStory } from "@/lib/useStory";
 import { art, type ArtName } from "./icons";
 import { Reveal } from "./Motion";
 import { CORAL, Count, Fill, GREEN, PINK, Ring } from "./scenes";
-import { Chars, Phone, Shot } from "./ui";
+import { Chars, More, Phone, Shot } from "./ui";
 
 const SCREENS = [
   ["home", "Home", "Your daily plan, calories, protein, and steps."],
@@ -31,6 +31,7 @@ export function Gallery() {
           </figure>
         ))}
       </div>
+      <More href="/features">Explore all features</More>
     </section>
   );
 }
@@ -90,6 +91,7 @@ export function Science() {
         <li><b><Count at={0.25} to={12} /></b>training programs</li>
         <li><b><Count at={0.4} to={1} /></b>personalized coach</li>
       </ul>
+      <More href="/science">Read the science in full</More>
     </section>
   );
 }

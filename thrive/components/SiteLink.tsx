@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
 
 /**
- * A link within the site. On the home page, links to its sections ("/#faq") scroll there directly:
+ * A link within the site. On the home page, links to its sections ("/#waitlist") scroll there directly:
  * Next's own link doesn't scroll when the address has something after "?", as in links from Instagram and Facebook.
  */
 export function SiteLink({ href, onClick, ...rest }: ComponentProps<typeof Link> & { href: string }) {

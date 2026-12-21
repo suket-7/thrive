@@ -8,7 +8,7 @@ import { SiteLink } from "@/components/SiteLink";
 import { Footer } from "@/components/ui";
 import { WaitlistForm } from "@/components/WaitlistForm";
 import { formatDate, getPost, getPosts, imageUrl, readingTime, render } from "@/lib/blog";
-import { PUBLISHER, pageTitle } from "@/lib/seo";
+import { breadcrumb, PUBLISHER, pageTitle } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -37,7 +37,7 @@ export default async function Article({ params }: Props) {
     <>
       <JsonLd data={[
         { "@type": "BlogPosting", headline: post.title, description: post.description, image: [imageUrl(post.image)], datePublished: post.published_at, dateModified: post.updated_at, articleSection: post.category, inLanguage: "en-US", mainEntityOfPage: url, author: { "@type": "Organization", name: "Thrive", url: `${SITE_URL}/editorial` }, publisher: { "@type": "Organization", ...PUBLISHER }, citation: post.sources.map((s) => s.url) },
-        { "@type": "BreadcrumbList", itemListElement: [["Home", SITE_URL], ["Blog", `${SITE_URL}/blog`], [post.title, url]].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) },
+        breadcrumb(["Blog", "/blog"], [post.title, `/blog/${post.slug}`]),
       ]} />
       <Nav />
       <main className="article" id="main">

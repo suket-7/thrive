@@ -17,12 +17,12 @@ export const STORES = { android: "", ios: "" };
 /** False until there is a store link. Until then, the site's buttons lead to the waitlist. */
 export const LAUNCHED = !!(STORES.android || STORES.ios);
 
-/** Header links, in the order the sections appear on the home page. */
+/** Header links. Each is a page of its own, not a section of the home page: Google can only list pages under a search result. */
 export const NAV_LINKS = [
-  ["Features", "/#features"],
-  ["How it works", "/#how"],
-  ["Science", "/#science"],
-  ["FAQ", "/#faq"],
+  ["Features", "/features"],
+  ["How it works", "/how-it-works"],
+  ["Science", "/science"],
+  ["FAQ", "/faq"],
   ["Blog", "/blog"],
   ["Why Thrive", "/manifesto"],
 ] as const;

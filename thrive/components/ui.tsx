@@ -14,6 +14,9 @@ export function Glass({ href, children, className = "", track }: { href: string;
   );
 }
 
+/** A quiet link from a section of the home page to the page with the full story. */
+export const More = ({ href, children }: { href: string; children: ReactNode }) => <p className="more"><SiteLink href={href}>{children}</SiteLink></p>;
+
 export function Footer() {
   return (
     <footer className="foot">

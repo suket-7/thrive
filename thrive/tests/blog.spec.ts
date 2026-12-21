@@ -22,7 +22,7 @@ test("blog: unknown articles are not found", async ({ request }) => {
 
 test("search: every page in the sitemap has its own title, description, address and one main heading", async ({ request, page }) => {
   const urls = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(urls.length).toBeGreaterThanOrEqual(56);
+  expect(urls.length).toBeGreaterThanOrEqual(60);
   const seen = new Set<string>(), links = new Set<string>(), ids = new Map<string, string[]>();
   for (const url of urls) {
     const res = await request.get(url.replace(SITE, "") || "/");
@@ -55,4 +55,20 @@ test("search: every page in the sitemap has its own title, description, address 
     if (ids.has(path)) { if (hash) expect(ids.get(path), link).toContain(hash); }
     else if (!["/terms", "/privacy"].includes(path)) expect((await request.get(path)).status(), link).toBe(200);
   }
+});
+
+test("search: Google can read the icon, the site name and the main pages", async ({ request, page }) => {
+  await page.goto("/");
+  const icons = await page.locator("link[rel=icon]").evaluateAll((all) => all.map((e) => e.getAttribute("href")!));
+  // Fixed addresses, without the "?..." that changes with every new version.
+  expect(icons).toEqual(["/favicon.ico", "/icon-96.png", "/icon-192.png", "/icon.svg"]);
+  for (const path of [...icons, "/apple-icon", "/logo.png"]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"], path).toMatch(/^image\//);
+  }
+  const data = (await page.locator("script[type='application/ld+json']").allTextContents()).flatMap((t) => JSON.parse(t)["@graph"]);
+  expect(data.find((d) => d["@type"] === "WebSite")).toMatchObject({ name: "Thrive", url: `${SITE}/` });
+  const menu = await page.locator(".nav-links a").evaluateAll((all) => all.map((e) => e.getAttribute("href")!));
+  expect(menu).toEqual(["/features", "/how-it-works", "/science", "/faq", "/blog", "/manifesto"]);
 });

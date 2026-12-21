@@ -19,7 +19,7 @@ export default async function Download() {
   const live = platforms.filter((p) => p.url);
   return (
     <>
-      <Nav cta="Learn more" href="/#how" />
+      <Nav cta="Learn more" href="/how-it-works" />
       <main className="get" id="main">
         <div className="get-card">
           <Mark size={56} />

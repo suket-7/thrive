@@ -38,7 +38,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1363, 936], [1280, 80
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     await page.setViewportSize({ width, height });
-    for (const path of ["/", "/download", "/waitlist", "/manifesto", "/privacy-choices", "/editorial", "/blog", "/blog/exercise-and-blood-pressure"]) {
+    for (const path of ["/", "/features", "/how-it-works", "/science", "/faq", "/download", "/waitlist", "/manifesto", "/privacy-choices", "/editorial", "/blog", "/blog/exercise-and-blood-pressure"]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
     }

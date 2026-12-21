@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Continuity } from "@/components/Continuity";
 import { Deck } from "@/components/Deck";
+import { JsonLd } from "@/components/JsonLd";
 import { Faq, GetApp, HowItWorks } from "@/components/Info";
 import { Reveal, Rotor } from "@/components/Motion";
 import { Gallery, Science, WholeDay } from "@/components/Sections";
@@ -9,13 +10,19 @@ import { Chars, Footer } from "@/components/ui";
 import { LatestPosts } from "@/components/PostCard";
 import { UseCases } from "@/components/UseCases";
 import { WaitlistForm } from "@/components/WaitlistForm";
-import { LAUNCHED } from "@/lib/site";
+import { DESCRIPTION, PUBLISHER } from "@/lib/seo";
+import { LAUNCHED, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <>
+      {/* The name Google may show above results. It reads this from the home page only. */}
+      <JsonLd data={[
+        { "@type": "Organization", ...PUBLISHER, description: DESCRIPTION },
+        { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Thrive", alternateName: ["Move With Thrive", "MoveWithThrive", "movewiththrive.com"], url: `${SITE_URL}/`, inLanguage: "en-US", publisher: { "@id": PUBLISHER["@id"] } },
+      ]} />
       <Nav />
       <main id="main">
         <section className="hero" id="top">

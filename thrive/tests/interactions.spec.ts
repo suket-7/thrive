@@ -77,16 +77,24 @@ test("before launch, no button promises a download", async ({ page }) => {
   await expect(page.locator(".hero")).toBeVisible();
 });
 
-test("header links lead to their sections, also from other pages", async ({ page }) => {
-  for (const [label, id] of [["Features", "features"], ["How it works", "how"], ["Science", "science"], ["FAQ", "faq"]]) {
-    await page.goto("/manifesto");
+test("header links lead to pages of their own, also from other pages", async ({ page }) => {
+  for (const [label, path] of [["Features", "features"], ["How it works", "how-it-works"], ["Science", "science"], ["FAQ", "faq"], ["Blog", "blog"], ["Why Thrive", "manifesto"]]) {
+    await page.goto("/waitlist");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`/#${id}$`));
-    // The heading must end up on screen and clear of the fixed header.
-    await expect.poll(async () => (await page.locator(`#${id} h2`).boundingBox())?.y ?? 0, { message: label }).toBeLessThan(260);
-    await page.waitForTimeout(700);
-    expect((await page.locator(`#${id} h2`).boundingBox())!.y, label).toBeGreaterThan(104);
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
+    await expect(page.locator("h1")).toBeInViewport();
+    // The heading must be clear of the fixed header.
+    expect((await page.locator("h1").boundingBox())!.y, label).toBeGreaterThan(104);
   }
+});
+
+test("home page sections lead to the pages with the full story", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.locator(".more a").evaluateAll((all) => all.map((e) => e.getAttribute("href")))).toEqual(["/how-it-works", "/features", "/science", "/faq"]);
+  await page.locator(".more a").last().click();
+  await expect(page).toHaveURL(/\/faq$/);
+  await page.getByText("What is the recovery score?").click();
+  await expect(page.getByText("A number from 0 to 100")).toBeVisible();
 });
 
 test("phone menu opens, closes with Escape, and navigates", async ({ page }) => {
@@ -101,8 +109,9 @@ test("phone menu opens, closes with Escape, and navigates", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
   await page.getByRole("button", { name: "Open menu" }).click();
   await menu.getByRole("link", { name: "FAQ" }).click();
+  await expect(page).toHaveURL(/\/faq$/);
   await expect(menu).toBeHidden();
-  await expect(page.locator("#faq h2")).toBeInViewport();
+  await expect(page.locator("h1")).toBeInViewport();
 });
 
 test("questions open, and unknown pages offer a way back", async ({ page }) => {
@@ -162,10 +171,10 @@ test("reduced motion shows finished demos", async ({ page }) => {
 test("section links also scroll for visitors from Instagram or Facebook, every time", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?fbclid=abc");
-  const link = page.locator(".nav-links").getByRole("link", { name: "FAQ" });
+  const link = page.locator(".hero .glass");
   for (let i = 0; i < 2; i++) {
     await link.click();
-    await expect(page.locator("#faq h2")).toBeInViewport();
+    await expect(page.locator("#waitlist h2").first()).toBeInViewport();
     await page.getByRole("link", { name: "Thrive home" }).click();
     await expect(page.locator("h1")).toBeInViewport();
   }
