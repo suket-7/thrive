@@ -5,7 +5,7 @@ import { Nav } from "@/components/Nav";
 import { Footer, Phone, Shot } from "@/components/ui";
 import { WaitlistForm } from "@/components/WaitlistForm";
 
-export const metadata: Metadata = pageMeta("Join the Waitlist", "Thrive is coming soon to Android and iPhone. Join the waitlist and we'll email you when it's ready.", "/waitlist");
+export const metadata: Metadata = pageMeta("Join the Thrive Waitlist: AI Fitness Coach App", "Thrive is coming soon to Android and iPhone. Join the waitlist and we'll email you when it's ready.", "/waitlist");
 
 const POINTS: [ArtName, string][] = [
   ["camera", "Snap your meal and get its calories and protein"],
@@ -26,7 +26,7 @@ export default function WaitlistPage() {
             {POINTS.map(([icon, text]) => <li key={icon}><em>{art[icon]}</em>{text}</li>)}
           </ul>
         </div>
-        <Phone><Shot name="home" alt="Thrive home screen with calories, protein, recovery and steps, shown with sample data" eager /></Phone>
+        <Phone><Shot name="home" alt="Thrive home screen with calories, protein, recovery and steps, shown with sample data" main /></Phone>
       </main>
       <Footer />
     </>

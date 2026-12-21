@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer, Glass } from "@/components/ui";
 
-export const metadata: Metadata = pageMeta("Why Thrive", "Most fitness apps only see part of your day. Why Thrive starts from all of it.", "/manifesto");
+export const metadata: Metadata = pageMeta("Why Thrive: Fitness That Fits Your Real Life", "Most fitness apps only see part of your day. Thrive looks at your food, workouts, and sleep together, then tells you what to do next.", "/manifesto");
 
 export default function Manifesto() {
   return (

@@ -7,7 +7,7 @@ import { Chars, Glass } from "./ui";
 export function PostCard({ post, level: H = "h3", big }: { post: Card; level?: "h2" | "h3"; big?: boolean }) {
   return (
     <article className={big ? "post-card big" : "post-card"}>
-      <Image src={imageUrl(post.image)} alt={post.image_alt} width={1600} height={900} sizes={big ? "(max-width: 900px) 92vw, 640px" : "(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 380px"} preload={big} />
+      <Image src={imageUrl(post.image)} alt={post.image_alt} width={1600} height={900} sizes={big ? "(max-width: 900px) 92vw, 640px" : "(max-width: 640px) 92vw, (max-width: 1000px) 45vw, 380px"} preload={big} fetchPriority={big ? "high" : undefined} />
       <div>
         <p className="post-tag"><b>{post.category}</b>{post.format}</p>
         <H><SiteLink href={`/blog/${post.slug}`}>{post.title}</SiteLink></H>

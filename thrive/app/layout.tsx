@@ -20,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable}`}><body><JsonLd data={[{ "@type": "Organization", ...PUBLISHER, logo: `${SITE_URL}/apple-icon` }, { "@type": "WebSite", name: "Thrive", url: SITE_URL }]} />{children}<Analytics /></body></html>;
+  return <html lang="en-US" data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable}`}><body><JsonLd data={[{ "@type": "Organization", ...PUBLISHER, description }, { "@type": "WebSite", name: "Thrive", alternateName: ["Move With Thrive", "movewiththrive.com"], url: SITE_URL, inLanguage: "en-US", publisher: { "@id": PUBLISHER["@id"] } }]} />{children}<Analytics /></body></html>;
 }

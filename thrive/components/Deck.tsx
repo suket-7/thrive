@@ -33,7 +33,7 @@ export function Deck() {
         return (
           <button key={name} className="deck-card" data-slot={slot} aria-label={`${title} screen`} aria-pressed={slot === "front"}
             onClick={() => { if (!swiped.current) setFront(i); }}>
-            <Phone><Shot name={name} alt="" eager={i === 0} /></Phone>
+            <Phone><Shot name={name} alt="" main={i === 0} eager /></Phone>
           </button>
         );
       })}

@@ -23,7 +23,7 @@ export function MealPhoto() {
           <div className="camera">
             <Photo className="camera-fill" sizes="300px" />
             <span className="camera-title">Meal photo</span>
-            <div className="finder"><Photo className="finder-photo" sizes="500px" /><i /><i /><i /><i /><b className="beam" /></div>
+            <div className="finder"><Photo className="finder-photo" sizes="(max-width: 640px) 240px, 500px" /><i /><i /><i /><i /><b className="beam" /></div>
             <span className="camera-note" data-at={0.5}>Recognizing your food…</span>
             <span className="shutter" />
           </div>
@@ -37,9 +37,9 @@ export function MealPhoto() {
         <div data-at={1}>
           <Phone>
             <div className="review">
-              <Photo className="review-photo" sizes="500px" />
+              <Photo className="review-photo" sizes="(max-width: 640px) 240px, 500px" />
               <div className="review-body">
-                <h4>Check your meal</h4>
+                <p className="name">Check your meal</p>
                 {ITEMS.map(([name, match, portion], i) => (
                   <div key={name} className="card row" data-at={1.8 + i * 0.2}>
                     <i className="tick" data-at={2.3 + i * 0.25} data-fx="tick"><CheckIcon /></i>

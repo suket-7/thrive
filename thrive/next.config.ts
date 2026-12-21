@@ -10,8 +10,8 @@ const config: NextConfig = {
   turbopack: { root: __dirname },
   // The server publishes the legal pages, so there is only one version of each.
   redirects: async () => [
-    // The site's first address. Links to it keep working.
-    { source: "/:path*", has: [{ type: "host", value: "liftiq-iota.vercel.app" }], destination: `${SITE_URL}/:path*`, permanent: false },
+    // The site's other addresses. Links to them keep working, and search engines see only one copy of the site.
+    ...["liftiq-iota.vercel.app", "movewiththrive.vercel.app"].map((value) => ({ source: "/:path*", has: [{ type: "host" as const, value }], destination: `${SITE_URL}/:path*`, permanent: true })),
     { source: "/privacy", destination: LEGAL.privacy, permanent: false },
     { source: "/terms", destination: LEGAL.terms, permanent: false },
   ],

@@ -22,7 +22,7 @@ test("blog: unknown articles are not found", async ({ request }) => {
 
 test("search: every page in the sitemap has its own title, description, address and one main heading", async ({ request, page }) => {
   const urls = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(urls.length).toBeGreaterThanOrEqual(32);
+  expect(urls.length).toBeGreaterThanOrEqual(31);
   const seen = new Set<string>(), links = new Set<string>(), ids = new Map<string, string[]>();
   for (const url of urls) {
     const res = await request.get(url.replace(SITE, "") || "/");

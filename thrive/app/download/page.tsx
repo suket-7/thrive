@@ -4,9 +4,10 @@ import { AndroidIcon, Mark, PhoneIcon } from "@/components/icons";
 import { pageMeta } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer, Glass } from "@/components/ui";
-import { SITE_URL, STORES } from "@/lib/site";
+import { LAUNCHED, SITE_URL, STORES } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta("Get Thrive", "Thrive, the AI fitness coach for workouts, food, sleep, and recovery, is coming soon to Android and iPhone. Join the waitlist.", "/download");
+/** Until the app is out, this page has nothing to download, so search engines are sent to the waitlist page instead. */
+export const metadata: Metadata = { ...pageMeta("Download Thrive: AI Fitness Coach App", "Thrive, the AI fitness coach for workouts, food, sleep, and recovery, is coming soon to Android and iPhone. Join the waitlist.", "/download"), ...(!LAUNCHED && { robots: { index: false, follow: true } }) };
 
 const platforms = [
   { name: "Android", url: STORES.android, icon: <AndroidIcon /> },

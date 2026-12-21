@@ -20,7 +20,7 @@ export default function Home() {
       <main id="main">
         <section className="hero" id="top">
           <h1><Chars lines={["Take the guesswork", "out of getting fit."]} /></h1>
-          <p className="lead">Thrive connects your workouts, nutrition, sleep, and recovery to tell you exactly how to train, what to eat, and when to rest.</p>
+          <p className="lead">One AI fitness coach for your workouts, nutrition, sleep, and recovery. Know exactly how to train, what to eat, and when to rest.</p>
           <GetApp />
           <Deck />
         </section>

@@ -3,7 +3,7 @@ import { Nav } from "@/components/Nav";
 import { Footer, Glass } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta("How We Write", "How Thrive's articles are made: where the facts come from, how we use AI, and what our articles can't do for you.", "/editorial");
+export const metadata: Metadata = pageMeta("How We Write Our Health Articles", "How Thrive's articles are made: where the facts come from, how we use AI, and what our articles can't do for you.", "/editorial");
 
 export default function Editorial() {
   return (

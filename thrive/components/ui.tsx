@@ -60,6 +60,7 @@ export function Phone({ children, className = "", style }: { children?: ReactNod
   );
 }
 
-export function Shot({ name, alt, eager }: { name: string; alt: string; eager?: boolean }) {
-  return <Image draggable={false} className="shot" src={`/screenshots/light/${name}.png`} alt={alt} width={780} height={1688} sizes="378px" preload={eager} />;
+/** "main" is the picture visitors see first: it is loaded before everything else. "eager" ones follow; the rest wait until they are scrolled to. */
+export function Shot({ name, alt, main, eager }: { name: string; alt: string; main?: boolean; eager?: boolean }) {
+  return <Image draggable={false} className="shot" src={`/screenshots/light/${name}.png`} alt={alt} width={780} height={1688} sizes="(max-width: 640px) 240px, 378px" {...(main ? { preload: true, fetchPriority: "high" } : eager && { loading: "eager" })} />;
 }

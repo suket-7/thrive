@@ -34,7 +34,7 @@ export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode 
     id: "workouts", name: "Workouts", icon: "dumbbell", view: (
       <>
         <div className="card" data-at={0.3}>
-          <h4>Back Squat</h4><small className="coral">Quads, Glutes</small>
+          <p className="name">Back Squat</p><small className="coral">Quads, Glutes</small>
           <p className="note">Last time: 60×8 · 60×8 · 60×8</p>
           <p className="violet" data-at={1.1}>You hit your rep target. Go up to 65 kg.</p>
           <div className="set head"><b>Set</b><span>kg</span><span>Reps</span><i /></div>
@@ -73,7 +73,7 @@ export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode 
         </div>
         <p className="hint" data-at={0.6}>Point at the barcode</p>
         <div className="card" data-at={2.4}>
-          <h4>Greek Yogurt (plain)</h4><small>1 container · 6 oz</small>
+          <p className="name">Greek Yogurt (plain)</p><small>1 container · 6 oz</small>
           <div className="trio">
             <div><b><Count at={2.8} to={124} /></b><small>cal</small></div><div><b><Count at={2.8} to={17} /> g</b><small>protein</small></div><div><b><Count at={2.8} to={7} /> g</b><small>carbs</small></div>
           </div>
@@ -86,12 +86,12 @@ export const SCENES: { id: string; name: string; icon: ArtName; view: ReactNode 
     id: "sleep", name: "Sleep", icon: "moon", view: (
       <>
         <div className="card" data-at={0.3}>
-          <small>Last 7 nights</small><h4>7 hr 18 min average</h4>
+          <small>Last 7 nights</small><p className="name">7 hr 18 min average</p>
           <div className="nights">{[82, 91, 74, 96, 88, 70, 94].map((h, i) => <div key={i}><i data-at={0.8 + i * 0.16} style={{ height: `${h}%` }} /><small>{"SMTWTFS"[i]}</small></div>)}</div>
         </div>
         <div className="card split" data-at={2.8}>
           <Ring at={3} to={0.72} color={CORAL}><b><Count at={3} to={72} /></b><small>Sleep score</small></Ring>
-          <div><small>Weekly sleep debt</small><h4 style={{ color: GOLD }}>4 hr 36 min</h4></div>
+          <div><small>Weekly sleep debt</small><p className="name" style={{ color: GOLD }}>4 hr 36 min</p></div>
         </div>
         <Iq at={4.6}>Lights out a little earlier tonight and you&apos;ll start paying it back.</Iq>
       </>
