@@ -30,7 +30,7 @@ export function HowItWorks() {
   return (
     <section className="how" id="how">
       <Reveal>
-        <h2><Chars lines={["How Thrive works."]} /></h2>
+        <Chars as="h2" lines={["How Thrive works."]} />
         <p className="lead" data-after>Set up once. After that, just log your day.</p>
         <ol className="facts steps">
           {STEPS.map(([icon, title, text], i) => <li key={title} data-after><div><em>{art[icon]}</em><span aria-hidden="true">{i + 1}</span></div><h3>{title}</h3><p>{text}</p></li>)}

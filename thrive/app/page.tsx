@@ -26,14 +26,14 @@ export default function Home() {
       <Nav />
       <main id="main">
         <section className="hero" id="top">
-          <h1><Chars lines={["Take the guesswork", "out of getting fit."]} /></h1>
+          <Chars as="h1" lines={["Take the guesswork", "out of getting fit."]} />
           <p className="lead">One AI fitness coach for your workouts, nutrition, sleep, and recovery. Know exactly how to train, what to eat, and when to rest.</p>
           <GetApp />
           <Deck />
         </section>
         <section className="cases" id="features">
           <Reveal>
-            <h2><Chars lines={["Everything you need", "to make progress."]} /></h2>
+            <Chars as="h2" lines={["Everything you need", "to make progress."]} />
             <p className="lead" data-after>Plan your workouts. Track your meals. Understand your recovery. Know what to do next.</p>
           </Reveal>
           <UseCases />
@@ -46,7 +46,8 @@ export default function Home() {
         <LatestPosts />
         <Faq />
         <section className="closing" id="waitlist">
-          <h2><span className="sr-only">Let Thrive figure out your next workout, daily calories, protein goal, next set, recovery day, and training plan</span><span aria-hidden="true">Let Thrive figure out your</span><Rotor /></h2>
+          <h2 className="sr-only">Let Thrive figure out your next workout</h2>
+          <div className="closing-line" aria-hidden="true">Let Thrive figure out your<Rotor /></div>
           <p className="lead">{LAUNCHED ? "Less time planning. More time making progress." : "Coming soon to Android and iPhone. Join the waitlist to be first to try it."}</p>
           {LAUNCHED ? <GetApp /> : <WaitlistForm />}
         </section>

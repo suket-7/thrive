@@ -34,12 +34,11 @@ export function Footer() {
   );
 }
 
-/** Splits text so it can arrive letter by letter. Screen readers get the plain sentence. */
-export function Chars({ lines }: { lines: string[] }) {
+/** A heading split so it can arrive letter by letter. Screen readers get the plain sentence. The text is in the page once, so search engines don't read it twice. */
+export function Chars({ as: H, lines }: { as: "h1" | "h2"; lines: string[] }) {
   let i = 0;
   return (
-    <>
-      <span className="sr-only">{lines.join(" ")}</span>
+    <H aria-label={lines.join(" ")}>
       <span aria-hidden="true">
         {lines.map((line) => (
           <span key={line} className="line">
@@ -49,7 +48,7 @@ export function Chars({ lines }: { lines: string[] }) {
           </span>
         ))}
       </span>
-    </>
+    </H>
   );
 }
 

@@ -25,7 +25,7 @@ export async function LatestPosts() {
   return (
     <section className="latest">
       <Reveal>
-        <h2><Chars lines={["Train smarter, starting today."]} /></h2>
+        <Chars as="h2" lines={["Train smarter, starting today."]} />
         <p className="lead" data-after>Clear guides on lifting, eating, and recovering, with the sources to back them up.</p>
         <div className="post-grid" data-after>{posts.map((p) => <PostCard key={p.slug} post={p} />)}</div>
         <div className="actions" data-after><Glass href="/blog" track="read-blog">Read the blog</Glass></div>

@@ -4,7 +4,7 @@ import { Count } from "./scenes";
 import { Phone } from "./ui";
 
 const Photo = ({ className, sizes }: { className: string; sizes: string }) => (
-  <Image className={className} src="/food/salmon-dinner.webp" alt="" width={1024} height={768} sizes={sizes} draggable={false} />
+  <Image className={className} src="/food/salmon-dinner.webp" alt="Plate of grilled salmon, mixed salad, and tomato" width={1024} height={768} sizes={sizes} draggable={false} />
 );
 
 /** Name, how it was matched, portion, calories. Totals: 460 cal, 41 g protein. */

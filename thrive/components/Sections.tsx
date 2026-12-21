@@ -20,7 +20,7 @@ export function Gallery() {
   return (
     <section className="gallery">
       <Reveal>
-        <h2><Chars lines={["Meet your daily fitness coach."]} /></h2>
+        <Chars as="h2" lines={["Meet your daily fitness coach."]} />
         <p className="lead" data-after>See how Thrive helps you train, eat, recover, and stay on track. Screens shown with sample data.</p>
       </Reveal>
       <div className="shots" tabIndex={0} role="group" aria-label="App screenshots">
@@ -53,7 +53,7 @@ export function WholeDay() {
   return (
     <section className="day">
       <Reveal>
-        <h2><Chars lines={["A plan that adapts to your day."]} /></h2>
+        <Chars as="h2" lines={["A plan that adapts to your day."]} />
         <p className="lead" data-after>An extra walk adjusts your calorie budget. A short night changes your workout. Thrive connects it all.</p>
       </Reveal>
       <div className="board" ref={stage}>
@@ -80,7 +80,7 @@ export function Science() {
   return (
     <section className="science" id="science">
       <Reveal>
-        <h2><Chars lines={["The science behind your plan."]} /></h2>
+        <Chars as="h2" lines={["The science behind your plan."]} />
         <p className="lead" data-after>Understand how Thrive turns your daily data into personalized recommendations.</p>
         <div className="facts">
           {FACTS.map(([icon, title, text]) => <article key={title} data-after><em>{art[icon]}</em><h3>{title}</h3><p>{text}</p></article>)}

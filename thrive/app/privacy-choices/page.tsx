@@ -4,7 +4,7 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/ui";
 import { UMAMI_ID } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta("Your privacy choices", "The controls you have over your data in the Thrive app, and where to find them.", "/privacy-choices");
+export const metadata: Metadata = pageMeta("Your Privacy Choices and Data Controls", "The controls you have over your data in the Thrive app, and where to find them.", "/privacy-choices");
 
 export default function PrivacyChoices() {
   return (

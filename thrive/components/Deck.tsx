@@ -3,9 +3,9 @@ import { useRef, useState } from "react";
 import { Phone, Shot } from "./ui";
 
 const CARDS = [
-  ["home", "Home"],
-  ["train", "Train"],
-  ["food", "Food"],
+  ["home", "Home", "Thrive home screen with calories, protein, recovery, and steps"],
+  ["train", "Train", "Thrive training screen with the next workout"],
+  ["food", "Food", "Thrive food diary with calories and protein for each meal"],
 ] as const;
 const SLOTS = ["front", "left", "right"] as const;
 
@@ -28,12 +28,12 @@ export function Deck() {
       onPointerCancel={() => { start.current = null; }}
       onKeyDown={(e) => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); move(by); } }}
     >
-      {CARDS.map(([name, title], i) => {
+      {CARDS.map(([name, title, alt], i) => {
         const slot = SLOTS[(i - front + 3) % 3];
         return (
           <button key={name} className="deck-card" data-slot={slot} aria-label={`${title} screen`} aria-pressed={slot === "front"}
             onClick={() => { if (!swiped.current) setFront(i); }}>
-            <Phone><Shot name={name} alt="" main={i === 0} eager /></Phone>
+            <Phone><Shot name={name} alt={alt} main={i === 0} eager /></Phone>
           </button>
         );
       })}

@@ -152,11 +152,12 @@ test("closing line rotates", async ({ page }) => {
   await expect(second).toBeVisible({ timeout: 8000 });
 });
 
-test("legal pages forward to the server's versions", async ({ request }) => {
+test("legal pages show the server's versions at this site's address", async ({ request }) => {
+  test.setTimeout(120_000); // the server may need a minute to wake up
   for (const path of ["/privacy", "/terms"]) {
     const res = await request.get(path, { maxRedirects: 0 });
-    expect(res.status()).toBe(307);
-    expect(res.headers().location).toContain(path);
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain(path === "/privacy" ? "<h1>Privacy policy</h1>" : "<h1>Terms of use</h1>");
   }
 });
 
@@ -174,7 +175,7 @@ test("section links also scroll for visitors from Instagram or Facebook, every t
   const link = page.locator(".hero .glass");
   for (let i = 0; i < 2; i++) {
     await link.click();
-    await expect(page.locator("#waitlist h2").first()).toBeInViewport();
+    await expect(page.locator(".closing-line")).toBeInViewport();
     await page.getByRole("link", { name: "Thrive home" }).click();
     await expect(page.locator("h1")).toBeInViewport();
   }

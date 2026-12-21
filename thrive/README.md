@@ -28,6 +28,6 @@ npx vercel --prod
 | Sizes, colours, glass effect | `app/globals.css` |
 
 - Use the arrow keys in the selector to move between demos.
-- `/privacy` and `/terms` forward to the pages published by `server/`, so there is one version of each.
+- `/privacy` and `/terms` show the pages published by `server/`, so there is one version of each.
 - While the store links in `lib/site.ts` are empty, the site says "Coming soon". Fill one in and the home page and `/download` show a real button for that store (and `/download` its QR code).
 - `tests/layout.spec.ts` holds the measurements the layout is checked against.
