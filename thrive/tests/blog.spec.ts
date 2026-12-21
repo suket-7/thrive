@@ -5,7 +5,7 @@ const SITE = "https://movewiththrive.com";
 test("blog: the list leads to an article with contents, sources and a waitlist form", async ({ page }) => {
   await page.goto("/blog");
   await expect(page.locator(".post-card").first()).toBeVisible();
-  expect(await page.locator(".post-card").count()).toBeGreaterThanOrEqual(25);
+  expect(await page.locator(".post-card").count()).toBeGreaterThanOrEqual(50);
   await page.getByRole("link", { name: "How Much Protein Do You Need per Day? A Chart in Pounds" }).click();
   await expect(page).toHaveURL(/\/blog\/how-much-protein-per-day$/);
   await expect(page.locator(".prose table").first()).toBeVisible();
@@ -22,7 +22,7 @@ test("blog: unknown articles are not found", async ({ request }) => {
 
 test("search: every page in the sitemap has its own title, description, address and one main heading", async ({ request, page }) => {
   const urls = [...(await (await request.get("/sitemap.xml")).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  expect(urls.length).toBeGreaterThanOrEqual(31);
+  expect(urls.length).toBeGreaterThanOrEqual(56);
   const seen = new Set<string>(), links = new Set<string>(), ids = new Map<string, string[]>();
   for (const url of urls) {
     const res = await request.get(url.replace(SITE, "") || "/");

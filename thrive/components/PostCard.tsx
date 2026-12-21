@@ -17,7 +17,7 @@ export function PostCard({ post, level: H = "h3", big }: { post: Card; level?: "
   );
 }
 
-const HOME = ["beginner-strength-training-plan", "how-much-protein-per-day", "how-many-steps-a-day"];
+const HOME = ["how-to-lose-belly-fat", "beginner-strength-training-plan", "how-much-protein-per-day"];
 
 /** Three articles on the home page. */
 export async function LatestPosts() {
