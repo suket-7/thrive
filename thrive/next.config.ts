@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { LEGAL, SITE_URL, SUPABASE_URL } from "./lib/site";
+import { SITE_URL, SUPABASE_URL } from "./lib/site";
 
 const config: NextConfig = {
   images: {
@@ -14,14 +14,7 @@ const config: NextConfig = {
     // The site's other addresses. Links to them keep working, and search engines see only one copy of the site.
     ...["liftiq-iota.vercel.app", "movewiththrive.vercel.app"].map((value) => ({ source: "/:path*", has: [{ type: "host" as const, value }], destination: `${SITE_URL}/:path*`, permanent: true })),
   ],
-  // The app's server publishes the legal pages, so there is only one version of each. Visitors see them at this site's own address.
-  rewrites: async () => [
-    { source: "/privacy", destination: LEGAL.privacy },
-    { source: "/terms", destination: LEGAL.terms },
-  ],
   headers: async () => [
-    // These two pages still call the app LiftIQ. Visitors can read them, but Google shouldn't list them under Thrive. Remove once the server's text says Thrive.
-    { source: "/(privacy|terms)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     {
       source: "/:path*",
       headers: [

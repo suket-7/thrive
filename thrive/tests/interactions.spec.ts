@@ -157,6 +157,7 @@ test("legal pages show the server's versions at this site's address", async ({ r
   for (const path of ["/privacy", "/terms"]) {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status()).toBe(200);
+    expect(res.headers()["x-robots-tag"]).toBe("noindex");
     expect(await res.text()).toContain(path === "/privacy" ? "<h1>Privacy policy</h1>" : "<h1>Terms of use</h1>");
   }
 });
