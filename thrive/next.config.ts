@@ -20,6 +20,8 @@ const config: NextConfig = {
     { source: "/terms", destination: LEGAL.terms },
   ],
   headers: async () => [
+    // These two pages still call the app LiftIQ. Visitors can read them, but Google shouldn't list them under Thrive. Remove once the server's text says Thrive.
+    { source: "/(privacy|terms)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     {
       source: "/:path*",
       headers: [
