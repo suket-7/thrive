@@ -20,23 +20,24 @@ export interface TodayPlan {
 interface NextWorkout { dayName: string; exercises: PlannedExercise[] }
 
 const PROTEIN_IDEA: Record<string, string> = {
-  veg: "a katori of paneer bhurji or soya chunks (~25 g protein)",
-  jain: "paneer tikka or a glass of milk with whey (~25 g protein)",
-  eggetarian: "a 3-egg omelette with a katori of curd (~25 g protein)",
-  nonveg: "150 g chicken breast (~35 g protein)",
+  veg: "a cup of Greek yogurt or cottage cheese (~25 g protein)",
+  jain: "a cup of Greek yogurt or cottage cheese (~25 g protein)",
+  vegan: "a tofu scramble or a plant protein shake (~25 g protein)",
+  eggetarian: "a 3-egg omelet with a cup of yogurt (~25 g protein)",
+  nonveg: "a 5 oz chicken breast (~35 g protein)",
 };
 
 /** Protein that fits each kind of fast. */
 const FAST_PROTEIN: Record<string, string> = {
-  navratri: "paneer, curd, milk, makhana or roasted peanuts (rajgira and kuttu rotis beat sabudana for protein)",
-  ekadashi: "paneer, curd, milk, makhana or peanuts",
-  ramzan: "eggs, curd or paneer at sehri, and chicken, dal or chana at iftar, split across both meals",
-  jain: "paneer, curd, milk, moong or chana (whatever your fast allows)",
-  other: "the protein-rich foods your fast allows: milk, curd, paneer, nuts",
+  navratri: "the protein-rich foods your fast allows: milk, yogurt, cheese, nuts",
+  ekadashi: "the protein-rich foods your fast allows: milk, yogurt, cheese, nuts",
+  ramzan: "eggs or Greek yogurt before dawn, and chicken, fish, beans or lentils after sunset, split across both meals",
+  jain: "the protein-rich foods your fast allows: milk, yogurt, cheese, nuts",
+  other: "the protein-rich foods your fast allows: milk, yogurt, cheese, nuts",
 };
 
 const AVOID_WORDS: Record<string, RegExp> = {
-  dairy: /paneer|curd|milk|whey|buttermilk/i, soy: /soya|soy|tofu/i, eggs: /egg|omelette/i, nuts: /nut|makhana/i, gluten: /roti|wheat/i,
+  dairy: /yogurt|cheese|milk|whey|shake/i, soy: /soy|tofu|tempeh|edamame/i, eggs: /egg|omelet/i, nuts: /nut/i, gluten: /bread|toast|wheat|sandwich|pasta/i,
 };
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
@@ -66,7 +67,7 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
       ? { id: "train", icon: "battery-half", title: `Only a light ${next.dayName}, or rest`, why: r.advice }
       : { id: "rest", icon: "medkit", title: s.health.status === "injured" ? "Don't train the injured part" : "Rest today", why: r.advice });
   } else if (s.fasting === "ramzan" && !s.training.trainedToday) {
-    steps.push({ id: "train", icon: "moon", title: `Train ${next.dayName} after iftar, or just before it`, why: "Lifting while fasting and dehydrated is harder and riskier. Keep the weights, drop one set, and drink water between sets once you've eaten." });
+    steps.push({ id: "train", icon: "moon", title: `Train ${next.dayName} after you break your fast, or just before`, why: "Lifting while fasting and dehydrated is harder and riskier. Keep the weights, drop one set, and drink water between sets once you've eaten." });
   } else if (s.training.trainedToday) {
     steps.push({ id: "rest", icon: "checkmark-circle", title: "Workout done: now recover", why: "Hit your protein, drink water and sleep well tonight. That's when the muscle is built." });
   } else if (r.band === "low") {
@@ -95,7 +96,7 @@ export function buildTodayPlan(s: Snapshot, next: NextWorkout, daysPerWeek: numb
     : t.dayType === "rest" && t.kcalShift < 0 ? `Rest day: ${Math.abs(t.kcalShift)} kcal fewer carbs; it goes up when you log a workout.` : "";
   if (proteinLeft > 15) {
     const avoid = s.profile?.avoid ?? [];
-    const usual = s.fasting ? FAST_PROTEIN[s.fasting] : PROTEIN_IDEA[s.profile?.diet ?? "veg"] ?? PROTEIN_IDEA.veg;
+    const usual = s.fasting ? FAST_PROTEIN[s.fasting] : PROTEIN_IDEA[s.profile?.diet ?? "nonveg"] ?? PROTEIN_IDEA.nonveg;
     // Don't suggest a food they've said they leave out.
     const unsafe = Object.entries(AVOID_WORDS).some(([food, words]) => avoid.includes(food) && words.test(usual));
     const idea = unsafe ? `a protein-rich food that suits you (your list leaves out ${avoid.join(", ")})` : usual;

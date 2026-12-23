@@ -4,7 +4,13 @@ import { StatusBar } from "expo-status-bar";
 import "@/lib/tracking";
 import { AuthProvider } from "@/lib/auth";
 import { colors, fonts } from "@/lib/theme";
-import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, useFonts } from "@expo-google-fonts/plus-jakarta-sans";
+import { useFonts } from "expo-font";
+// One file each, not the whole package, so only these weights end up in the app.
+import { HostGrotesk_400Regular } from "@expo-google-fonts/host-grotesk/400Regular";
+import { HostGrotesk_500Medium } from "@expo-google-fonts/host-grotesk/500Medium";
+import { HostGrotesk_600SemiBold } from "@expo-google-fonts/host-grotesk/600SemiBold";
+import { HostGrotesk_700Bold } from "@expo-google-fonts/host-grotesk/700Bold";
+import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
 import { ToastProvider } from "@/lib/toast";
 import { Fragment, useEffect, useState } from "react";
 import { loadLook, useScheme } from "@/lib/appearance";
@@ -17,7 +23,7 @@ export default function RootLayout() {
   const [lookReady, setLookReady] = useState(false);
   useEffect(() => { void loadLook().finally(() => setLookReady(true)); }, []);
   // Wait for the typeface so text doesn't jump; if it fails to load, carry on with the phone's font.
-  const [fontsLoaded, fontError] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ HostGrotesk_400Regular, HostGrotesk_500Medium, HostGrotesk_600SemiBold, HostGrotesk_700Bold, Newsreader_400Regular });
   if (!lookReady || (!fontsLoaded && !fontError)) return null;
   // What shows behind screens while they slide.
   const base = scheme === "dark" ? DarkTheme : DefaultTheme;
@@ -45,7 +51,7 @@ export default function RootLayout() {
           <Stack.Screen name="login" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
-          <Stack.Screen name="talk" options={{ title: "Tell me", presentation: "modal", animation: "slide_from_bottom" }} />
+          <Stack.Screen name="talk" options={{ title: "Talk with your coach", presentation: "modal", animation: "slide_from_bottom" }} />
           <Stack.Screen name="recovery" options={{ title: "Recovery" }} />
           <Stack.Screen name="track" options={{ title: "Record activity" }} />
           <Stack.Screen name="activity/[id]" options={{ title: "Activity" }} />

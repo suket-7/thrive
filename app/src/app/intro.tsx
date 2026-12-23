@@ -4,18 +4,19 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Animated, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Backdrop } from "@/components/Backdrop";
 import { ExerciseFigure } from "@/components/ExerciseFigure";
 import { Bar, Button, IconBadge, Ring, Row, T } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, pastel, section } from "@/lib/theme";
+import { colors, glass, pastel, section } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 interface Slide { key: string; color: string; icon: IconName; title: string; text: string; art: (w: number) => ReactNode }
 
 export const INTRO_SEEN = "thrive_intro_seen";
 
-const SQUAT = { name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings", "back"] };
+const SQUAT = { id: "squat", name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings", "back"] };
 
 const slides = (): Slide[] => [
   {
@@ -26,10 +27,10 @@ const slides = (): Slide[] => [
   },
   {
     key: "food", color: section.food, icon: "restaurant",
-    title: "Log Indian food in seconds",
-    text: "Say it, scan it or snap it: \"do roti, ek katori dal\". Over 380 desi foods, from roti and dal to biryani and chaat, with protein, carbs and fat worked out for you.",
+    title: "Log food in seconds",
+    text: "Say it, scan it or snap it: \"two eggs, toast and a coffee\". Hundreds of everyday foods, from chicken and rice to pizza and burritos, with protein, carbs and fat worked out for you.",
     art: (w) => (
-      <View style={{ gap: 14, width: Math.min(280, w - 80) }}>
+      <View style={{ gap: 14, width: Math.min(280, w - 90) }}>
         <Row style={{ justifyContent: "space-between" }}>
           {(["mic", "barcode-outline", "camera-outline", "search"] as IconName[]).map((i) => <IconBadge key={i} icon={i} size={56} />)}
         </Row>
@@ -84,8 +85,8 @@ const slides = (): Slide[] => [
     title: "A coach in your pocket",
     text: "Ask anything about training, food or recovery and get answers based on your own numbers. Track runs and walks on a map, count steps and watch your progress build up.",
     art: (w) => (
-      <View style={{ gap: 8, width: Math.min(300, w - 60) }}>
-        <View style={{ alignSelf: "flex-end", maxWidth: "85%", padding: 12, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: pastel.lilac }}>
+      <View style={{ gap: 8, width: Math.min(300, w - 76) }}>
+        <View style={{ alignSelf: "flex-end", maxWidth: "85%", padding: 12, borderRadius: 16, borderBottomRightRadius: 4, backgroundColor: pastel.peach }}>
           <T>Why am I so tired today?</T>
         </View>
         <View style={{ alignSelf: "flex-start", maxWidth: "92%", padding: 12, borderRadius: 16, borderBottomLeftRadius: 4, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
@@ -122,6 +123,7 @@ export default function Intro() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 12 }}>
+      <Backdrop />
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, height: 48 }}>
         <T variant="small" color={colors.faint}>{index + 1} of {SLIDES.length}</T>
         {!last ? <Button title="Skip" variant="ghost" style={{ height: 40, paddingHorizontal: 10 }} onPress={finish} accessibilityHint="Skips the introduction" /> : <View />}
@@ -143,10 +145,10 @@ export default function Intro() {
             ],
           };
           return (
-            <ScrollView key={s.key} style={{ width }} contentContainerStyle={{ paddingHorizontal: 28, gap: 20, paddingBottom: 16 }} showsVerticalScrollIndicator={false} accessibilityLabel={`${s.title}. ${s.text}`}>
-              <Animated.View style={[{ height: 260, alignItems: "center", justifyContent: "center" }, artStyle]}>{s.art(width)}</Animated.View>
+            <ScrollView key={s.key} style={{ width }} contentContainerStyle={{ paddingHorizontal: 20, gap: 18, paddingBottom: 16 }} showsVerticalScrollIndicator={false} accessibilityLabel={`${s.title}. ${s.text}`}>
+              <Animated.View style={[{ height: 280, alignItems: "center", justifyContent: "center", borderRadius: 34, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, boxShadow: glass.card }, artStyle]}>{s.art(width)}</Animated.View>
               <IconBadge icon={s.icon} color={s.color} size={44} />
-              <T variant="h1" style={{ fontSize: 30, lineHeight: 36 }}>{s.title}</T>
+              <T variant="h1" style={{ fontSize: 36, lineHeight: 40, letterSpacing: -1 }}>{s.title}</T>
               <T color={colors.muted} style={{ fontSize: 16, lineHeight: 24 }}>{s.text}</T>
             </ScrollView>
           );
@@ -154,7 +156,7 @@ export default function Intro() {
       </Animated.ScrollView>
 
       <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, paddingVertical: 14 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {SLIDES.map((s, i) => <View key={s.key} style={{ width: i === index ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === index ? SLIDES[index].color : colors.border }} />)}
+        {SLIDES.map((s, i) => <View key={s.key} style={{ width: i === index ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === index ? colors.energy : colors.shade }} />)}
       </View>
 
       <Row style={{ paddingHorizontal: 24, gap: 12 }}>

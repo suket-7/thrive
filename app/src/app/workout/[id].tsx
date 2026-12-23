@@ -13,7 +13,7 @@ import { haptic } from "@/lib/haptics";
 import { cancelRestAlert, scheduleRestAlert } from "@/lib/reminders";
 import { BAR, plateColor, platesPerSide, warmupSets } from "@/lib/plates";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, fonts, pastel } from "@/lib/theme";
+import { colors, floating, fonts, pastel } from "@/lib/theme";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/workoutDraft";
 
 interface LastSets { date: string; sets: { weight: number; reps: number; rir: number | null }[] }
@@ -293,7 +293,7 @@ export default function WorkoutScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack.Screen options={{ title: workout.dayName ?? "Workout" }} />
       {restEnd ? (
-        <View style={{ backgroundColor: pastel.sky }} accessibilityLiveRegion="polite">
+        <View style={{ backgroundColor: pastel.peach }} accessibilityLiveRegion="polite">
           <Row style={{ padding: 12, justifyContent: "space-between" }}>
             <Row>
               <Ionicons name="timer-outline" size={22} color={colors.text} />
@@ -305,7 +305,7 @@ export default function WorkoutScreen() {
             </Row>
           </Row>
           <View style={{ height: 4, backgroundColor: colors.shade }}>
-            <View style={{ height: 4, width: `${Math.max(0, Math.min(100, (restLeft * 1000 / restTotal) * 100))}%`, backgroundColor: colors.primary }} />
+            <View style={{ height: 4, width: `${Math.max(0, Math.min(100, (restLeft * 1000 / restTotal) * 100))}%`, backgroundColor: colors.energy }} />
           </View>
         </View>
       ) : null}
@@ -318,7 +318,7 @@ export default function WorkoutScreen() {
               <T variant="small">{doneCount} of {allSets.length} sets done</T>
             </Row>
             <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
-              <View style={{ width: `${allSets.length ? (doneCount / allSets.length) * 100 : 0}%`, height: "100%", backgroundColor: colors.primary }} />
+              <View style={{ width: `${allSets.length ? (doneCount / allSets.length) * 100 : 0}%`, height: "100%", borderRadius: 3, backgroundColor: colors.energy }} />
             </View>
             <Row style={{ flexWrap: "wrap", gap: 8 }}>
               {workout.exercises.map((e, i) => {
@@ -523,7 +523,7 @@ function Celebration({ result, onClose, onShare }: { result: { prs: Pr[]; sets: 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: colors.overlay, alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <View style={{ width: "100%", backgroundColor: colors.surface, borderRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder, padding: 24, gap: 12, alignItems: "center" }} accessibilityViewIsModal>
+        <View style={{ width: "100%", backgroundColor: colors.surface, borderRadius: 34, ...floating, padding: 24, gap: 12, alignItems: "center" }} accessibilityViewIsModal>
           <Animated.View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", transform: [{ scale: pop }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ["-20deg", "0deg"] }) }] }}>
             <T style={{ fontSize: 48, lineHeight: 58 }}>{pr ? "🏆" : "💪"}</T>
           </Animated.View>
@@ -532,12 +532,12 @@ function Celebration({ result, onClose, onShare }: { result: { prs: Pr[]; sets: 
             {pr ? result.prs.map((p) => (
               <Row key={p.name} style={{ justifyContent: "space-between", backgroundColor: colors.cardAlt, borderRadius: 12, padding: 12 }}>
                 <T style={{ flex: 1 }} numberOfLines={1}>{p.name}</T>
-                <T color={colors.primary} style={{ fontWeight: "700" }}>{p.e1rm} kg</T>
+                <T color={colors.accent} style={{ fontWeight: "700" }}>{p.e1rm} kg</T>
                 <T variant="small">was {p.previous}</T>
               </Row>
             )) : null}
             <T variant="small" style={{ textAlign: "center" }}>
-              {result.sets} sets logged.{pr ? " Estimated 1-rep max from your best set." : ""} Your recovery and next session are updated.
+              {result.sets} {result.sets === 1 ? "set" : "sets"} logged.{pr ? " Estimated 1-rep max from your best set." : ""} Your recovery and next session are updated.
             </T>
           </Animated.View>
           {pr ? <Button title="Share my PR" icon="share-social" onPress={() => onShare(result.prs[0])} style={{ alignSelf: "stretch", marginTop: 4 }} /> : null}

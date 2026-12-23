@@ -1,11 +1,11 @@
 import type { Nutrients } from "../models";
 import { MORE_FOODS } from "./foodsMore";
+import { US_FOODS } from "./foodsUS";
 
 /**
- * Starter Indian food database. Values are per 100 g as eaten (cooked dishes
- * assume typical home recipes), approximated from IFCT 2017 (NIN) and USDA.
- * Home recipes vary a lot - treat these as reasonable estimates and replace
- * with verified IFCT data before launch.
+ * South Asian dishes and staples: part of the food list, shown after the everyday American foods in
+ * foodsUS.ts. Values are per 100 g as eaten (cooked dishes assume typical home recipes), approximated
+ * from public food tables (IFCT 2017, USDA). Home recipes vary a lot: treat these as reasonable estimates.
  *
  * Nutrient order: kcal, protein g, carbs g, fat g, fiber g, iron mg, calcium mg,
  * B12 µg, vitamin D µg, sodium mg, potassium mg, magnesium mg, zinc mg
@@ -13,7 +13,7 @@ import { MORE_FOODS } from "./foodsMore";
 type N = [number, number, number, number, number, number, number, number, number, number, number, number, number];
 export type FoodRow = [name: string, aliases: string, category: string, diet: "veg" | "egg" | "nonveg", jain: boolean, n: N, servings: [string, number][]];
 
-const KATORI: [string, number] = ["1 katori", 150];
+const KATORI: [string, number] = ["1 small bowl", 150];
 
 const rows: FoodRow[] = [
   // Breads & grains
@@ -118,12 +118,20 @@ const rows: FoodRow[] = [
 
 const KEYS = ["kcal", "protein", "carbs", "fat", "fiber", "iron", "calcium", "b12", "vitD", "sodium", "potassium", "magnesium", "zinc"] as const;
 
-export const SEED_FOODS = [...rows, ...MORE_FOODS].map(([name, aliases, category, diet, jainFriendly, n, servings]) => ({
+const US_NAMES = new Set(US_FOODS.map((f) => f[0]));
+/** Whole groups, and names, that are South Asian dishes rather than foods found in any American kitchen. */
+const REGIONAL_GROUPS = new Set(["South Indian", "Street food", "Dals & legumes", "Chutneys & sides", "Sweets", "Flours"]);
+const REGIONAL = /roti|chapati|phulka|paratha|naan|kulcha|bhatura|puri\b|poori|thepla|biryani|pulao|pulav|khichdi|poha|upma|daliya|\bdal\b|sabzi|aloo|gobi|matar|paneer|curry|masala|tikka|bhurji|bharta|raita|lassi|chaas|buttermilk|ghee|curd|dahi|kofta|korma|keema|tandoori|butter chicken|rajma|chana|chole|moong|soya|sattu|makhana|dhokla|khakhra|bhel|sev\b|namkeen|chikki|chivda|mathri|kadhi|momo|manchurian|hakka|schezwan|toned|full cream|capsicum|brinjal|bhindi|lauki|karela|methi|palak|jeera|nimbu|aam|chai|doodh|jaggery|prawn|mutton|rohu|pomfret|bangda|maggi|rusk|khakra|frankie|kathi|veg |guava|chikoo|sapota|litchi|jamun|custard apple|sugarcane|coconut water|kokum|sharbat|thandai|falooda|horlicks|bournvita|glucose biscuit|marie|toor|urad|masoor|papad|pickle|achar|amla|drumstick|tinda|parwal|arbi|yam\b|jackfruit|bajra|jowar|ragi|makki|missi|rumali|appam|idiyappam|egg roll|samosa|pav\b|parotta|thalipeeth|litti|tamarind|coconut rice|haleem|avial|thoran|poriyal|kootu|khandvi|handvo|undhiyu|fafda|sabudana|misal|saag|badam|kadai|chicken 65|chilli chicken|seekh|pakora|chakli|murmura|khari|mosambi|mustard oil|mango drink|cream biscuit/i;
+/** 0 for foods shown first (American and universal ones), 1 for the regional dishes. */
+const rankOf = (name: string, aliases: string, category: string) => (US_NAMES.has(name) || !(REGIONAL_GROUPS.has(category) || REGIONAL.test(name) || REGIONAL.test(aliases)) ? 0 : 1);
+
+export const SEED_FOODS = [...US_FOODS, ...rows, ...MORE_FOODS].map(([name, aliases, category, diet, jainFriendly, n, servings]) => ({
   name,
   aliases: aliases ? aliases.split(",") : [],
   category,
   diet,
   jainFriendly,
+  rank: rankOf(name, aliases, category),
   per100g: Object.fromEntries(KEYS.map((k, i) => [k, n[i]])) as Nutrients,
   servings: [...servings.map(([label, grams]) => ({ label, grams })), { label: "grams", grams: 1 }],
   source: "seed" as const,

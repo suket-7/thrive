@@ -84,7 +84,7 @@ export interface DayInfo { trained: boolean; daysPerWeek: number }
  * - Protein: by lean mass when body fat is known, otherwise by body weight up to the top of the healthy range
  *   (BMI 25), so a heavier person isn't given an unreachable target.
  * - Fat: 25% of calories. Carbs: the rest.
- * - Micros: ICMR-NIN 2020 RDAs for Indian adults; sodium is an upper limit (WHO).
+ * - Micros: US Dietary Reference Intakes for adults (NIH); sodium is the upper limit from the Dietary Guidelines for Americans.
  * - Training vs rest days: with `day`, carbs move up on training days and down on rest days. The sizes are
  *   set so that training `daysPerWeek` times a week still averages the plain target over the week
  *   (T x up = (7 - T) x down). Protein and fat stay the same every day.
@@ -147,16 +147,16 @@ export function computeTargets(p: Profile, adaptiveTdee?: number | null, day?: D
     protein: Math.round(protein),
     carbs: Math.round(carbs),
     fat: Math.round(fat),
-    fiber: Math.max(25, Math.round((base / 1000) * 15)),
+    fiber: Math.max(25, Math.round((base / 1000) * 14)),
     micros: {
-      iron: { amount: male ? 19 : 29, unit: "mg", kind: "min", label: "Iron" },
+      iron: { amount: male ? 8 : 18, unit: "mg", kind: "min", label: "Iron" },
       calcium: { amount: 1000, unit: "mg", kind: "min", label: "Calcium" },
-      b12: { amount: 2.5, unit: "µg", kind: "min", label: "Vitamin B12" },
+      b12: { amount: 2.4, unit: "µg", kind: "min", label: "Vitamin B12" },
       vitD: { amount: 15, unit: "µg", kind: "min", label: "Vitamin D" },
-      potassium: { amount: 3500, unit: "mg", kind: "min", label: "Potassium" },
-      magnesium: { amount: male ? 440 : 370, unit: "mg", kind: "min", label: "Magnesium" },
-      zinc: { amount: male ? 17 : 13.2, unit: "mg", kind: "min", label: "Zinc" },
-      sodium: { amount: 2000, unit: "mg", kind: "max", label: "Sodium" },
+      potassium: { amount: male ? 3400 : 2600, unit: "mg", kind: "min", label: "Potassium" },
+      magnesium: { amount: male ? 420 : 320, unit: "mg", kind: "min", label: "Magnesium" },
+      zinc: { amount: male ? 11 : 8, unit: "mg", kind: "min", label: "Zinc" },
+      sodium: { amount: 2300, unit: "mg", kind: "max", label: "Sodium" },
     },
     steps: p.stepGoal ?? 8000,
     sleepHours: p.sleepGoalHours ?? 8,

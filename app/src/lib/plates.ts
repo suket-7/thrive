@@ -1,7 +1,7 @@
 /** Plate maths for barbell lifts. Weights in kg. */
 
 export const BAR = 20;
-/** Plates commonly found in Indian gyms, heaviest first. */
+/** Standard kilogram plates, heaviest first. */
 export const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 
 /**

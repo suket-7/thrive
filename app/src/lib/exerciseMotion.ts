@@ -18,9 +18,13 @@ export interface SidePose {
   hip: Pt;
   /** Direction from hip to shoulder in degrees: 0 = straight down, 90 = forward, 180 = straight up, -90 = backward. */
   torso: number;
+  /** How far the spine rounds: the middle of the back moves this far backwards (crunches). */
+  curl?: number;
   /** Extra head tilt relative to the torso. */
   head?: number;
   hand?: Pt; handRel?: Pt; handHip?: Pt;
+  /** How much of the arm's length shows (1 = all). Under 1 when the arm points at or away from the viewer (flys). */
+  reach?: number;
   /** Fixes the elbow instead of solving it (relative to the shoulder). */
   elbowRel?: Pt;
   elbow?: Pt;
@@ -51,8 +55,12 @@ interface Base {
   anchor?: Pt;
   /** What the cable or the load attaches to. Default: the hand. */
   loadAt?: "hand" | "ankle" | "hip" | "knee";
+  /** The hands hold the weight on the body: across the upper back, or racked on the front of the shoulders. */
+  carry?: "back" | "front";
   /** Overrides the prop drawn for the exercise's equipment. */
   prop?: Prop;
+  /** What a machine version of the movement looks like (a Smith machine is a barbell on rails). */
+  machine?: Prop;
   /** Keep the near leg perfectly straight (leg raises). */
   straightLegs?: boolean;
   /** Draw a sled plate under the feet (leg press). */
@@ -61,6 +69,8 @@ interface Base {
   elbowBend?: 1 | -1;
   kneeBend?: 1 | -1;
   knee2Bend?: 1 | -1;
+  /** The move from a to b is the lowering half of the rep (a squat going down), so it is the slower one. */
+  lower?: boolean;
   /** Short, original coaching cues. */
   cues: string[];
 }
@@ -144,7 +154,8 @@ function solveSide(m: Extract<Motion, { view: "side" }>, t: number): SideFigure 
   const torso = lerp(a.torso, b.torso, t);
   const head = lerp(a.head ?? 0, b.head ?? 0, t);
   const shoulder = add(hip, vec(torso, L.torso));
-  const mid = add(hip, vec(torso, L.torso / 2));
+  const bow = lerp(a.curl ?? 0, b.curl ?? 0, t), spine = vec(torso, 1);
+  const mid = add(add(hip, vec(torso, L.torso / 2)), [spine[1] * bow, -spine[0] * bow]);
   const neck = add(shoulder, vec(torso + head, L.neck));
   const headC = add(shoulder, vec(torso + head, L.neck + L.head));
 
@@ -153,15 +164,19 @@ function solveSide(m: Extract<Motion, { view: "side" }>, t: number): SideFigure 
   const handRel = a.handRel && b.handRel ? arc(zero, a.handRel, zero, b.handRel, zero, t) : lerpOpt(a.handRel, b.handRel, t);
   const handHip = lerpOpt(a.handHip, b.handHip, t);
   const handAbs = a.hand && b.hand ? arc(shoulderA, a.hand, shoulderB, b.hand, shoulder, t) : lerpOpt(a.hand, b.hand, t);
-  const handTarget: Pt = handRel ? add(shoulder, handRel) : handHip ? add(hip, handHip) : handAbs ?? add(shoulder, [2, 31]);
+  const up = vec(torso, 1), fwd: Pt = [-up[1], up[0]];
+  const carried: Pt | null = m.carry === "back" ? [shoulder[0] - fwd[0] * 5 + up[0] * 1.5, shoulder[1] - fwd[1] * 5 + up[1] * 1.5]
+    : m.carry === "front" ? [shoulder[0] + fwd[0] * 7 - up[0] * 1.5, shoulder[1] + fwd[1] * 7 - up[1] * 1.5] : null;
+  const handTarget: Pt = carried ?? (handRel ? add(shoulder, handRel) : handHip ? add(hip, handHip) : handAbs ?? add(shoulder, [2, 31]));
+  const reach = lerp(a.reach ?? 1, b.reach ?? 1, t);
   const elbowRel = lerpOpt(a.elbowRel, b.elbowRel, t);
   const elbowAbs = lerpOpt(a.elbow, b.elbow, t);
   let elbow: Pt, hand: Pt;
   if (elbowRel || elbowAbs) {
     elbow = elbowRel ? add(shoulder, elbowRel) : elbowAbs!;
-    hand = towards(elbow, handTarget, L.fore);
+    hand = towards(elbow, handTarget, L.fore * reach);
   } else {
-    const r = ik(shoulder, handTarget, L.upper, L.fore, m.elbowBend ?? 1);
+    const r = ik(shoulder, handTarget, L.upper * reach, L.fore * reach, m.elbowBend ?? 1);
     elbow = r.joint; hand = r.end;
   }
 
@@ -220,14 +235,18 @@ export function solve(m: Motion, t: number): Figure {
   return m.view === "side" ? solveSide(m, t) : solveFront(m, t);
 }
 
-/** Rep timing: pause, move, pause, move back. Returns 0..1 for a loop position 0..1. */
-export function repPhase(loop: number): number {
+/**
+ * Rep timing, the way a lift is really done: the effort is quick, the squeeze is held for a moment, and the
+ * weight comes back under control, about twice as slowly. Returns 0..1 (from pose a to pose b) for a loop
+ * position 0..1. `lower` says that a to b is the lowering half.
+ */
+export function repPhase(loop: number, lower = false): number {
   const p = ((loop % 1) + 1) % 1;
-  const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
-  if (p < 0.12) return 0;
-  if (p < 0.5) return ease((p - 0.12) / 0.38);
-  if (p < 0.62) return 1;
-  return 1 - ease((p - 0.62) / 0.38);
+  // Starts and stops gently, with no jerk at either end.
+  const ease = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
+  const part = (from: number, to: number) => ease(Math.min(1, Math.max(0, (p - from) / (to - from))));
+  if (lower) return p < 0.56 ? part(0.05, 0.53) : 1 - part(0.58, 0.9);
+  return p < 0.42 ? part(0.04, 0.34) : 1 - part(0.44, 0.94);
 }
 
 // ---------- Scenery helpers ----------
@@ -242,7 +261,12 @@ const seat = (x: number, w: number, top = 84, back?: [Pt, Pt]): Scene[] => [
   { kind: "line", from: [x + w / 2, top + 6], to: [x + w / 2, FLOOR], w: 3 },
   ...(back ? [{ kind: "line" as const, from: back[0], to: back[1], w: 6 }] : []),
 ];
-const pullBar = (y: number): Scene[] => [{ kind: "line", from: [36, y], to: [86, y], w: 4 }];
+/** A pull-up station seen from the side: the bar end-on, on an arm from its post. */
+const pullBar = (y: number): Scene[] => [
+  { kind: "line", from: [28, y], to: [62, y], w: 2.5 },
+  { kind: "line", from: [28, y - 3], to: [28, FLOOR], w: 4 },
+  { kind: "line", from: [61.8, y], to: [62.2, y], w: 5.5 },
+];
 
 const STAND = { hip: [55, 69] as Pt, ankle: [55, 106] as Pt, toe: [63, 108] as Pt };
 const HANG: Pt = [2, 31];
@@ -251,46 +275,52 @@ const HANG: Pt = [2, 31];
 
 export const MOTIONS = {
   squat_back: {
-    view: "side", kneeBend: -1, elbowBend: -1,
-    a: { ...STAND, torso: 176, handRel: [-7, 3] },
-    b: { hip: [40, 87], ankle: [55, 106], toe: [63, 108], torso: 140, handRel: [-7, 3] },
+    view: "side", lower: true, kneeBend: -1, elbowBend: -1, carry: "back", machine: "barbell",
+    a: { hip: [57, 69], ankle: [55, 106], toe: [63, 108], torso: 177 },
+    b: { hip: [42, 88], ankle: [55, 106], toe: [63, 108], torso: 142 },
     cues: ["Brace your core and keep the bar over the middle of your foot", "Sit down and back until your thighs are about level with your knees", "Push the floor away, knees following your toes"],
   },
   squat_front: {
-    view: "side", kneeBend: -1, elbowBend: -1,
-    a: { ...STAND, torso: 178, handRel: [9, 3] },
-    b: { hip: [40, 87], ankle: [55, 106], toe: [63, 108], torso: 152, handRel: [9, 3] },
+    view: "side", lower: true, kneeBend: -1, elbowBend: 1, carry: "front",
+    a: { ...STAND, torso: 179 },
+    b: { hip: [41, 88], ankle: [55, 106], toe: [63, 108], torso: 160 },
     cues: ["Hold the weight high on your chest, elbows up", "Stay tall: let your hips drop straight down", "Drive up without letting your chest fall forward"],
   },
   squat_bw: {
-    view: "side", kneeBend: -1, elbowBend: 1,
-    a: { ...STAND, torso: 178, handRel: [28, 6] },
-    b: { hip: [40, 87], ankle: [55, 106], toe: [63, 108], torso: 145, handRel: [28, 10] },
+    view: "side", lower: true, kneeBend: -1, elbowBend: 1,
+    a: { ...STAND, torso: 178, handRel: [10, 28] },
+    b: { hip: [40, 88], ankle: [55, 106], toe: [63, 108], torso: 146, handRel: [29, 4] },
     cues: ["Arms forward for balance", "Sit back as if onto a chair, chest up", "Stand up fully and squeeze your glutes"],
   },
   hinge: {
-    view: "side", kneeBend: -1, elbowBend: 1,
-    a: { ...STAND, torso: 178, handRel: HANG },
-    b: { hip: [40, 74], ankle: [55, 106], toe: [63, 108], torso: 104, handRel: [1, 31] },
+    view: "side", lower: true, kneeBend: -1, elbowBend: 1,
+    a: { ...STAND, torso: 179, hand: [58, 70] },
+    b: { hip: [40, 73], ankle: [55, 106], toe: [63, 108], torso: 108, head: 14, hand: [60, 92] },
     cues: ["Keep your back flat and the weight close to your legs", "Push your hips back; knees only slightly bent", "Stand up by driving your hips forward"],
   },
+  deadlift: {
+    view: "side", lower: true, kneeBend: -1, elbowBend: 1,
+    a: { ...STAND, torso: 179, hand: [58, 70] },
+    b: { hip: [35, 81], ankle: [55, 106], toe: [63, 108], torso: 116, head: 16, hand: [60, 98.5] },
+    cues: ["Bar over the middle of your feet, shins close to it", "Flat back, chest up: push the floor away and stand tall", "Keep the bar against your legs all the way up and down"],
+  },
   hinge_back: {
-    view: "side", kneeBend: -1, elbowBend: -1,
-    a: { ...STAND, torso: 176, handRel: [-7, 3] },
-    b: { hip: [42, 72], ankle: [55, 106], toe: [63, 108], torso: 104, handRel: [-3, -5] },
+    view: "side", lower: true, kneeBend: -1, elbowBend: -1, carry: "back",
+    a: { hip: [57, 69], ankle: [55, 106], toe: [63, 108], torso: 177 },
+    b: { hip: [42, 72], ankle: [55, 106], toe: [63, 108], torso: 106, head: 14 },
     cues: ["Bar on your upper back, soft knees", "Push your hips back until you feel your hamstrings stretch", "Keep your back flat the whole way"],
   },
   lunge: {
-    view: "side", kneeBend: -1, knee2Bend: -1, elbowBend: 1,
-    a: { hip: [54, 70], torso: 179, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [36, 102], toe2: [43, 108] },
-    b: { hip: [53, 86], torso: 179, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [36, 102], toe2: [43, 108] },
+    view: "side", lower: true, kneeBend: -1, knee2Bend: -1, elbowBend: 1,
+    a: { hip: [54, 71], torso: 179, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [34, 101], toe2: [40, 108] },
+    b: { hip: [53, 87], torso: 179, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [31, 101], toe2: [36, 108] },
     cues: ["Take a long step and drop your back knee towards the floor", "Keep your front knee over your foot", "Push through the front heel to come up"],
   },
   split_bench: {
-    view: "side", kneeBend: -1, knee2Bend: -1, elbowBend: 1,
-    scene: flatBench(8, 28, 80),
-    a: { hip: [56, 70], torso: 178, handRel: HANG, ankle: [70, 106], toe: [78, 108], ankle2: [30, 78], toe2: [22, 80] },
-    b: { hip: [52, 86], torso: 172, handRel: HANG, ankle: [70, 106], toe: [78, 108], ankle2: [30, 78], toe2: [22, 80] },
+    view: "side", lower: true, kneeBend: -1, knee2Bend: -1, elbowBend: 1,
+    scene: flatBench(6, 28, 82),
+    a: { hip: [56, 71], torso: 176, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [31, 79], toe2: [24, 80] },
+    b: { hip: [53, 87], torso: 168, handRel: HANG, ankle: [72, 106], toe: [80, 108], ankle2: [31, 79], toe2: [24, 80] },
     cues: ["Back foot laces-down on the bench", "Lower straight down until your front thigh is level", "Most of your weight stays on the front leg"],
   },
   step_up: {
@@ -314,24 +344,24 @@ export const MOTIONS = {
     cues: ["Lie on your back, feet flat near your hips", "Push through your heels and lift your hips", "Squeeze your glutes for a second at the top"],
   },
   leg_press: {
-    view: "side", kneeBend: -1, footPlate: true, prop: "none",
-    scene: seat(30, 30, 88, [[20, 58], [44, 88]]),
-    a: { hip: [46, 85], torso: -140, handHip: [6, 2], ankle: [63, 62], toe: [60, 55] },
-    b: { hip: [46, 85], torso: -140, handHip: [6, 2], ankle: [70, 54], toe: [67, 47] },
+    view: "side", lower: true, kneeBend: -1, footPlate: true, prop: "none", elbowBend: 1,
+    scene: [{ kind: "line", from: [10, 78], to: [31, 99], w: 7 }, { kind: "rect", x: 26, y: 97, w: 24, h: 7, r: 3 }, { kind: "line", from: [38, 104], to: [38, FLOOR], w: 4 }, { kind: "line", from: [47, 96], to: [97, 46], w: 3 }],
+    a: { hip: [38, 91], torso: -135, head: 12, handHip: [7, 5], ankle: [64, 65], toe: [58.5, 59.5] },
+    b: { hip: [38, 91], torso: -135, head: 12, handHip: [7, 5], ankle: [51, 78], toe: [45.5, 72.5] },
     cues: ["Feet shoulder-width in the middle of the plate", "Lower until your knees are near your chest without your hips lifting", "Press up without locking your knees hard"],
   },
   leg_ext: {
     view: "side", loadAt: "ankle", elbowBend: 1,
-    scene: seat(30, 30, 86, [[32, 86], [30, 52]]),
-    a: { hip: [45, 82], torso: 182, handHip: [4, 4], knee: [65, 82], ankle: [69, 101], toe: [75, 105] },
-    b: { hip: [45, 82], torso: 182, handHip: [4, 4], knee: [65, 82], ankle: [84, 80], toe: [86, 72] },
+    scene: seat(30, 30, 87, [[35, 86], [29, 52]]),
+    a: { hip: [45, 82], torso: 189, handHip: [5, 5], knee: [65, 82], ankle: [67, 101], toe: [74, 105] },
+    b: { hip: [45, 82], torso: 189, handHip: [5, 5], knee: [65, 82], ankle: [84, 80], toe: [86, 72] },
     cues: ["Pad on the front of your ankles", "Straighten your legs fully and squeeze your quads", "Lower slowly"],
   },
   leg_curl_seated: {
     view: "side", loadAt: "ankle", elbowBend: 1,
-    scene: seat(30, 30, 86, [[32, 86], [30, 52]]),
-    a: { hip: [45, 82], torso: 182, handHip: [4, 4], knee: [65, 82], ankle: [84, 81], toe: [86, 73] },
-    b: { hip: [45, 82], torso: 182, handHip: [4, 4], knee: [65, 82], ankle: [62, 101], toe: [68, 106] },
+    scene: seat(30, 30, 87, [[35, 86], [29, 52]]),
+    a: { hip: [45, 82], torso: 189, handHip: [5, 5], knee: [65, 82], ankle: [84, 81], toe: [86, 73] },
+    b: { hip: [45, 82], torso: 189, handHip: [5, 5], knee: [65, 82], ankle: [61, 100], toe: [68, 105] },
     cues: ["Pad on the back of your ankles, thighs held down", "Curl your heels under you as far as you can", "Control the weight back up"],
   },
   leg_curl_lying: {
@@ -342,9 +372,9 @@ export const MOTIONS = {
     cues: ["Lie face down, knees just off the bench", "Curl your heels towards your glutes", "Keep your hips pressed into the pad"],
   },
   calf: {
-    view: "side", elbowBend: 1,
+    view: "side", elbowBend: 1, machine: "none",
     a: { hip: [55, 69], torso: 179, handRel: HANG, ankle: [55, 105], toe: [63, 108] },
-    b: { hip: [55, 62], torso: 179, handRel: HANG, ankle: [56, 98], toe: [63, 108] },
+    b: { hip: [56, 62], torso: 179, handRel: HANG, ankle: [56, 98], toe: [63, 108] },
     cues: ["Rise as high as you can onto the balls of your feet", "Pause at the top", "Lower until you feel a stretch in your calves"],
   },
   calf_seated: {
@@ -355,69 +385,76 @@ export const MOTIONS = {
     cues: ["Pad on top of your knees, balls of your feet on the step", "Push up as high as you can", "Lower into a full stretch"],
   },
   bench: {
-    view: "side", kneeBend: -1, elbowBend: 1,
-    scene: flatBench(22, 66),
-    a: { hip: [70, 78], torso: -90, hand: [44, 66], ankle: [94, 106], toe: [102, 108] },
-    b: { hip: [70, 78], torso: -90, hand: [41, 47], ankle: [94, 106], toe: [102, 108] },
+    view: "side", kneeBend: -1, elbowBend: 1, machine: "barbell",
+    scene: flatBench(20, 62),
+    a: { hip: [70, 77], torso: -90, hand: [47, 67], ankle: [92, 106], toe: [100, 108] },
+    b: { hip: [70, 77], torso: -90, hand: [41, 46.5], ankle: [92, 106], toe: [100, 108] },
     cues: ["Shoulder blades squeezed together, feet planted", "Lower to your mid-chest with elbows tucked a little", "Press up and slightly back over your shoulders"],
   },
   bench_incline: {
-    view: "side", kneeBend: -1, elbowBend: 1,
-    scene: [{ kind: "line", from: [20, 56], to: [60, 88], w: 6 }, ...seat(52, 26, 86)],
-    a: { hip: [64, 84], torso: -125, hand: [47, 57], ankle: [94, 106], toe: [102, 108] },
-    b: { hip: [64, 84], torso: -125, hand: [42, 36], ankle: [94, 106], toe: [102, 108] },
+    view: "side", kneeBend: -1, elbowBend: 1, machine: "barbell",
+    scene: [{ kind: "line", from: [22, 52], to: [60, 87], w: 6 }, ...seat(54, 24, 87)],
+    a: { hip: [64, 83], torso: -130, hand: [49, 54], ankle: [92, 106], toe: [100, 108] },
+    b: { hip: [64, 83], torso: -130, hand: [43, 33], ankle: [92, 106], toe: [100, 108] },
     cues: ["Bench at about 30 degrees", "Lower to your upper chest", "Press straight up over your shoulders"],
   },
   fly_lying: {
     view: "side", kneeBend: -1, elbowBend: 1,
-    scene: flatBench(22, 66),
-    a: { hip: [70, 78], torso: -90, hand: [36, 83], ankle: [94, 106], toe: [102, 108] },
-    b: { hip: [70, 78], torso: -90, hand: [41, 48], ankle: [94, 106], toe: [102, 108] },
+    scene: flatBench(20, 62),
+    a: { hip: [70, 77], torso: -90, handRel: [1, -4], reach: 0.3, ankle: [92, 106], toe: [100, 108] },
+    b: { hip: [70, 77], torso: -90, handRel: [1, -30], reach: 1, ankle: [92, 106], toe: [100, 108] },
     cues: ["Slight bend in your elbows that stays the same", "Open your arms wide until you feel a chest stretch", "Bring the weights together over your chest as if hugging a tree"],
   },
   fly_standing: {
-    view: "side", anchor: [18, 30], elbowBend: 1,
-    a: { ...STAND, torso: 174, handRel: [-18, 12] },
-    b: { ...STAND, torso: 168, handRel: [27, 12] },
+    view: "side", anchor: [30, 16], elbowBend: 1, kneeBend: -1, knee2Bend: -1,
+    a: { hip: [53, 70], torso: 172, handRel: [-3, 3], reach: 0.4, ankle: [62, 106], toe: [70, 108], ankle2: [44, 104], toe2: [51, 108] },
+    b: { hip: [53, 70], torso: 168, handRel: [19, 21], reach: 1, ankle: [62, 106], toe: [70, 108], ankle2: [44, 104], toe2: [51, 108] },
     cues: ["Soft elbows, chest up", "Sweep your hands together in front of your chest", "Let your arms open slowly until you feel a stretch"],
   },
   fly_seated: {
-    view: "side", elbowBend: 1,
-    scene: seat(36, 26, 84, [[38, 84], [36, 46]]),
-    a: { hip: [46, 82], torso: 180, handRel: [-16, 8], knee: [66, 82], ankle: [66, 106], toe: [74, 108] },
-    b: { hip: [46, 82], torso: 180, handRel: [26, 8], knee: [66, 82], ankle: [66, 106], toe: [74, 108] },
+    view: "side",
+    scene: seat(36, 26, 86, [[39, 86], [39, 46]]),
+    a: { hip: [47, 82], torso: 180, elbowRel: [2, 3], handRel: [2, -12], knee: [67, 82], ankle: [68, 106], toe: [76, 108] },
+    b: { hip: [47, 82], torso: 180, elbowRel: [14, 4], handRel: [15, -11], knee: [67, 82], ankle: [68, 106], toe: [76, 108] },
     cues: ["Back flat against the pad", "Bring the handles together in front of you", "Open slowly to a comfortable stretch"],
   },
   press_seated_h: {
     view: "side", elbowBend: -1,
-    scene: seat(34, 26, 84, [[36, 84], [36, 46]]),
-    a: { hip: [44, 82], torso: 180, handRel: [8, 7], knee: [64, 82], ankle: [64, 106], toe: [72, 108] },
-    b: { hip: [44, 82], torso: 180, handRel: [30, 5], knee: [64, 82], ankle: [64, 106], toe: [72, 108] },
+    scene: seat(34, 26, 86, [[37, 86], [37, 46]]),
+    a: { hip: [45, 82], torso: 180, handRel: [9, 8], knee: [65, 82], ankle: [66, 106], toe: [74, 108] },
+    b: { hip: [45, 82], torso: 180, handRel: [30, 6], knee: [65, 82], ankle: [66, 106], toe: [74, 108] },
     cues: ["Handles at mid-chest height", "Press forward until your arms are straight", "Come back slowly with control"],
   },
   pushup: {
-    view: "side", elbowBend: -1,
-    a: { hip: [48, 89], torso: 112, hand: [77, 108], ankle: [12, 104], toe: [9, 108] },
-    b: { hip: [51, 98], torso: 98, hand: [77, 108], ankle: [12, 104], toe: [9, 108] },
+    view: "side", lower: true, elbowBend: 1,
+    a: { hip: [48, 89], torso: 112, head: 18, hand: [77, 108], ankle: [11, 102], toe: [15, 108] },
+    b: { hip: [51, 97], torso: 97, head: 28, hand: [77, 108], reach: 0.72, ankle: [11, 102], toe: [15, 108] },
     cues: ["Body in one straight line from head to heels", "Lower until your chest nearly touches the floor", "Push the floor away, elbows at about 45 degrees"],
   },
   pike: {
-    view: "side", elbowBend: -1,
-    a: { hip: [42, 68], torso: 50, hand: [86, 108], ankle: [24, 104], toe: [20, 108] },
-    b: { hip: [50, 74], torso: 43, hand: [86, 108], ankle: [24, 104], toe: [20, 108] },
+    view: "side", lower: true, elbowBend: -1,
+    a: { hip: [44, 62], torso: 46, hand: [84, 108], ankle: [24, 103], toe: [29, 108] },
+    b: { hip: [50, 68], torso: 34, hand: [84, 108], ankle: [24, 103], toe: [29, 108] },
     cues: ["Hips high, like an upside-down V", "Lower the top of your head towards the floor between your hands", "Press back up"],
   },
   dips: {
-    view: "side", elbowBend: -1, kneeBend: -1,
-    scene: [{ kind: "line", from: [44, 63], to: [78, 63], w: 4 }, { kind: "line", from: [74, 63], to: [74, FLOOR], w: 3 }],
-    a: { hip: [52, 62], torso: 170, hand: [60, 63], ankle: [36, 86], toe: [33, 92] },
-    b: { hip: [55, 80], torso: 165, hand: [60, 63], ankle: [40, 102], toe: [37, 108] },
+    view: "side", lower: true, elbowBend: -1, kneeBend: -1,
+    scene: [{ kind: "line", from: [46, 65.5], to: [80, 65.5], w: 3.5 }, { kind: "line", from: [78, 65.5], to: [78, FLOOR], w: 4 }],
+    a: { hip: [55, 62], torso: 170, hand: [60, 63], ankle: [46, 97], toe: [42, 103] },
+    b: { hip: [53, 80], torso: 163, hand: [60, 63], ankle: [36, 97], toe: [31, 102] },
     cues: ["Start with straight arms, leaning slightly forward", "Lower until your upper arms are about level", "Press back up to straight arms"],
+  },
+  dip_bench: {
+    view: "side", lower: true, elbowBend: -1, kneeBend: -1,
+    scene: flatBench(12, 34, 82),
+    a: { hip: [51, 79], torso: 188, hand: [43, 80], ankle: [80, 104], toe: [84, 97] },
+    b: { hip: [51, 94], torso: 186, hand: [43, 80], ankle: [80, 104], toe: [84, 97] },
+    cues: ["Hands on the bench edge beside your hips, heels on the floor", "Bend your elbows straight back until your upper arms are about level", "Press back up without shrugging your shoulders"],
   },
   row_bent: {
     view: "side", kneeBend: -1, elbowBend: 1,
-    a: { hip: [40, 75], ankle: [55, 106], toe: [63, 108], torso: 108, handRel: [1, 31] },
-    b: { hip: [40, 75], ankle: [55, 106], toe: [63, 108], torso: 108, handRel: [-12, 10] },
+    a: { hip: [40, 74], ankle: [55, 106], toe: [63, 108], torso: 110, head: 14, handRel: [1, 31] },
+    b: { hip: [40, 74], ankle: [55, 106], toe: [63, 108], torso: 110, head: 14, handRel: [-11, 12] },
     cues: ["Hinge forward with a flat back", "Pull the weight to your lower ribs", "Squeeze your shoulder blades, then lower with control"],
   },
   row_seated: {
@@ -428,30 +465,31 @@ export const MOTIONS = {
     cues: ["Sit tall, slight bend in your knees", "Pull the handle to your stomach", "Squeeze your shoulder blades together, then reach forward slowly"],
   },
   pulldown: {
-    view: "side", anchor: [54, 2], kneeBend: -1, elbowBend: 1,
-    scene: seat(38, 30, 86),
-    a: { hip: [52, 84], torso: 186, hand: [52, 22], knee: [70, 80], ankle: [74, 104], toe: [82, 107] },
-    b: { hip: [52, 84], torso: 190, hand: [56, 50], knee: [70, 80], ankle: [74, 104], toe: [82, 107] },
+    view: "side", anchor: [56, 2], kneeBend: -1, elbowBend: 1,
+    scene: [...seat(38, 30, 87), { kind: "rect", x: 62, y: 70, w: 14, h: 5, r: 2.5 }, { kind: "line", from: [74, 75], to: [74, FLOOR], w: 3 }],
+    a: { hip: [52, 83], torso: 184, hand: [56, 22.5], knee: [71, 81], ankle: [73, 105], toe: [81, 108] },
+    b: { hip: [52, 83], torso: 193, hand: [53, 50], knee: [71, 81], ankle: [73, 105], toe: [81, 108] },
     cues: ["Grip a little wider than your shoulders", "Pull the bar to your upper chest, leaning back slightly", "Let your arms straighten fully at the top"],
   },
   pullup: {
-    view: "side", kneeBend: 1, elbowBend: -1,
-    scene: pullBar(6),
-    a: { hip: [60, 69], torso: 178, hand: [62, 8], ankle: [54, 104], toe: [57, 108] },
-    b: { hip: [60, 51], torso: 178, hand: [62, 8], ankle: [54, 86], toe: [57, 90] },
+    view: "side", kneeBend: 1, elbowBend: 1,
+    scene: pullBar(13),
+    // The legs hang under the hips, shins tucked back so the feet clear the floor.
+    a: { hip: [61, 74], torso: 178, hand: [62, 13], knee: [63, 94], ankle: [46, 102], toe: [41, 107] },
+    b: { hip: [55, 49], torso: 176, head: -8, hand: [62, 13], knee: [58, 69], ankle: [42, 79], toe: [37, 84] },
     cues: ["Start from a full hang", "Pull until your chin is over the bar", "Lower all the way down with control"],
   },
   press_overhead: {
-    view: "side", elbowBend: -1,
-    a: { ...STAND, torso: 180, handRel: [7, 0] },
-    b: { ...STAND, torso: 181, handRel: [1, -31] },
+    view: "side", elbowBend: 1,
+    a: { ...STAND, torso: 180, handRel: [7, 1] },
+    b: { ...STAND, torso: 181, handRel: [0, -31] },
     cues: ["Squeeze your glutes and brace your core", "Press straight up, moving your head back out of the way", "Finish with the weight over the middle of your foot"],
   },
   press_seated: {
-    view: "side", elbowBend: -1,
-    scene: seat(36, 28, 84, [[38, 84], [38, 44]]),
-    a: { hip: [47, 82], torso: 181, handRel: [6, 1], knee: [67, 82], ankle: [69, 106], toe: [77, 108] },
-    b: { hip: [47, 82], torso: 181, handRel: [1, -31], knee: [67, 82], ankle: [69, 106], toe: [77, 108] },
+    view: "side", elbowBend: 1,
+    scene: seat(36, 28, 86, [[40, 86], [40, 44]]),
+    a: { hip: [48, 82], torso: 181, handRel: [5, -1], knee: [68, 82], ankle: [70, 106], toe: [78, 108] },
+    b: { hip: [48, 82], torso: 181, handRel: [1, -31], knee: [68, 82], ankle: [70, 106], toe: [78, 108] },
     cues: ["Back against the pad, weights at shoulder height", "Press up until your arms are straight", "Lower to about chin height"],
   },
   raise_front: {
@@ -510,15 +548,15 @@ export const MOTIONS = {
     cues: ["Hinge forward, upper arm along your side", "Straighten your arm back until it's in line with your body", "Only your forearm moves"],
   },
   face_pull: {
-    view: "side", anchor: [106, 32], elbowBend: -1,
-    a: { ...STAND, torso: 178, handRel: [30, -5] },
-    b: { ...STAND, torso: 182, handRel: [6, -8] },
+    view: "side", anchor: [108, 30], elbowBend: 1, kneeBend: -1, knee2Bend: -1,
+    a: { hip: [50, 70], torso: 176, handRel: [30, -4], ankle: [58, 106], toe: [66, 108], ankle2: [40, 104], toe2: [47, 108] },
+    b: { hip: [50, 70], torso: 182, elbowRel: [1, -5], handRel: [9, -13], reach: 0.75, ankle: [58, 106], toe: [66, 108], ankle2: [40, 104], toe2: [47, 108] },
     cues: ["Rope at face height", "Pull towards your face, hands moving apart", "Finish with elbows high and shoulders squeezed back"],
   },
   rear_delt_bent: {
     view: "side", kneeBend: -1, elbowBend: 1,
-    a: { hip: [40, 75], ankle: [55, 106], toe: [63, 108], torso: 106, handRel: [1, 31] },
-    b: { hip: [40, 75], ankle: [55, 106], toe: [63, 108], torso: 106, handRel: [-6, 18] },
+    a: { hip: [40, 74], ankle: [55, 106], toe: [63, 108], torso: 106, head: 14, handRel: [1, 31] },
+    b: { hip: [40, 74], ankle: [55, 106], toe: [63, 108], torso: 106, head: 14, handRel: [-1, 6], reach: 0.3 },
     cues: ["Hinge forward with a flat back", "Raise your arms out to the sides, elbows soft", "Squeeze the backs of your shoulders, then lower"],
   },
   straight_arm: {
@@ -529,22 +567,22 @@ export const MOTIONS = {
   },
   leg_raise_hang: {
     view: "side", straightLegs: true, elbowBend: -1,
-    scene: pullBar(6),
-    a: { hip: [60, 69], torso: 178, hand: [62, 8], ankle: [61, 106], toe: [68, 107] },
-    b: { hip: [61, 67], torso: 174, hand: [62, 8], ankle: [99, 68], toe: [101, 60] },
+    scene: pullBar(7),
+    a: { hip: [61, 68], torso: 178, hand: [62, 7], ankle: [62, 105], toe: [69, 107] },
+    b: { hip: [61, 67], torso: 174, curl: 2, hand: [62, 7], ankle: [99, 66], toe: [101, 58] },
     cues: ["Hang with straight arms; don't swing", "Raise your legs until they're level with your hips", "Lower slowly"],
   },
   knee_raise_hang: {
     view: "side", elbowBend: -1,
-    scene: pullBar(6),
-    a: { hip: [60, 69], torso: 178, hand: [62, 8], knee: [61, 89], ankle: [60, 106], toe: [67, 107] },
-    b: { hip: [61, 67], torso: 174, hand: [62, 8], knee: [79, 58], ankle: [77, 77], toe: [84, 79] },
+    scene: pullBar(7),
+    a: { hip: [61, 68], torso: 178, hand: [62, 7], knee: [62, 88], ankle: [61, 105], toe: [68, 107] },
+    b: { hip: [61, 67], torso: 174, curl: 3, hand: [62, 7], knee: [79, 57], ankle: [77, 76], toe: [84, 79] },
     cues: ["Hang with straight arms", "Bring your knees up towards your chest", "Lower with control"],
   },
   crunch: {
     view: "side", kneeBend: -1, elbowBend: 1,
     a: { hip: [62, 103], torso: -90, handRel: [-9, -6], ankle: [88, 105], toe: [96, 108] },
-    b: { hip: [62, 103], torso: -122, handRel: [-9, -6], ankle: [88, 105], toe: [96, 108] },
+    b: { hip: [62, 103], torso: -116, curl: 4.5, handRel: [-9, -6], ankle: [88, 105], toe: [96, 108] },
     cues: ["Lie on your back, knees bent", "Curl your shoulders off the floor using your abs", "Don't pull on your neck"],
   },
   leg_raise_lying: {
@@ -555,40 +593,40 @@ export const MOTIONS = {
   },
   mountain: {
     view: "side", elbowBend: -1, kneeBend: -1, knee2Bend: -1,
-    a: { hip: [48, 89], torso: 112, hand: [77, 108], ankle: [12, 104], toe: [9, 108], ankle2: [50, 99], toe2: [56, 104] },
-    b: { hip: [48, 89], torso: 112, hand: [77, 108], ankle: [50, 99], toe: [56, 104], ankle2: [12, 104], toe2: [9, 108] },
+    a: { hip: [48, 89], torso: 112, head: 18, hand: [77, 108], ankle: [11, 102], toe: [15, 108], ankle2: [50, 100], toe2: [56, 105] },
+    b: { hip: [48, 89], torso: 112, head: 18, hand: [77, 108], ankle: [50, 100], toe: [56, 105], ankle2: [11, 102], toe2: [15, 108] },
     cues: ["Start in a push-up position", "Drive one knee towards your chest, then switch quickly", "Keep your hips level"],
   },
   plank: {
     view: "side",
-    a: { hip: [46, 94], torso: 100, elbow: [76, 104], hand: [91, 105], ankle: [10, 103], toe: [7, 108] },
-    b: { hip: [46, 93], torso: 100, elbow: [76, 104], hand: [91, 105], ankle: [10, 103], toe: [7, 108] },
+    a: { hip: [46, 94], torso: 100, head: 14, elbow: [76, 104], hand: [91, 105], ankle: [9, 102], toe: [13, 108] },
+    b: { hip: [46, 93], torso: 100, head: 14, elbow: [76, 104], hand: [91, 105], ankle: [9, 102], toe: [13, 108] },
     cues: ["Forearms under your shoulders", "Body in one straight line, glutes and abs tight", "Breathe steadily and hold"],
   },
   ab_wheel: {
-    view: "side", prop: "wheel",
-    a: { hip: [44, 82], torso: 135, hand: [70, 98], knee: [44, 104], ankle: [26, 105], toe: [22, 108] },
+    view: "side", lower: true, prop: "wheel",
+    a: { hip: [44, 82], torso: 135, curl: 3, hand: [70, 98], knee: [44, 104], ankle: [26, 105], toe: [22, 108] },
     b: { hip: [52, 92], torso: 100, hand: [109, 98], knee: [44, 104], ankle: [26, 105], toe: [22, 108] },
     cues: ["Kneel with the wheel under your shoulders", "Roll forward as far as you can with a flat back", "Pull back using your abs"],
   },
   cable_crunch: {
     view: "side", anchor: [72, 2], elbowBend: -1,
     a: { hip: [42, 82], torso: 160, handRel: [6, -6], knee: [44, 104], ankle: [24, 105], toe: [20, 108] },
-    b: { hip: [40, 84], torso: 96, handRel: [6, -4], knee: [44, 104], ankle: [24, 105], toe: [20, 108] },
+    b: { hip: [40, 84], torso: 100, curl: 5, handRel: [6, -4], knee: [44, 104], ankle: [24, 105], toe: [20, 108] },
     cues: ["Kneel, rope held beside your head", "Curl down, bringing your elbows towards your knees", "Keep your hips still; it's your abs that move"],
   },
   back_ext: {
     view: "side", elbowBend: 1, prop: "none",
     scene: [{ kind: "line", from: [40, 62], to: [62, 82], w: 8 }, { kind: "line", from: [50, 72], to: [50, FLOOR], w: 3 }, { kind: "line", from: [18, 104], to: [32, 100], w: 4 }],
-    a: { hip: [55, 72], torso: 25, head: 20, handRel: [5, 3], ankle: [26, 100], toe: [24, 107] },
+    a: { hip: [55, 72], torso: 52, head: 12, handRel: [5, 3], ankle: [26, 100], toe: [24, 107] },
     b: { hip: [55, 72], torso: 134, head: 0, handRel: [5, 3], ankle: [26, 100], toe: [24, 107] },
     cues: ["Hips on the pad, heels locked in", "Lower your upper body with a flat back", "Rise until your body is in a straight line; don't over-arch"],
   },
   kickback_glute: {
-    view: "side", anchor: [6, 106], loadAt: "ankle", elbowBend: 1, kneeBend: -1, knee2Bend: -1,
-    scene: [{ kind: "line", from: [80, 40], to: [80, FLOOR], w: 4 }],
-    a: { hip: [52, 70], torso: 160, hand: [79, 64], ankle: [49, 105], toe: [56, 108], ankle2: [54, 106], toe2: [62, 108] },
-    b: { hip: [52, 70], torso: 152, hand: [79, 64], ankle: [17, 88], toe: [13, 95], ankle2: [54, 106], toe2: [62, 108] },
+    view: "side", anchor: [80, 104], loadAt: "ankle", elbowBend: 1, kneeBend: -1, knee2Bend: -1,
+    scene: [{ kind: "line", from: [82, 36], to: [82, FLOOR], w: 4 }],
+    a: { hip: [50, 70], torso: 162, hand: [80, 62], ankle: [52, 105], toe: [60, 107], ankle2: [50, 106], toe2: [58, 108] },
+    b: { hip: [50, 70], torso: 152, hand: [80, 62], ankle: [24, 97], toe: [30, 103], ankle2: [50, 106], toe2: [58, 108] },
     cues: ["Hold on for balance, slight lean forward", "Push your leg straight back by squeezing your glute", "Don't arch your lower back"],
   },
 } satisfies Record<string, Motion>;

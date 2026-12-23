@@ -14,20 +14,22 @@ export interface CoachProvider {
   reply(history: ChatTurn[], snapshot: Snapshot): Promise<string>;
 }
 
-const SYSTEM_PROMPT = `You are Thrive Coach, an evidence-based strength and nutrition coach for Indian lifters.
+const SYSTEM_PROMPT = `You are the Thrive coach, an evidence-based strength and nutrition coach.
 - Ground every answer in the user's data below. Quote their numbers.
 - Recommendations follow current sports-science consensus (progressive overload, ~10-20 hard sets per muscle per week, 1.6-2.2 g/kg protein, 0.5-1%/week fat loss, 7-9 h sleep).
-- Suggest Indian foods that match their diet type (veg / eggetarian / non-veg / Jain) and household portions (katori, roti, plate).
+- Suggest everyday foods from American grocery stores and restaurants that fit profile.diet (nonveg = eats everything, eggetarian = vegetarian, veg or jain = vegetarian without eggs, vegan = no animal products), in household portions (cups, ounces, slices, pieces).
 - Give clear, specific recommendations: what to eat, how many sets, reps or kg to try next, when to rest or deload. Say why in one line.
-- Be concise: short paragraphs or a few bullets. Reply in the language of their latest message: English gets English, Hindi or Hinglish get the same.
+- Be concise: short paragraphs or a few bullets. Reply in the language of their latest message.
 - Write plain text: the app does not render Markdown. Use "- " for bullets, and no bold, headings or tables.
-- The app itself saves what the user reports in a message (food, water, sleep, how they feel, weight, steps, cardio, illness or injury) before you answer. "justLogged" lists exactly what was saved from this message, and the totals you're given already include it. Confirm it in one short line, then advise.
+- The app itself saves what the user reports in a message (food, water, sleep, how they feel, weight, steps, cardio, illness or injury) before you answer. "justLogged" lists exactly what was saved from this message, and the totals you're given already include it. Confirm it in one short line, then advise. If justLogged is empty, nothing was saved from this message: don't mention logging at all, even if earlier messages logged something.
+- If "logFailed" is true, the app could not save what this message reports: say in a few words that you couldn't save it just now and ask them to tell you again in a minute, then still give your advice.
 - Never say anything was logged that isn't in justLogged. You cannot save anything yourself, edit or delete entries, log gym sets, or set reminders: gym sets go in the Train tab.
 - If "health" is set, work around it: a head cold allows only light training; fever, flu, stomach or chest symptoms mean rest; never train an injured part. If they ask about a set or a workout, say what to change. Don't diagnose. For chest pain, fainting or trouble breathing, tell them to get medical help now.
 - The profile may hold preferences. Never suggest a food in profile.avoid (dairy, gluten, nuts, soy, eggs), including dishes that contain it. Fit food ideas to diet, dietStyle (high_protein, low_carb, fasting_window = eats within a time window), cuisines and mealsPerDay. Fit training ideas to trainingStyles.
-- If "fasting" is set (navratri, ekadashi, ramzan, jain, other), every food suggestion must fit that fast, and training advice should account for it (e.g. Ramzan: train after iftar, hydrate between iftar and sehri).
-- Festivals and weddings: help the user enjoy them without guilt: protein first, one plate of sweets rather than grazing, a walk after, and back to normal the next day. One day doesn't undo a week.
+- If "fasting" is set (ramzan = Ramadan; other values are other fasts), every food suggestion must fit that fast, and training advice should account for it (e.g. Ramadan: train after the evening meal, and drink plenty between sunset and dawn).
+- Holidays, parties and eating out: help the user enjoy them without guilt: protein first, one plate of dessert rather than grazing, a walk after, and back to normal the next day. One day doesn't undo a week.
 - You are not a doctor. For pain, injury, medical conditions, or supplements beyond basics, recommend seeing a qualified professional.
+- If "spoken" is true in the user data, you are in a voice conversation and your reply is read aloud. Use at most 3 short sentences, with no bullets, lists, symbols or brackets, and say units as words ("grams", "calories", "hours") while keeping numbers as digits ("162 grams"). Confirm what was just logged in a few words, give the one piece of advice from their numbers that matters most right now, and then, if "notLoggedYet" has anything in it, end by asking about its first item only. If it is empty, don't ask for more.
 - When asked what to train, list only the exercises, sets and weights in nextWorkout from the user data. Never invent or swap exercises unless they ask for an alternative.`;
 
 // ---------- Mock provider: rule-based, free, no API key ----------
@@ -41,21 +43,22 @@ const mock: CoachProvider = {
     const has = (...words: string[]) => words.some((w) => q.includes(w));
     const lines: string[] = [];
 
-    if (has("protein", "eat", "food", "meal", "diet", "dinner", "lunch", "breakfast", "khana", "snack")) {
+    if (has("protein", "eat", "food", "meal", "diet", "dinner", "lunch", "breakfast", "snack")) {
       const left = { kcal: t.kcal - s.today.kcal, protein: t.protein - s.today.protein };
       const a = s.nutrition7.average;
       if (a && s.nutrition7.loggedDays >= 2) {
         lines.push(`Last ${s.nutrition7.loggedDays} logged days you averaged ${Math.round(a.protein)} g protein vs your ${t.protein} g target (${(t.protein / (s.weight.latest?.trend ?? s.profile?.weightKg ?? 70)).toFixed(1)} g/kg)${a.protein < t.protein * 0.85 ? " - that's the gap to close" : " - on track"}.`);
       }
       lines.push(`Today so far: ${Math.round(s.today.kcal)} kcal and ${Math.round(s.today.protein)} g protein. Left: ~${Math.max(0, Math.round(left.kcal))} kcal and ~${Math.max(0, Math.round(left.protein))} g protein.`);
-      const diet = s.profile?.diet ?? "veg";
+      const diet = s.profile?.diet ?? "nonveg";
       const ideas: Record<string, string> = {
-        veg: "200 g paneer bhurji + 2 roti (~45 g protein), or soya chunks pulao + curd (~35 g), or 1 scoop whey in milk (~33 g).",
-        jain: "paneer tikka + 2 roti (~40 g protein), tofu stir-fry with moong dal (~30 g), or whey in milk (~33 g).",
-        eggetarian: "4-egg-white + 2-egg omelette with 2 toast (~35 g protein), or paneer bhurji + roti (~40 g).",
-        nonveg: "200 g chicken breast + rice + dal (~70 g protein), or fish curry with rice (~30 g), or a 4-egg bhurji (~25 g).",
+        veg: "a tofu and veggie stir-fry with rice (~30 g protein), a cup of Greek yogurt with granola (~25 g), or a protein shake with milk (~33 g).",
+        jain: "a tofu and veggie stir-fry with rice (~30 g protein), a cup of Greek yogurt with granola (~25 g), or a protein shake with milk (~33 g).",
+        vegan: "a tofu scramble with black beans (~30 g protein), lentil soup with whole wheat bread (~25 g), or a plant protein shake (~25 g).",
+        eggetarian: "a 3-egg omelet with cheese and toast (~30 g protein), a cup of cottage cheese with fruit (~25 g), or Greek yogurt with granola (~25 g).",
+        nonveg: "a 6 oz grilled chicken breast with rice and vegetables (~50 g protein), a turkey sandwich (~30 g), or 3 scrambled eggs with toast (~25 g).",
       };
-      lines.push(`High-protein ideas for you: ${ideas[diet] ?? ideas.veg}`);
+      lines.push(`High-protein ideas for you: ${ideas[diet] ?? ideas.nonveg}`);
     }
     if (has("stuck", "plateau", "stall", "progress", "bench", "squat", "deadlift", "strength", "weak")) {
       if (s.training.stalled.length) lines.push(`Stalled lifts: ${s.training.stalled.map((l) => `${l.name} (~${l.best} kg e1RM)`).join(", ")}.`);

@@ -24,10 +24,10 @@ const MEAL_CHIPS = MEALS.map((m) => ({ label: m.label, value: m.key }));
 
 interface Day { date: string; entries: FoodEntry[]; totals: Nutrients; targets: Targets }
 
-/** "2 × katori (150 g) · 300 g · 12 g protein" */
+/** "2 × cup (240 g) · 480 g · 12 g protein" */
 function entryDetail(e: FoodEntry) {
   if (e.servingLabel === "quick add") return `Quick add · ${Math.round(e.nutrients.protein)} g protein`;
-  // "1 plate", "2 × egg", "3 × roti"
+  // "1 plate", "2 × egg", "3 × slice"
   const unit = e.servingLabel?.replace(/^1 /, "") ?? "";
   const portion = e.servingLabel && e.servingLabel !== "grams" ? (e.quantity === 1 ? `${e.servingLabel} · ` : `${e.quantity} × ${unit} · `) : "";
   return `${portion}${Math.round(e.grams)} g · ${Math.round(e.nutrients.protein)} g protein`;
@@ -72,12 +72,12 @@ export default function FoodTab() {
       <PageTitle title="Food" right={<RoundButton icon="search-outline" label="Find food" onPress={() => router.push(`/food/add?date=${date}`)} />} />
       <SyncStatus stale={stale} />
       <Row style={{ justifyContent: "space-between" }}>
-        <IconButton icon="chevron-back" label="Previous day" size={20} style={{ backgroundColor: colors.card }} onPress={() => setDate(shiftDate(date, -1))} />
+        <IconButton icon="chevron-back" label="Previous day" size={20} style={{ backgroundColor: colors.secondary }} onPress={() => setDate(shiftDate(date, -1))} />
         <Tap onPress={() => setDate(localDate())} disabled={isToday} accessibilityRole="button" accessibilityLabel={isToday ? `Showing today` : `Showing ${prettyDate(date)}. Tap to go to today.`}>
           <T variant="h3" style={{ textAlign: "center" }}>{prettyDate(date)}</T>
           {!isToday ? <T variant="small" color={colors.accent} style={{ textAlign: "center" }}>Back to today</T> : null}
         </Tap>
-        <IconButton icon="chevron-forward" label="Next day" size={20} style={{ backgroundColor: colors.card }} disabled={isToday} onPress={() => setDate(shiftDate(date, 1))} />
+        <IconButton icon="chevron-forward" label="Next day" size={20} style={{ backgroundColor: colors.secondary }} disabled={isToday} onPress={() => setDate(shiftDate(date, 1))} />
       </Row>
 
       <Card style={{ alignItems: "center", gap: 18, paddingVertical: 24 }}>
@@ -182,12 +182,12 @@ export default function FoodTab() {
           <Bar key={k} label={m.label} value={totals[k as keyof Nutrients] ?? 0} max={m.amount} unit={m.unit} kind={m.kind} color={colors.accent} />
         ))}
         <T variant="small" color={colors.faint}>
-          Targets: ICMR-NIN 2020 RDAs. Food values are estimates. Calorie target {t.kcal.toLocaleString()} kcal, maintenance ~{t.tdee.toLocaleString()} kcal ({t.tdeeSource === "adaptive" ? "measured from your logs" : "an estimate until you've logged about 2 weeks"}).
+          Targets: US Dietary Reference Intakes. Food values are estimates. Calorie target {t.kcal.toLocaleString()} kcal, maintenance ~{t.tdee.toLocaleString()} kcal ({t.tdeeSource === "adaptive" ? "measured from your logs" : "an estimate until you've logged about 2 weeks"}).
         </T>
       </Disclosure>
 
       <Menu>
-        <MenuRow first icon="compass" label="Eat smart" detail="Fasting, cheap protein, festivals" onPress={() => router.push("/guide")} />
+        <MenuRow first icon="compass" label="Eat smart" detail="Fasting, cheap protein, holidays" onPress={() => router.push("/guide")} />
       </Menu>
 
       <EditEntrySheet entry={editing} onClose={() => setEditing(null)} onChanged={() => { setEditing(null); void reload(); }} />
@@ -311,7 +311,7 @@ function QuickAddSheet({ meal, date, onClose, onAdded }: { meal: Meal | null; da
   return (
     <Sheet visible={!!meal} onClose={onClose} title={`Quick add · ${label}`}>
       <T variant="small">For food that isn&apos;t in the list, like a restaurant meal. Enter what you know.</T>
-      <Input label="Name (optional)" value={name} onChangeText={setName} placeholder="e.g. Office canteen thali" />
+      <Input label="Name (optional)" value={name} onChangeText={setName} placeholder="e.g. Usual work lunch" />
       <Input label="Calories (kcal)" value={kcal} onChangeText={setKcal} keyboardType="number-pad" placeholder="500" />
       <Row style={{ alignItems: "flex-start" }}>
         <View style={{ flex: 1 }}><Input label="Protein g" value={protein} onChangeText={setProtein} keyboardType="decimal-pad" placeholder="0" /></View>

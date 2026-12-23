@@ -1,0 +1,9 @@
+{
+  "name": "exercise3d",
+  "private": true,
+  "description": "Renders Thrive's exercise animations in 3D with Blender and packs them as animated WebP clips for the app.",
+  "type": "module",
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

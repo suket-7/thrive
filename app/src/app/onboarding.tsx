@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
 import { HEALTH_NOTICE } from "@/lib/legal";
-import { colors, fonts, pastel } from "@/lib/theme";
+import { colors, fonts, glass, pastel } from "@/lib/theme";
 
 type Equip = ProgramInfo["equipment"];
 const LEVELS = ["beginner", "intermediate", "advanced"];
@@ -150,7 +150,7 @@ function Questions({ user }: { user: User }) {
   /** A single-choice answer: records it and moves to the next question. */
   const Choice = ({ title, detail, selected, onPick, icon }: { title: string; detail?: string; selected: boolean; onPick: () => void; icon: ComponentProps<typeof Ionicons>["name"] }) => (
     <Tap onPress={() => { if (pop) return; haptic.success(); onPick(); celebrate(icon, title); }} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={detail ? `${title}. ${detail}` : title}>
-      <Row style={{ gap: 14, padding: 12, borderRadius: 22, backgroundColor: selected ? pastel.lilac : colors.card, borderWidth: 1.5, borderColor: selected ? colors.primary : "transparent" }}>
+      <Row style={{ gap: 14, padding: 12, borderRadius: 24, backgroundColor: selected ? pastel.peach : colors.card, borderWidth: 1.5, borderColor: selected ? colors.energy : colors.cardBorder, boxShadow: glass.card }}>
         <IconBadge icon={icon} size={46} color={selected ? "white" : undefined} />
         <View style={{ flex: 1 }}>
           <T variant="h3">{title}</T>
@@ -180,7 +180,7 @@ function Questions({ user }: { user: User }) {
           <FadeIn key={value} delay={i * 45} style={{ width: "47%", flexGrow: 1 }}>
             <Tap onPress={() => { haptic.select(); onToggle(on ? chosen.filter((c) => c !== value) : [...chosen, value]); }} scaleTo={0.9}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}>
-              <View style={{ alignItems: "center", gap: 8, paddingVertical: 18, borderRadius: 24, borderWidth: 1.5, borderColor: on ? colors.primary : "transparent", backgroundColor: on ? pastel.lilac : colors.card }}>
+              <View style={{ alignItems: "center", gap: 8, paddingVertical: 18, borderRadius: 24, borderWidth: 1.5, borderColor: on ? colors.energy : colors.cardBorder, boxShadow: glass.card, backgroundColor: on ? pastel.peach : colors.card }}>
                 <Ionicons name={on ? "checkmark-circle" : icon} size={28} color={colors.text} />
                 <T variant="h3">{label}</T>
               </View>
@@ -231,12 +231,12 @@ function Questions({ user }: { user: User }) {
     </> });
   } else if (step === "dietStyle") {
     content = Question({ title: "How do you want to eat?", why: "This changes your protein, carbs and fat.", children: <>
-      {([["balanced", "Balanced", "A bit of everything", "pie-chart"], ["high_protein", "High protein", "More protein for muscle and fullness", "nutrition"], ["low_carb", "Lower carb", "Fewer rotis and rice, more fats", "leaf"], ["fasting_window", "Time window", "Intermittent fasting: eat within set hours", "time"]] as const)
+      {([["balanced", "Balanced", "A bit of everything", "pie-chart"], ["high_protein", "High protein", "More protein for muscle and fullness", "nutrition"], ["low_carb", "Lower carb", "Less bread, rice and pasta, more fats", "leaf"], ["fasting_window", "Time window", "Intermittent fasting: eat within set hours", "time"]] as const)
         .map(([value, title, detail, icon]) => <View key={value}>{Choice({ icon, title, detail, selected: form.dietStyle === value, onPick: () => set("dietStyle", value) })}</View>)}
     </> });
   } else if (step === "cuisine") {
-    content = Question({ title: "What food is home for you?", why: "Your coach suggests dishes you actually eat.", children: <>
-      {Picks({ chosen: form.cuisines ?? [], onToggle: (v) => set("cuisines", v), options: [["north_indian", "North Indian", "flame"], ["south_indian", "South Indian", "restaurant"], ["east_indian", "East Indian", "fish"], ["west_indian", "West Indian", "leaf"], ["mess", "Mess / canteen", "fast-food"], ["outside", "Eat out often", "storefront"], ["continental", "Continental", "pizza"], ["any", "Anything", "happy"]] })}
+    content = Question({ title: "What do you usually eat?", why: "Your coach suggests dishes you actually eat.", children: <>
+      {Picks({ chosen: form.cuisines ?? [], onToggle: (v) => set("cuisines", v), options: [["american", "American", "fast-food"], ["mexican", "Mexican", "flame"], ["italian", "Italian", "pizza"], ["asian", "Asian", "restaurant"], ["mediterranean", "Mediterranean", "leaf"], ["meal_prep", "Meal prep", "cube"], ["outside", "Eat out often", "storefront"], ["any", "Anything", "happy"]] })}
       <Button title="Continue" disabled={!form.cuisines?.length} onPress={() => celebrate("restaurant", "Tasty!")} />
     </> });
   } else if (step === "avoid") {
@@ -266,7 +266,7 @@ function Questions({ user }: { user: User }) {
     </> });
   } else if (step === "diet") {
     content = Question({ title: "What do you eat?", why: "Food ideas and search results will match.", children: <>
-      {([["veg", "Vegetarian", "Dairy, no eggs", "leaf"], ["eggetarian", "Vegetarian + eggs", undefined, "egg"], ["nonveg", "Non-vegetarian", undefined, "fish"], ["jain", "Jain", undefined, "flower"]] as const)
+      {([["nonveg", "I eat everything", "Meat, fish, eggs and dairy", "restaurant"], ["eggetarian", "Vegetarian", "No meat or fish", "leaf"], ["vegan", "Vegan", "No animal products", "flower"]] as const)
         .map(([value, title, detail, icon]) => <View key={value}>{Choice({ icon, title, detail, selected: form.diet === value, onPick: () => set("diet", value) })}</View>)}
     </> });
   } else if (step === "pace") {
@@ -299,7 +299,7 @@ function Questions({ user }: { user: User }) {
         {index > 0 || canLeave ? <IconButton icon="arrow-back" label="Back" onPress={() => (index > 0 ? back() : router.back())} /> : null}
         <View style={{ flex: 1, height: 26, justifyContent: "center" }} accessible accessibilityLabel={`Question ${index + 1} of ${steps.length}`}>
           <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.track }}>
-            <View style={{ width: `${((index + 1) / steps.length) * 100}%`, height: "100%", borderRadius: 2, backgroundColor: colors.primary }} />
+            <View style={{ width: `${((index + 1) / steps.length) * 100}%`, height: "100%", borderRadius: 2, backgroundColor: colors.energy }} />
           </View>
           <View style={{ position: "absolute", left: `${((index + 0.5) / steps.length) * 88}%`, paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: "center", backgroundColor: colors.primary }}>
             <T variant="small" color={colors.onPrimary} style={{ fontWeight: "800" }}>{index + 1}/{steps.length}</T>

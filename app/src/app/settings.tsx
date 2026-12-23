@@ -46,7 +46,7 @@ export default function Settings() {
       <Card>
         <Row style={{ gap: 12 }}>
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
-            <T variant="h2" color={colors.primary}>{(user?.name ?? "?").trim().charAt(0).toUpperCase()}</T>
+            <T variant="h2" color={colors.accent}>{(user?.name ?? "?").trim().charAt(0).toUpperCase()}</T>
           </View>
           <View style={{ flex: 1 }}>
             <T variant="h3">{user?.name}</T>
@@ -75,6 +75,7 @@ export default function Settings() {
           {SUPPORT_EMAIL ? <ListRow icon="mail-outline" label="Contact support" detail={SUPPORT_EMAIL} onPress={() => openUrl(`mailto:${SUPPORT_EMAIL}`)} /> : null}
           {PRIVACY_URL ? <ListRow icon="shield-checkmark-outline" label="Privacy policy" onPress={() => openUrl(PRIVACY_URL)} /> : null}
           {TERMS_URL ? <ListRow icon="document-text-outline" label="Terms of use" onPress={() => openUrl(TERMS_URL)} /> : null}
+          <ListRow icon="images-outline" label="Exercise data by RepDB (repdb.co)" detail="The exercise pictures" onPress={() => openUrl("https://repdb.co")} />
           <ListRow danger icon="trash-outline" label="Delete account" detail="Permanently erases all your data" onPress={() => router.push("/delete-account")} />
         </View>
         <T variant="small" color={colors.faint}>{HEALTH_NOTICE}</T>

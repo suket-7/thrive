@@ -9,7 +9,7 @@ import { Button, Card, Row, Screen, T, Tap } from "@/components/ui";
 import { api } from "@/lib/api";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
-import { colors, fonts } from "@/lib/theme";
+import { colors, fonts, glass } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import {
   clearRecording, clock, movingMs, onRecording, paceText, pauseRecording, placeName, recoverRecording, resumeRecording, startRecording,
@@ -103,7 +103,7 @@ export default function Track() {
               const on = s.id === sport;
               return (
                 <Tap key={s.id} onPress={() => { haptic.select(); setSport(s.id); }} style={{ flex: 1 }} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={s.label}>
-                  <View style={{ alignItems: "center", gap: 4, paddingVertical: 14, borderRadius: 20, backgroundColor: on ? colors.primary : colors.card }}>
+                  <View style={{ alignItems: "center", gap: 4, paddingVertical: 14, borderRadius: 22, borderWidth: 1, borderColor: on ? colors.primary : colors.cardBorder, boxShadow: on ? glass.primary : glass.card, backgroundColor: on ? colors.primary : colors.card }}>
                     <Ionicons name={s.icon} size={24} color={on ? colors.onPrimary : colors.muted} />
                     <T variant="small" color={on ? colors.onPrimary : colors.text} style={{ fontWeight: "700" }}>{s.label}</T>
                   </View>

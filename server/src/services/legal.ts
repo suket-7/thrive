@@ -128,7 +128,7 @@ ${photoSection}
   <li><strong>Access and correct:</strong> see and edit your profile and logs in the app, or ask us for a copy of your data.</li>
   <li><strong>Delete:</strong> delete your account in the app (Progress → Account & settings → Delete account). This permanently erases your profile, logs, saved workouts, recipes, saved meals, coach chats and the foods you added without a barcode, straight away.</li>
   <li><strong>Withdraw consent:</strong> turn off the AI coach or photo logging in Progress → Account & settings, or delete your account.</li>
-  <li><strong>Complain:</strong> contact us below. If you're not satisfied with our answer, you may complain to the Data Protection Board of India.</li>
+  <li><strong>Complain:</strong> contact us below. If you're not satisfied with our answer, you may complain to the data protection or consumer protection authority where you live.</li>
   <li><strong>Nominate:</strong> you may name someone to exercise these rights for you if you die or become unable to, by emailing us.</li>
 </ul>
 
@@ -172,7 +172,7 @@ export function termsPage() {
 <p>Thrive is provided "as is". We work to keep it running and accurate, but we don't promise it will always be available, error-free or suit your goals. We may change or stop features. You can stop using Thrive and delete your account at any time in the app.</p>
 
 <h2>Liability</h2>
-<p>To the extent the law allows, we are not liable for indirect or consequential losses, or for injury or health effects resulting from following the app's suggestions. Nothing in these terms limits rights you have under Indian consumer protection law that cannot be limited.</p>
+<p>To the extent the law allows, we are not liable for indirect or consequential losses, or for injury or health effects resulting from following the app's suggestions. Nothing in these terms limits rights you have under consumer protection law that cannot be limited.</p>
 
 <h2>Changes</h2>
 <p>We may update these terms. If a change is significant, we will tell you in the app before it takes effect. Continuing to use Thrive after that means you accept the new terms.</p>

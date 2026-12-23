@@ -263,7 +263,7 @@ const profileSchema = z.object({
   goal: z.enum(["cut", "maintain", "bulk"]),
   activityLevel: z.enum(["sedentary", "light", "moderate", "very"]),
   experience: z.enum(["beginner", "intermediate", "advanced"]),
-  diet: z.enum(["veg", "eggetarian", "nonveg", "jain"]),
+  diet: z.enum(["veg", "eggetarian", "nonveg", "jain", "vegan"]), // the app offers nonveg, eggetarian and vegan; the others are older choices
   trainingDaysPerWeek: z.number().int().min(2).max(7),
   programId: z.string().refine((id) => PROGRAM_BY_ID.has(id), "unknown program"),
   bodyFatPct: z.number().min(5).max(60).nullable().optional(),

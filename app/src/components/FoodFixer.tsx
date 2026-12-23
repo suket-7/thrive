@@ -49,7 +49,7 @@ export function FoodFixer({ visible, grams, onClose, onPick }: {
 
   return (
     <Sheet visible={visible} onClose={() => { reset(); onClose(); }} title="What is it?">
-      <Input value={text} onChangeText={(v) => { setText(v); setError(null); }} placeholder="e.g. rajma, veg pulao" autoFocus maxLength={80} />
+      <Input value={text} onChangeText={(v) => { setText(v); setError(null); }} placeholder="e.g. chili, veggie burrito" autoFocus maxLength={80} />
       {results?.map((food) => (
         <Tap key={food._id} accessibilityRole="button" accessibilityLabel={food.name}
           onPress={() => pick({ name: food.name, grams, confidence: "high", food, estimate: food.per100g })}>

@@ -1,9 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Alert, Animated, View } from "react-native";
-import { ExerciseFigure } from "@/components/ExerciseFigure";
-import { Hero } from "@/components/Hero";
+import { BlurTargetView } from "expo-blur";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Alert, Animated, Image, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BrandMark } from "@/components/Brand";
+import { GlassSurface } from "@/components/GlassSurface";
 import { Button, FadeIn, IconBadge, IconButton, Input, Row, Screen, T } from "@/components/ui";
 import { API_URL } from "@/lib/api";
 import { useAuth, type NeedsVerification } from "@/lib/auth";
@@ -23,23 +25,27 @@ function Logo() {
   return (
     <Animated.View
       accessible={false}
-      style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", transform: [{ scale: pop }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ["-30deg", "0deg"] }) }] }}
+      style={{ alignSelf: "flex-start", transform: [{ scale: pop }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ["-30deg", "0deg"] }) }] }}
     >
-      <Ionicons name="barbell" size={34} color={colors.onPrimary} />
+      <BrandMark size={52} color={colors.accent} />
     </Animated.View>
   );
 }
 
-/** The robot coach squatting, for the welcome poster. */
-const DEMO = { name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings"] };
+/** The brand picture, with the logo in its middle. */
+const POSTER = require("../../assets/brand.jpg");
 
 const PERKS: { icon: "barbell-outline" | "restaurant-outline" | "pulse-outline"; text: string }[] = [
   { icon: "barbell-outline", text: "Workouts that tell you what weight to lift next" },
-  { icon: "restaurant-outline", text: "Indian food logging: dal, roti, paneer and more" },
+  { icon: "restaurant-outline", text: "Food logging by voice, photo or barcode" },
   { icon: "pulse-outline", text: "A daily readiness score from your sleep and recovery" },
 ];
 
 export default function Login() {
+  const insets = useSafeAreaInsets();
+  const poster = useRef<ComponentRef<typeof View>>(null);
+  // The page's real height: on Android the window's leaves out the system bars, which the picture runs under.
+  const [pageHeight, setPageHeight] = useState(useWindowDimensions().height);
   const { login, register, verifyEmail } = useAuth();
   const [mode, setMode] = useState<"welcome" | "login" | "register">("welcome");
   const [name, setName] = useState("");
@@ -98,7 +104,7 @@ export default function Login() {
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Screen>
           <View style={{ marginTop: 80, marginBottom: 24, gap: 6 }}>
-            <Ionicons name="mail-unread-outline" size={44} color={colors.primary} />
+            <Ionicons name="mail-unread-outline" size={44} color={colors.accent} />
             <T variant="h1">Verify your email</T>
             {verify.sent && !verify.notice ? (
               <T color={colors.muted}>{`We sent a 6-digit code to ${verify.email}. Check your spam folder too. It expires in 15 minutes.`}</T>
@@ -119,30 +125,33 @@ export default function Login() {
 
   if (mode === "welcome") {
     return (
-      <Screen>
-        <Hero tint="lilac" style={{ minHeight: 440, justifyContent: "space-between", marginTop: 36, gap: 16 }}>
-          <Logo />
-          <View style={{ alignItems: "center" }}>
-            <ExerciseFigure exercise={DEMO} size={264} bare />
-          </View>
-          <View style={{ gap: 6 }}>
-            <T variant="h1" style={{ fontSize: 36, lineHeight: 43, letterSpacing: -1.2 }}>Your body,{"\n"}your power.</T>
-            <T color={colors.muted}>Training, food and recovery with an AI coach, built for Indian lifters.</T>
-          </View>
-        </Hero>
-        <View style={{ gap: 10 }}>
-          {PERKS.map((p, n) => (
-            <FadeIn key={p.text} delay={250 + n * 120}>
-              <Row style={{ gap: 14, padding: 12, borderRadius: 22, backgroundColor: colors.card }}>
-                <IconBadge icon={p.icon} />
-                <T style={{ flex: 1 }}>{p.text}</T>
-              </Row>
-            </FadeIn>
-          ))}
-        </View>
-        <Button title="Get started" onPress={() => setMode("register")} />
-        <Button title="I already have an account" variant="secondary" onPress={() => setMode("login")} />
-      </Screen>
+      <View style={{ flex: 1, backgroundColor: colors.bg }} onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}>
+        <BlurTargetView ref={poster} style={StyleSheet.absoluteFill}>
+          <Image source={POSTER} resizeMode="cover" accessibilityLabel="Thrive" style={{ width: "100%", height: "100%" }} />
+        </BlurTargetView>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}
+          // The logo sits in the middle of the picture, so the panel starts just under it.
+          contentContainerStyle={{ paddingTop: Math.round(pageHeight * 0.565) + 18, paddingHorizontal: 12, paddingBottom: insets.bottom + 12 }}>
+          <FadeIn>
+            <GlassSurface native={false} radius={36} blurTarget={poster} style={{ padding: 22, gap: 14 }}>
+              <View style={{ gap: 6 }}>
+                <T variant="h1" style={{ fontSize: 38, lineHeight: 41, letterSpacing: -1.1 }}>Your body,{"\n"}your power.</T>
+                <T>Training, food and recovery with an AI coach in your pocket.</T>
+              </View>
+              <Button title="Get started" onPress={() => setMode("register")} />
+              <Button title="I already have an account" variant="secondary" onPress={() => setMode("login")} />
+              <View style={{ gap: 12, marginTop: 8 }}>
+                {PERKS.map((p) => (
+                  <Row key={p.text} style={{ gap: 14 }}>
+                    <IconBadge icon={p.icon} color="white" />
+                    <T style={{ flex: 1 }}>{p.text}</T>
+                  </Row>
+                ))}
+              </View>
+            </GlassSurface>
+          </FadeIn>
+        </ScrollView>
+      </View>
     );
   }
 
@@ -150,7 +159,9 @@ export default function Login() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen>
         <View style={{ marginTop: 40, marginBottom: 8, gap: 8 }}>
-          <IconButton icon="arrow-back" label="Back" onPress={() => { setMode("welcome"); setError(null); }} style={{ backgroundColor: colors.card }} />
+          <IconButton icon="arrow-back" label="Back" onPress={() => { setMode("welcome"); setError(null); }} style={{ backgroundColor: colors.secondary }} />
+          <View style={{ height: 8 }} />
+          <Logo />
           <T variant="h1" style={{ marginTop: 12 }}>{mode === "register" ? "Create your account" : "Welcome back"}</T>
           <T color={colors.muted}>{mode === "register" ? "It takes under a minute." : "Log in to carry on."}</T>
         </View>

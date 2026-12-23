@@ -90,7 +90,7 @@ export default function Friends() {
             </View>
             <View style={{ flex: 1 }}>
               <T style={{ fontWeight: p.me ? "800" : "600" }} color={p.me ? colors.primary : colors.text}>{p.name}</T>
-              <T variant="small">{`${p.workouts} workout${p.workouts === 1 ? "" : "s"} · ${p.sets} sets · ${p.streak}-day streak`}</T>
+              <T variant="small">{`${p.workouts} workout${p.workouts === 1 ? "" : "s"} · ${p.sets} ${p.sets === 1 ? "set" : "sets"} · ${p.streak}-day streak`}</T>
             </View>
             {!p.me ? <IconButton icon="person-remove-outline" label={`Remove ${p.name}`} color={colors.faint} size={18} onPress={() => removeFriend(p.id, p.name)} /> : null}
           </Row>

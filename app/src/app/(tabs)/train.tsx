@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { localDate } from "@/lib/date";
 import { useExercises } from "@/lib/exercises";
 import { useStartWorkout } from "@/lib/startWorkout";
-import { colors } from "@/lib/theme";
+import { colors, glass } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
 interface NextResponse extends Plan { readiness: { score: number; band: string; headline: string } }
@@ -35,14 +35,14 @@ export default function Train() {
       <PageTitle title="Train" right={<RoundButton icon="time-outline" label="Workout history" onPress={() => router.push("/history")} />} />
       {open ? (
         <Card tint={colors.primary}>
-          <T variant="label" color={colors.primary}>In progress</T>
+          <T variant="label" color={colors.accent}>In progress</T>
           <T variant="h1">{open.dayName ?? "Workout"}</T>
           <Button title="Resume workout" icon="play" onPress={() => router.push(`/workout/${open._id}`)} style={{ marginTop: 6 }} />
         </Card>
       ) : null}
 
       {/* Next session from the program */}
-      <Hero tint="lilac" style={{ minHeight: 240, justifyContent: "space-between", gap: 16 }}
+      <Hero tint="peach" style={{ minHeight: 240, justifyContent: "space-between", gap: 16 }}
         art={lead ? <ExerciseFigure exercise={lead} size={176} bare /> : null}>
         <Row>
           <Glass icon="barbell" text={`${plan.exercises.length} exercises`} />
@@ -62,7 +62,7 @@ export default function Train() {
           const info = byId(e.exerciseId);
           return (
             <Tap key={e.exerciseId} onPress={() => router.push(`/exercise/${e.exerciseId}`)} accessibilityRole="button" accessibilityLabel={e.name}
-              style={{ width: 118, gap: 6, padding: 8, borderRadius: 22, backgroundColor: colors.card }}>
+              style={{ width: 118, gap: 6, padding: 8, borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, boxShadow: glass.card }}>
               {info ? <ExerciseFigure exercise={info} size={102} animate={false} /> : null}
               <T variant="small" color={colors.text} numberOfLines={1} style={{ fontWeight: "700" }}>{e.name}</T>
               <T variant="small" numberOfLines={1}>{e.sets} × {e.suggestion.weight != null ? `${e.suggestion.weight} kg` : `${e.repMin}-${e.repMax}`}</T>
@@ -79,7 +79,7 @@ export default function Train() {
         <MenuRow first icon="bookmark" label="My workouts" detail="Your own routines" onPress={() => router.push("/my-workouts")} />
         <MenuRow icon="time" label="History" detail="Every workout you've logged" onPress={() => router.push("/history")} />
         <MenuRow icon="heart" label="Cardio & sports"
-          detail={cardio.data?.sessions.length ? `${cardio.data.minutes} min this week · about ${cardio.data.kcal.toLocaleString()} kcal` : "Walks, runs, cricket, yoga…"}
+          detail={cardio.data?.sessions.length ? `${cardio.data.minutes} min this week · about ${cardio.data.kcal.toLocaleString()} kcal` : "Walks, runs, basketball, yoga…"}
           onPress={() => router.push("/cardio")} />
         <MenuRow icon="library" label="Exercise library" detail="How to do each lift" onPress={() => router.push("/exercises")} />
         <MenuRow icon="swap-horizontal" label="Programs" detail="Change program or build your own" onPress={() => router.push("/programs")} />

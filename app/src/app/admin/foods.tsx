@@ -18,7 +18,7 @@ const FIELDS: { key: keyof Nutrients; label: string }[] = [
 ];
 const REASON: Record<string, string> = { wrong_values: "Wrong values", wrong_name: "Wrong name", duplicate: "Duplicate", other: "Other" };
 
-/** For reviewers: correct shared foods against IFCT 2017 or packet labels, and close reports. */
+/** For reviewers: correct shared foods against USDA data or packet labels, and close reports. */
 export default function FoodReview() {
   const { user } = useAuth();
   const [filter, setFilter] = useState("reported");
@@ -40,7 +40,7 @@ export default function FoodReview() {
         <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" }}>
           <View style={{ width: `${c.total ? (c.verified / c.total) * 100 : 0}%`, height: "100%", backgroundColor: colors.primary }} />
         </View>
-        <T variant="small" color={colors.faint}>Check each food against IFCT 2017 (NIN) for home dishes, or the packet label for packaged foods, then save and mark it verified.</T>
+        <T variant="small" color={colors.faint}>Check each food against USDA FoodData Central for home dishes, or the packet label for packaged foods, then save and mark it verified.</T>
       </Card>
       <Chips options={[{ label: `Reported · ${c.reported}`, value: "reported" }, { label: "Unverified", value: "unverified" }, { label: "Verified", value: "verified" }]} value={filter} onChange={setFilter} />
       <Input placeholder="Search foods" value={q} onChangeText={setQ} />

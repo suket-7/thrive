@@ -1,7 +1,7 @@
 import type { FoodRow } from "./foods";
 
 /**
- * More foods Indians commonly eat: regional breads and rice dishes, South Indian breakfasts, dals,
+ * More South Asian foods: regional breads and rice dishes, South Indian breakfasts, dals,
  * sabzis, paneer and meat dishes, street food, Indo-Chinese and fast food, mithai, fruits, nuts,
  * drinks and packaged snacks. Same format and caveats as foods.ts: values per 100 g as eaten,
  * estimated from IFCT 2017 (NIN) and USDA for typical home or restaurant recipes. Verify before launch.
@@ -10,7 +10,7 @@ import type { FoodRow } from "./foods";
  * B12 µg, vitamin D µg, sodium mg, potassium mg, magnesium mg, zinc mg
  */
 
-const KATORI: [string, number] = ["1 katori", 150];
+const KATORI: [string, number] = ["1 small bowl", 150];
 const PLATE: [string, number] = ["1 plate", 250];
 const GLASS: [string, number] = ["1 glass", 250];
 const TBSP = (g: number): [string, number] => ["1 tbsp", g];

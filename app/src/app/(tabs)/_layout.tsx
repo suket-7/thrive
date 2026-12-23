@@ -1,5 +1,7 @@
+import { BlurTargetView } from "expo-blur";
 import { Redirect, Tabs } from "expo-router";
-import { Fragment, useState } from "react";
+import { createRef, Fragment, useState, type ComponentRef, type RefObject } from "react";
+import type { View } from "react-native";
 import { CoachTour } from "@/components/CoachTour";
 import { FloatingTabBar } from "@/components/FloatingTabBar";
 import { LogMenu } from "@/components/LogMenu";
@@ -15,6 +17,8 @@ export default function TabsLayout() {
   const reduced = useReducedMotion();
   const scheme = useScheme();
   const [adding, setAdding] = useState(false);
+  // Each tab's page, for the glass bar to blur: Android can only blur a page it is pointed at.
+  const [pages] = useState<Record<string, RefObject<ComponentRef<typeof View> | null>>>(() => ({ index: createRef(), train: createRef(), food: createRef(), progress: createRef() }));
   if (!ready && startError) return <Redirect href="/" />;
   // Wait for the saved login before any tab loads data.
   if (!ready) return <Loading tab />;
@@ -24,8 +28,10 @@ export default function TabsLayout() {
   return (
     <>
     <Tabs
-      screenLayout={({ children }) => <Fragment key={scheme}>{children}</Fragment>}
-      tabBar={(props) => <FloatingTabBar {...props} onAdd={() => setAdding(true)} />}
+      screenLayout={({ children, route }) => (
+        <BlurTargetView ref={pages[route.name]} style={{ flex: 1 }}><Fragment key={scheme}>{children}</Fragment></BlurTargetView>
+      )}
+      tabBar={(props) => <FloatingTabBar {...props} blurTarget={pages[props.state.routes[props.state.index].name]} onAdd={() => setAdding(true)} />}
       screenOptions={{
         // Each tab draws its own title, so the page can scroll under the status bar.
         headerShown: false,

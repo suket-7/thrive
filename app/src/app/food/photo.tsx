@@ -183,7 +183,7 @@ export default function PhotoLog() {
   const nothingFound = usedVoice
     ? heard ? "No food found in that. Try naming each food and how much." : "Didn't catch that. Try again a little closer to the phone, somewhere quieter."
     : photo ? "No food found in this photo. Try again closer, from above, in good light."
-      : "No food found in that description. Try naming each food and how much, e.g. \"2 roti, 1 katori dal\".";
+      : "No food found in that description. Try naming each food and how much, e.g. \"2 eggs and 2 slices of toast\".";
 
   return (
     <Screen>
@@ -195,11 +195,11 @@ export default function PhotoLog() {
 
       {!analyzing && !rows?.length ? (
         <Card>
-          <CardHeader icon="chatbox-ellipses" color={colors.primary} title={voice ? "Or type it" : "Describe what you ate"} subtitle="English, Hindi or Hinglish" />
+          <CardHeader icon="chatbox-ellipses" color={colors.primary} title={voice ? "Or type it" : "Describe what you ate"} subtitle="In your own words" />
           <TextInput
             value={described}
             onChangeText={setDescribed}
-            placeholder="2 roti, 1 katori dal, thoda chawal aur ek chai"
+            placeholder="2 eggs, 2 slices of toast and a coffee with milk"
             placeholderTextColor={colors.faint}
             accessibilityLabel="Describe what you ate"
             multiline

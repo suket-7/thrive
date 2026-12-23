@@ -129,7 +129,7 @@ const recipeSchema = z.object({
   name: z.string().trim().min(1).max(80),
   ingredients: z.array(z.object({ foodId: ID, grams: z.number().positive().max(20000) })).min(1, "add at least one ingredient").max(40),
   cookedGrams: z.number().min(10).max(50000).optional(),
-  servingLabel: z.string().trim().min(1).max(40).default("1 katori"),
+  servingLabel: z.string().trim().min(1).max(40).default("1 bowl"),
   servingGrams: z.number().positive().max(2000).default(150),
 });
 

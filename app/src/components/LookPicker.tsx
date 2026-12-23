@@ -5,8 +5,8 @@ import { setLook, useLookChoice, type LookChoice } from "@/lib/appearance";
 import { haptic } from "@/lib/haptics";
 import { colors } from "@/lib/theme";
 
-const LIGHT = { page: "#F6F6F7", card: "#FFFFFF", line: "#D5D5DC", ink: "#2A2A32", tiles: ["#D9EAF2", "#EBDFF6"] };
-const DARK = { page: "#0D0D11", card: "#1F1F26", line: "#4A4A56", ink: "#F2F0F7", tiles: ["#1F4256", "#43316A"] };
+const LIGHT = { page: "#FBEBE4", card: "#FFFFFF", line: "#DCC6BC", ink: "#1F1917", tiles: ["#FAD0C0", "#CFE7E3"] };
+const DARK = { page: "#1A1413", card: "#352B29", line: "#5A4B47", ink: "#FF9270", tiles: ["#5A3226", "#24504B"] };
 const OPTIONS: { value: LookChoice; label: string; icon: "sunny" | "moon" | "phone-portrait" }[] = [
   { value: "light", label: "Light", icon: "sunny" },
   { value: "dark", label: "Dark", icon: "moon" },

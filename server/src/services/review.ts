@@ -91,7 +91,7 @@ export function ruleReview(s: WeekStats): string {
   if (s.records.length) wins.push(`New records: ${s.records.map((r) => `${r.name} (~${r.e1rm} kg)`).join(", ")}.`);
   if (s.avgProtein != null) {
     if (s.avgProtein >= s.proteinTarget * 0.9) wins.push(`Protein averaged ${s.avgProtein} g, on target.`);
-    else fixes.push(`Protein averaged ${s.avgProtein} g against ${s.proteinTarget} g. Add one protein-rich food to every meal: curd, paneer, eggs, dal, chicken or a scoop of whey.`);
+    else fixes.push(`Protein averaged ${s.avgProtein} g against ${s.proteinTarget} g. Add one protein-rich food to every meal: eggs, Greek yogurt, chicken, fish, beans or a protein shake.`);
   }
   if (s.loggedDays < 4) fixes.push(`Food was logged on ${s.loggedDays} of 7 days. Your targets get more accurate the more you log.`);
   if (s.avgSleep != null) {
@@ -103,7 +103,7 @@ export function ruleReview(s: WeekStats): string {
     const onTrack = (s.goal === "cut" && s.weightChange < 0) || (s.goal === "bulk" && s.weightChange > 0) || (s.goal === "maintain" && Math.abs(s.weightChange) <= 0.3);
     (onTrack ? wins : fixes).push(`Trend weight went ${dir} ${Math.abs(s.weightChange)} kg${onTrack ? ", in line with your goal" : ""}.`);
   }
-  if (s.avgSteps != null && s.avgSteps < s.stepGoal * 0.8) fixes.push(`Steps averaged ${s.avgSteps.toLocaleString("en-IN")} against ${s.stepGoal.toLocaleString("en-IN")}. A 15-minute walk after dinner closes most of that gap.`);
+  if (s.avgSteps != null && s.avgSteps < s.stepGoal * 0.8) fixes.push(`Steps averaged ${s.avgSteps.toLocaleString("en-US")} against ${s.stepGoal.toLocaleString("en-US")}. A 15-minute walk after dinner closes most of that gap.`);
 
   const lines = [];
   if (wins.length) lines.push(`What went well:\n${wins.map((w) => `- ${w}`).join("\n")}`);

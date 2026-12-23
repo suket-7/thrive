@@ -26,7 +26,7 @@ export default function History() {
               key={w._id}
               onPress={() => router.push(`/workout/${w._id}`)}
               accessibilityRole="button"
-              accessibilityLabel={`${w.dayName ?? "Workout"} on ${prettyDate(w.date)}, ${w.setCount} sets. Opens details.`}
+              accessibilityLabel={`${w.dayName ?? "Workout"} on ${prettyDate(w.date)}, ${w.setCount} ${w.setCount === 1 ? "set" : "sets"}. Opens details.`}
               style={({ pressed }) => ({ paddingVertical: 14, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderTopColor: colors.border, opacity: pressed ? 0.6 : 1 })}
             >
               <Row style={{ justifyContent: "space-between" }}>
@@ -35,7 +35,7 @@ export default function History() {
                 <Ionicons name="chevron-forward" size={14} color={colors.faint} />
               </Row>
               <T variant="small">
-                {w.exerciseCount} exercises · {w.setCount} sets · {w.volumeKg.toLocaleString()} kg{minutes(w) != null ? ` · ${minutes(w)} min` : ""}
+                {w.exerciseCount} {w.exerciseCount === 1 ? "exercise" : "exercises"} · {w.setCount} {w.setCount === 1 ? "set" : "sets"} · {w.volumeKg.toLocaleString()} kg{minutes(w) != null ? ` · ${minutes(w)} min` : ""}
               </T>
             </Tap>
           ))}

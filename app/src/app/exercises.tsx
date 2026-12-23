@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { Backdrop } from "@/components/Backdrop";
 import { ExerciseList } from "@/components/ExercisePicker";
 import { T } from "@/components/ui";
 import { colors } from "@/lib/theme";
@@ -7,6 +8,7 @@ import { colors } from "@/lib/theme";
 export default function ExerciseLibrary() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16, paddingTop: 8 }}>
+      <Backdrop belowHeader />
       <ExerciseList header={<T variant="small">Tap an exercise to see how it&apos;s done and which muscles it works. Star your favourites to find them fast when building workouts.</T>} />
     </View>
   );

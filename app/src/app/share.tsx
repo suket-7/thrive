@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ComponentProps, type ComponentRef } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
+import { BrandLockup } from "@/components/Brand";
 import { Button, Glow, Gradient, Loading, Screen, T } from "@/components/ui";
 import { localDate, prettyDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
@@ -13,7 +14,7 @@ import type { WeeklyReview } from "./review";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
-/** On-screen size of the card. It's saved at 1080 × 1920, the size Instagram and WhatsApp stories use. */
+/** On-screen size of the card. It's saved at 1080 × 1920, the size Instagram stories use. */
 const W = 300;
 const H = (W * 16) / 9;
 
@@ -22,14 +23,11 @@ interface CardContent { kicker: string; big: string; unit?: string; title: strin
 /** A story-sized picture of a win: a record, a week, or a streak. */
 function StoryCard({ c }: { c: CardContent }) {
   return (
-    <Gradient from={pastel.lilac} to={pastel.peach} style={{ width: W, height: H, borderRadius: 24, padding: 24, justifyContent: "space-between" }}>
-      <Glow color={isDark() ? deep.lilac : "#FFFFFF"} size={420} opacity={isDark() ? 0.3 : 0.9} style={{ top: -180, right: -160 }} />
+    <Gradient from={pastel.rose} to={pastel.butter} style={{ width: W, height: H, borderRadius: 24, padding: 24, justifyContent: "space-between" }}>
+      <Glow color={isDark() ? deep.peach : "#FFFFFF"} size={420} opacity={isDark() ? 0.3 : 0.9} style={{ top: -180, right: -160 }} />
       <Glow color={pastel.sky} size={380} opacity={0.9} style={{ bottom: -170, left: -170 }} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="barbell" size={16} color={colors.onPrimary} />
-        </View>
-        <T style={{ fontWeight: "800", letterSpacing: 0.5 }}>Thrive</T>
+        <BrandLockup size={26} />
       </View>
       <View style={{ gap: 10 }}>
         <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colors.badge }}>
@@ -115,8 +113,8 @@ export default function Share() {
           <StoryCard c={content} />
         </View>
       </View>
-      <Button title="Share to Instagram, WhatsApp…" icon="share-social" onPress={share} loading={sharing} />
-      <T variant="small" style={{ textAlign: "center" }}>Saved as a story-sized picture (1080 × 1920). Pick Instagram, WhatsApp or any app.</T>
+      <Button title="Share to Instagram, Messages…" icon="share-social" onPress={share} loading={sharing} />
+      <T variant="small" style={{ textAlign: "center" }}>Saved as a story-sized picture (1080 × 1920). Pick Instagram, Messages or any app.</T>
     </Screen>
   );
 }

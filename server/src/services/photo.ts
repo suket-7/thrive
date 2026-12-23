@@ -13,8 +13,8 @@ import { openrouterChat, type Part } from "./openrouter";
 
 export const PhotoResult = z.object({
   items: z.array(z.object({
-    name: z.string().describe("Common name of the dish or food, e.g. 'dal tadka', 'jeera rice', 'chapati'"),
-    searchTerms: z.array(z.string()).describe("Other names for it, including Hindi/regional names, e.g. ['roti', 'phulka']"),
+    name: z.string().describe("Common name of the dish or food, e.g. 'grilled chicken breast', 'scrambled eggs', 'white rice'"),
+    searchTerms: z.array(z.string()).describe("Other names for it, e.g. ['chicken', 'chicken breast']"),
     grams: z.number().describe("Estimated edible weight on the plate in grams"),
     confidence: z.enum(["high", "medium", "low"]),
     per100g: z.object({
@@ -29,11 +29,11 @@ export type PhotoResult = z.infer<typeof PhotoResult>;
 export const VoiceResult = PhotoResult.extend({ heard: z.string() });
 export type VoiceResult = z.infer<typeof VoiceResult>;
 
-const PROMPT = `You are a nutrition assistant for an Indian fitness app. Identify every distinct food and drink in this photo.
-- Use common Indian names where they apply (e.g. "dal tadka", "aloo gobi", "chapati", "idli", "sambar", "paneer butter masala").
-- List each item separately: a thali is several items. Count pieces where you can (e.g. 3 chapatis = one item, grams for all 3).
-- Estimate grams from the plate, bowl, katori and utensils for scale. A katori holds ~150 g; a chapati is ~40 g; a cup of cooked rice is ~150 g.
-- Nutrition per 100 g should reflect typical home cooking, including oil or ghee.
+const PROMPT = `You are a nutrition assistant for a fitness app. Identify every distinct food and drink in this photo.
+- Use the everyday name of each food (e.g. "grilled chicken breast", "scrambled eggs", "white rice", "caesar salad", "pepperoni pizza").
+- List each item separately: a plate with chicken, rice and broccoli is three items. Count pieces where you can (e.g. 3 pancakes = one item, grams for all 3).
+- Estimate grams from the plate, bowl, cup and utensils for scale. A cup of cooked rice or pasta is ~160 g; a slice of bread is ~30 g; a chicken breast is ~170 g.
+- Nutrition per 100 g should reflect how the food is usually cooked, including oil or butter.
 - If the photo has no food, return an empty items list and say so in notes.`;
 
 export const providerLabel = () => (config.photoProvider === "openrouter" ? openrouterLabel() : config.photoProvider === "gemini" ? "Google Gemini" : "Anthropic Claude");
@@ -45,24 +45,24 @@ export const voiceEnabled = () =>
 export const sharesForTraining = () => ["gemini", "openrouter"].includes(config.photoProvider) && !!config.geminiKey && config.geminiFreeTier;
 
 const MEAL_RULES = `List every distinct food and drink they mention.
-- Use common Indian names (e.g. "chapati", "dal tadka", "jeera rice", "masala chai"). Put the user's own words and Hindi/regional names in searchTerms.
-- Convert household amounts to grams: 1 roti/chapati ~40 g, 1 paratha ~80 g, 1 katori dal/sabzi/curd ~150 g, 1 bowl ~250 g, 1 plate rice ~200 g,
-  1 cup chai ~150 ml, 1 glass ~250 ml, 1 idli ~40 g, 1 dosa ~100 g, 1 egg ~50 g, 1 scoop whey ~30 g. "Thoda"/"a little" means about half a normal portion.
-- If no amount is given, assume one normal home portion and set confidence to "medium".
-- For restaurant or packaged items, estimate from the typical recipe.
-- Nutrition per 100 g should reflect typical home cooking, including oil or ghee.
+- Use the everyday name of each food (e.g. "scrambled eggs", "whole wheat toast", "grilled chicken breast"). Put the user's own words and other names in searchTerms.
+- Convert household amounts to grams: 1 cup cooked rice, pasta or oatmeal ~160 g, 1 slice of bread ~30 g, 1 tortilla ~45 g, 1 egg ~50 g, 1 chicken breast ~170 g,
+  1 oz = 28 g, 1 tbsp ~15 g, 1 cup of milk, juice or coffee ~240 ml, 1 can of soda 355 ml, 1 slice of pizza ~110 g, 1 scoop of protein powder ~30 g. "A little" means about half a normal portion.
+- If no amount is given, assume one normal portion and set confidence to "medium".
+- For restaurant or packaged items, estimate from the typical recipe or label.
+- Nutrition per 100 g should reflect how the food is usually cooked, including oil or butter.
 - If they name no food, return an empty items list and say so in notes.`;
 
-const TEXT_PROMPT = `You are a nutrition assistant for an Indian fitness app. The user describes what they ate, in English, Hindi, Hinglish or another Indian language, typed or dictated.
+const TEXT_PROMPT = `You are a nutrition assistant for a fitness app. The user describes what they ate, typed or dictated.
 ${MEAL_RULES}
 
 What they ate:
 `;
 
-const VOICE_PROMPT = `You are a nutrition assistant for an Indian fitness app. In this recording the user says what they ate, in English, Hindi, Hinglish or another Indian language. There may be background noise.
+const VOICE_PROMPT = `You are a nutrition assistant for a fitness app. In this recording the user says what they ate. There may be background noise.
 ${MEAL_RULES}
-- If they correct themselves ("2 roti, nahi, 3 roti"), use the correction.
-- Put the words you heard in "heard", in Latin letters (e.g. "do roti aur ek katori dal"). If there is no clear speech, leave it empty. Never guess foods that weren't said.`;
+- If they correct themselves ("two eggs, no, three eggs"), use the correction.
+- Put the words you heard in "heard". If there is no clear speech, leave it empty. Never guess foods that weren't said.`;
 
 export async function analyzePhoto(base64: string, mimeType: "image/jpeg" | "image/png" | "image/webp"): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "Photo logging isn't set up on the server yet.");
@@ -71,7 +71,7 @@ export async function analyzePhoto(base64: string, mimeType: "image/jpeg" | "ima
     : ask([{ inline_data: { mime_type: mimeType, data: base64 } }, { text: PROMPT }], PhotoResult, GEMINI_SCHEMA);
 }
 
-/** Turns a typed or dictated meal ("2 roti, 1 katori dal, thoda chawal") into foods with grams. */
+/** Turns a typed or dictated meal ("2 eggs, toast and a coffee") into foods with grams. */
 export async function analyzeText(text: string): Promise<PhotoResult> {
   if (!photoEnabled()) throw new HttpError(503, "AI food logging isn't set up on the server yet.");
   return config.photoProvider === "anthropic"
@@ -102,22 +102,24 @@ export const DayResult = z.object({
   activities: z.array(z.object({ activity: z.string(), minutes: z.number(), intensity: z.enum(["easy", "moderate", "hard"]) })),
 });
 
-/** Turns "I slept 6 hours, had 2 roti and dal, feeling sore" into what to log. Needs Gemini or OpenRouter. */
-export async function analyzeDay(input: { audio: string; mimeType: string } | { text: string }, hour: number, activityIds: string[]) {
+/** Turns "I slept 6 hours, had eggs and toast, feeling sore" into what to log. Needs Gemini or OpenRouter. */
+/** `asked` is the coach's last line, so a bare answer ("about 7 hours", "just chicken and rice") is understood. */
+export async function analyzeDay(input: { audio: string; mimeType: string } | { text: string }, hour: number, activityIds: string[], asked?: string) {
   if (!voiceEnabled()) throw new HttpError(503, "Voice logging isn't set up on the server yet.");
-  const prompt = `The user of an Indian fitness app tells you about their day, in English, Hindi, Hinglish or another Indian language. It is now ${hour}:00 for them.
+  const prompt = `The user of a fitness app tells you about their day. It is now ${hour}:00 for them.
 Extract only what they actually say. Never guess or fill in anything they did not mention: leave it out.
 - sleepHours: last night's sleep. Work it out if they give bed and wake times.
 - sleepQuality, soreness, energy, stress, motivation: 1 to 5, only if they describe it (soreness 1 none, 5 very sore; stress 1 calm, 5 very stressed; the others 5 is best).
-- foods: what they ate or drank today, not plain water. 1 roti ~40 g, 1 paratha ~80 g, 1 katori ~150 g, 1 bowl ~250 g, 1 plate rice ~200 g, 1 cup chai ~150 g, 1 egg ~50 g. No amount given means one normal portion. meal: what they say, else judge from the food and the time.
-- waterMl: plain water only, 1 glass = 250 ml.
-- weightKg and steps: only if they state the number.
+- foods: what they ate or drank today, not plain water. 1 cup cooked rice, pasta or oatmeal ~160 g, 1 slice of bread ~30 g, 1 egg ~50 g, 1 chicken breast ~170 g, 1 oz = 28 g, 1 cup of milk, juice or coffee ~240 g, 1 slice of pizza ~110 g. No amount given means one normal portion. meal: what they say, else judge from the food and the time.
+- waterMl: plain water only, 1 glass or cup = 240 ml, 1 bottle = 500 ml, 1 fl oz = 30 ml.
+- weightKg and steps: only if they state the number. A weight in pounds is converted to kg (1 lb = 0.4536 kg).
 - activities: cardio or sport done today. activity must be one of: ${activityIds.join(", ")}. If no duration is said, leave the activity out. Intensity is moderate unless they say otherwise.
 - liftedWeights: true if they say they did a gym or strength session.
 - Ignore food, water and exercise from earlier days, and things they only plan to do.
 - health: "mild" for a head cold or slight headache; "sick" for fever, flu, stomach trouble, chest symptoms or body ache; "injured" for pain or injury beyond normal muscle soreness; "better" if they say they have recovered; otherwise "none". healthDetail: a few words, e.g. "a cold".
-- Questions, plans and "what if" are not facts: "should I eat paneer?" logs no food.
-- heard: what they said, in Latin letters.`;
+- Questions, plans and "what if" are not facts: "should I have pizza tonight?" logs no food.
+- heard: what they said. If there is no clear speech, leave it empty.${asked ? `
+- They are answering their coach, who just said: "${asked.replace(/\s+/g, " ").replace(/"/g, "'").slice(0, 500)}". Use that only to understand a short answer: "7 hours" after a question about sleep is sleepHours 7. Log nothing from the coach's own words.` : ""}`;
   // Every field must be answered (null when not said): optional ones get skipped by the model.
   const num = { type: "NUMBER", nullable: true };
   const food = {
@@ -149,7 +151,7 @@ Extract only what they actually say. Never guess or fill in anything they did no
 // ---------- Speech to text, for asking the coach ----------
 export async function transcribe(audio: string, mimeType: string) {
   if (!voiceEnabled()) throw new HttpError(503, "Voice isn't set up on the server yet. You can type instead.");
-  const prompt = "Write down what is said in this recording, in Latin letters, in the language spoken (English, Hindi or Hinglish). It is a question to a fitness coach. If there is no clear speech, return an empty string. Never guess.";
+  const prompt = "Write down what is said in this recording, in the language spoken. It is a question to a fitness coach. If there is no clear speech, return an empty string. Never guess.";
   const result = await ask([{ inline_data: { mime_type: mimeType, data: audio } }, { text: prompt }], z.object({ heard: z.string() }),
     { type: "OBJECT", properties: { heard: { type: "STRING" } }, required: ["heard"] });
   return result.heard.trim();

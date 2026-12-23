@@ -9,6 +9,7 @@ import { scaleNutrients } from "../services/nutrition";
 import { coachConsent } from "../services/consent";
 import { analyzeDay, transcribe } from "../services/photo";
 import { readinessFor, targetsFor } from "../services/snapshot";
+import { speak } from "../services/speech";
 import { matchFood, photoStatus } from "./nutrition";
 
 const r = Router();
@@ -70,7 +71,7 @@ export async function saveDay(req: Request, date: string, day: Awaited<ReturnTyp
   const steps = within(day.steps, 1, 150000);
   if (steps && !MEASURED.includes((await StepLog.findOne(key).lean())?.source ?? "")) {
     await StepLog.updateOne(key, { steps: Math.round(steps), source: "voice" }, { upsert: true });
-    saved.push({ icon: "footsteps", text: `Steps: ${Math.round(steps).toLocaleString("en-IN")}` });
+    saved.push({ icon: "footsteps", text: `Steps: ${Math.round(steps).toLocaleString("en-US")}` });
   }
 
   // ---------- Cardio and sports ----------
@@ -142,6 +143,14 @@ r.post("/coach/transcribe", transcribeLimit, async (req, res) => {
   const body = parse(z.object({ audio: z.string().min(100).max(950_000), mimeType: z.enum(["audio/mp4", "audio/webm"]).default("audio/mp4") }), req.body);
   if (!coachConsent(me(req))) throw new HttpError(403, "Please allow the AI coach to read your data first");
   res.json({ text: (await transcribe(body.audio, body.mimeType)).slice(0, 2000) });
+});
+
+/** The coach's reply read aloud in a human voice. Sends only the coach's own words, and needs the same consent as the chat. */
+const speakLimit = rateLimit({ windowMs: 24 * 60 * 60 * 1000, limit: 80, keyGenerator: (req) => String(me(req)._id), message: { error: "The coach's voice has been used a lot today." } });
+r.post("/coach/speak", speakLimit, async (req, res) => {
+  const body = parse(z.object({ text: z.string().trim().min(1).max(900), voice: z.enum(["female", "male"]).default("female") }), req.body);
+  if (!coachConsent(me(req))) throw new HttpError(403, "Please allow the AI coach to read your data first");
+  res.json(await speak(body.text, body.voice));
 });
 
 /** "I'm better now": forget the illness or injury. */

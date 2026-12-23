@@ -5,14 +5,14 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { IconBadge, T, Tap } from "@/components/ui";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, deep, fonts, pastel, radius, type Pastel } from "@/lib/theme";
+import { colors, deep, fonts, glass, pastel, radius, type Pastel } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 /** A large pastel card with dotted rings in one corner and, optionally, a picture on the right. */
 export function Hero({ tint, children, art, style }: { tint: Pastel; children: ReactNode; art?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ borderRadius: radius.card, padding: 22, backgroundColor: pastel[tint], overflow: "hidden" }, style]}>
+    <View style={[{ borderRadius: radius.card, padding: 22, backgroundColor: pastel[tint], borderWidth: 1, borderColor: colors.cardBorder, boxShadow: glass.tile, overflow: "hidden" }, style]}>
       <Svg width={220} height={220} style={{ position: "absolute", right: -60, top: -80 }}>
         {[60, 85, 108].map((r) => <Circle key={r} cx={110} cy={110} r={r} stroke={deep[tint]} strokeOpacity={0.35} strokeWidth={1.5} strokeDasharray="1 7" strokeLinecap="round" fill="none" />)}
       </Svg>
@@ -25,7 +25,7 @@ export function Hero({ tint, children, art, style }: { tint: Pastel; children: R
 /** A small white label for use on a Hero. */
 export function Glass({ icon, text }: { icon?: IconName; text: string }) {
   return (
-    <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.glass }}>
+    <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.glass, borderWidth: 1, borderColor: glass.rim }}>
       {icon ? <Ionicons name={icon} size={12} color={colors.text} /> : null}
       <T variant="small" color={colors.text} style={{ fontWeight: "600" }}>{text}</T>
     </View>
@@ -38,7 +38,7 @@ export function Tile({ tint, icon, value, label, children, height = 172, onPress
 }) {
   return (
     <Tap onPress={() => { haptic.tap(); onPress(); }} scaleTo={0.97} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
-      <View style={{ height, borderRadius: radius.card, backgroundColor: pastel[tint], overflow: "hidden" }}>
+      <View style={{ height, borderRadius: radius.card, backgroundColor: pastel[tint], borderWidth: 1, borderColor: colors.cardBorder, boxShadow: glass.tile, overflow: "hidden" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 14, paddingBottom: 0 }}>
           <IconBadge icon={icon} color="white" size={42} />
           <View style={{ flex: 1 }}>

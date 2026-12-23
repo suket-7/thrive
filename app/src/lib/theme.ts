@@ -1,123 +1,149 @@
 /**
- * The app's two looks. `colors`, `pastel`, `deep`, `section` and `floating` always hold the look in use: lib/appearance.ts
+ * The app's two looks. `colors`, `pastel`, `deep`, `section`, `floating` and `glass` always hold the look in use: lib/appearance.ts
  * swaps their contents and redraws the screens. So read them while drawing, never into a constant at the top of a
  * file; for a style sheet there, use `themed`.
  */
 export type Scheme = "light" | "dark";
 
+/**
+ * Thrive's palette. The tints come from the brand picture (pink, coral, amber, mauve, teal); the ink, the coral and the
+ * warm charcoal from movewiththrive.com.
+ */
 const light = {
   colors: {
-    bg: "#F6F6F7",
-    card: "#FFFFFF",
-    cardBorder: "rgba(35, 35, 43, 0.04)",
+    bg: "#FBF6F3",
+    /** Frosted: the page's colour shows through. Never use it over moving content; that's what `surface` is for. */
+    card: "rgba(255, 255, 255, 0.68)",
+    cardBorder: "rgba(255, 255, 255, 0.9)",
     /** Fields, chips and rows inside a card. */
-    cardAlt: "#F2F2F4",
-    border: "rgba(35, 35, 43, 0.08)",
-    /** Solid panels that sit over other content (tab bar, sheets, dialogs, input bars). */
-    surface: "#FFFFFF",
-    surfaceBorder: "#ECECEF",
-    inputBorder: "#E4E4E9",
+    cardAlt: "rgba(84, 48, 36, 0.055)",
+    border: "rgba(64, 38, 30, 0.1)",
+    /** Solid panels that sit over other content (sheets, dialogs, input bars). */
+    surface: "#FFFBF9",
+    surfaceBorder: "#F3E7E1",
+    inputBorder: "rgba(64, 38, 30, 0.12)",
     /** Quieter buttons. */
-    secondary: "#EAEAEE",
-    skeleton: "#E9E9ED",
+    secondary: "rgba(255, 255, 255, 0.72)",
+    skeleton: "#F1E6E0",
     /** The unfilled part of a scale, and sheet handles. */
-    track: "#E1E1E6",
+    track: "#E8DAD3",
     /** Unfilled shapes on a pastel tile, and the faintest ones. */
-    shade: "rgba(35, 35, 43, 0.12)",
-    shadeFaint: "rgba(35, 35, 43, 0.06)",
+    shade: "rgba(64, 38, 30, 0.13)",
+    shadeFaint: "rgba(64, 38, 30, 0.06)",
     /** Icon circles and labels on a pastel tile. */
-    badge: "#FFFFFF",
-    glass: "rgba(255, 255, 255, 0.8)",
-    text: "#23232B",
-    muted: "#65656F",
+    badge: "rgba(255, 255, 255, 0.82)",
+    glass: "rgba(255, 255, 255, 0.66)",
+    text: "#1F1917",
+    muted: "#635752",
     /** Hints and inactive icons. Still readable on a card. */
-    faint: "#767681",
-    /** Near-black ink (near-white in the dark): main buttons, the open tab and whatever is selected. Colour is left to the data. */
-    primary: "#2A2A32",
+    faint: "#6C5F5A",
+    /** Warm ink (the brand coral in the dark): main buttons and whatever is selected. */
+    primary: "#1F1917",
     /** Tinted background behind ink highlights. */
-    primarySoft: "#ECE3F6",
-    /** Text on top of the ink primary color. */
+    primarySoft: "#FCE4DA",
+    /** Text on top of the primary color. */
     onPrimary: "#FFFFFF",
-    overlay: "rgba(35, 35, 43, 0.34)",
+    overlay: "rgba(48, 28, 22, 0.32)",
     /** Covers the page during a celebration. */
-    veil: "rgba(246, 246, 247, 0.88)",
-    accent: "#7A58B0",
+    veil: "rgba(251, 246, 243, 0.9)",
+    /** The brand coral, deep enough to read as text: the open tab, links and highlights. */
+    accent: "#A93C24",
     /** "You're doing well": high recovery and targets met. */
-    good: "#2E8B57",
+    good: "#26724F",
     onGood: "#FFFFFF",
-    warn: "#A86200",
-    danger: "#CC3647",
-    protein: "#B84C78",
-    carbs: "#3B7C9E",
-    fat: "#A8780F",
+    warn: "#985800",
+    danger: "#C22B40",
+    protein: "#A63E62",
+    carbs: "#2B7772",
+    fat: "#8F620C",
     /** Calories. */
-    energy: "#E2762F",
-    water: "#3B8DB5",
-    coach: "#5566C4",
+    energy: "#EE7650",
+    water: "#3A9198",
+    coach: "#8A4F86",
     /** The box the exercise robot stands in, its floor, and the weights it lifts. */
-    stage: "#E4E9F2",
-    stageFloor: "#C3C8D6",
-    load: "#2A2A32",
+    stage: "#F6E8E1",
+    stageFloor: "#DCC6BC",
+    load: "#2B211E",
   },
   /** Soft fills for tiles and icon circles. */
-  pastel: { sky: "#D9EAF2", lilac: "#EBDFF6", sage: "#DDE9D3", peach: "#FBE5D6", butter: "#FAEFCB", rose: "#F8E0E5" },
+  pastel: { sky: "#D8ECE9", lilac: "#F1DFE9", sage: "#DDEBDD", peach: "#FDE0D3", butter: "#FBEACB", rose: "#FADCE2" },
   /** The strong version of each, for lines, bars and small text on top of it. */
-  deep: { sky: "#3B7C9E", lilac: "#8A63BE", sage: "#5B8746", peach: "#C2622A", butter: "#A8780F", rose: "#B84C78" },
-  /** The wash of colour at the top of a main tab. */
-  wash: { left: "#EBDFF6", right: "#FBE5D6" },
+  deep: { sky: "#23706B", lilac: "#8C4C78", sage: "#39714F", peach: "#A6431E", butter: "#85590A", rose: "#A63E62" },
+  /** The brand picture's light, washing over every page. */
+  wash: { pink: "#F59AB4", amber: "#F6BE78", coral: "#FF9A7C", teal: "#6FB5AD", mauve: "#C99ABF", strength: 0.46 },
   /** Low to high on the dotted scale. */
-  heat: ["#F6D08A", "#F1B45A", "#E9963F", "#D97430", "#B9532A", "#7C3519"],
-  /** The soft shadow under things that float (tab bar, toasts). */
-  floating: { shadowColor: "#23232B", shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 8, borderWidth: 1, borderColor: "rgba(35, 35, 43, 0.03)" },
+  heat: ["#F3C77F", "#F3AE6C", "#F0946B", "#E37870", "#C85C79", "#8F4674"],
+  /** The soft shadow under things that float. */
+  floating: { borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.9)", boxShadow: "0px 16px 32px -14px rgba(92, 44, 30, 0.3), 0px 4px 10px -5px rgba(92, 44, 30, 0.14)" },
+  /** Liquid Glass: how see-through it is (`solid` where the phone can't blur), its lit rim, and the light inside its edge. */
+  glass: {
+    fill: "rgba(255, 252, 250, 0.52)", solid: "rgba(255, 251, 249, 0.93)", rim: "rgba(255, 255, 255, 0.92)",
+    edge: "inset 0px 1px 3px rgba(255, 255, 255, 0.95), inset 0px -4px 8px rgba(255, 255, 255, 0.6), inset 0px 0px 14px rgba(240, 214, 204, 0.4)",
+    /** For cards and tiles, which don't float: only a lit top edge and a hint of depth. */
+    card: "inset 0px 1px 1px rgba(255, 255, 255, 0.95), 0px 14px 28px -22px rgba(92, 44, 30, 0.35)",
+    tile: "inset 0px 1px 1px rgba(255, 255, 255, 0.9), inset 0px -20px 32px -18px rgba(255, 255, 255, 0.65)",
+    button: "inset 0px 1px 3px rgba(255, 255, 255, 0.9), inset 0px -3px 5px rgba(236, 216, 208, 0.5), 0px 8px 16px -12px rgba(92, 44, 30, 0.35)",
+    primary: "inset 0px 1px 1px rgba(255, 255, 255, 0.3), 0px 12px 20px -12px rgba(48, 24, 16, 0.6)",
+    pill: "rgba(84, 48, 36, 0.085)",
+  },
 };
 type Look = typeof light;
 
-/** Charcoal with a hint of violet, lit by jewel-toned tiles. Layers get lighter as they come closer, since shadows don't show. */
+/** The website's phone screens: warm charcoal, coral buttons, and the brand colours glowing behind the glass. */
 const dark: Look = {
   colors: {
-    bg: "#0D0D11",
-    card: "#18181E",
-    cardBorder: "rgba(255, 255, 255, 0.06)",
-    cardAlt: "#222229",
-    border: "rgba(255, 255, 255, 0.09)",
-    surface: "#1F1F26",
-    surfaceBorder: "#2D2D36",
-    inputBorder: "#30303A",
-    secondary: "#2A2A33",
-    skeleton: "#1E1E25",
-    track: "#33333D",
-    shade: "rgba(255, 255, 255, 0.15)",
-    shadeFaint: "rgba(255, 255, 255, 0.07)",
-    badge: "rgba(255, 255, 255, 0.11)",
-    glass: "rgba(255, 255, 255, 0.11)",
-    text: "#F4F3F7",
-    muted: "#ABAAB8",
-    faint: "#8C8B99",
-    primary: "#F2F0F7",
-    primarySoft: "#2E2542",
-    onPrimary: "#17161D",
-    overlay: "rgba(0, 0, 0, 0.6)",
-    veil: "rgba(13, 13, 17, 0.88)",
-    accent: "#C2A6F0",
-    good: "#6FD6A0",
-    onGood: "#0E2419",
+    bg: "#141111",
+    card: "rgba(255, 238, 232, 0.075)",
+    cardBorder: "rgba(255, 240, 234, 0.09)",
+    cardAlt: "rgba(255, 238, 232, 0.075)",
+    border: "rgba(255, 240, 234, 0.12)",
+    surface: "#241E1D",
+    surfaceBorder: "#3A302E",
+    inputBorder: "rgba(255, 240, 234, 0.14)",
+    secondary: "rgba(255, 238, 232, 0.11)",
+    skeleton: "#262020",
+    track: "#453A37",
+    shade: "rgba(255, 240, 234, 0.17)",
+    shadeFaint: "rgba(255, 240, 234, 0.08)",
+    badge: "rgba(255, 240, 234, 0.13)",
+    glass: "rgba(255, 240, 234, 0.13)",
+    text: "#FBF6F4",
+    muted: "#CFC4C0",
+    faint: "#BAADA8",
+    primary: "#FF9270",
+    primarySoft: "#47291F",
+    onPrimary: "#2B0D05",
+    overlay: "rgba(10, 6, 5, 0.6)",
+    veil: "rgba(20, 17, 17, 0.9)",
+    accent: "#FF9F80",
+    good: "#63D6A0",
+    onGood: "#0C2A1C",
     warn: "#F3B95F",
-    danger: "#FF7F8B",
-    protein: "#F29ABB",
-    carbs: "#8ACAE8",
-    fat: "#E9C56C",
-    energy: "#FF9A5C",
-    water: "#62B9E2",
-    coach: "#A3AFFA",
-    stage: "#24242E",
-    stageFloor: "#454553",
-    load: "#85839A",
+    danger: "#FF8A98",
+    protein: "#F797B4",
+    carbs: "#7CCDC5",
+    fat: "#EDC272",
+    energy: "#FF9270",
+    water: "#63BFC4",
+    coach: "#E0A8D4",
+    stage: "#2E2625",
+    stageFloor: "#544743",
+    load: "#A08F88",
   },
-  pastel: { sky: "#172C38", lilac: "#2B2140", sage: "#1E2E1C", peach: "#3A2619", butter: "#352C15", rose: "#3A2029" },
-  deep: { sky: "#8ACAE8", lilac: "#C2A6F0", sage: "#A6D48C", peach: "#F6AA7C", butter: "#E9C56C", rose: "#F29ABB" },
-  wash: { left: "#3A2A63", right: "#38211A" },
-  heat: ["#6B4420", "#8F5823", "#B56F2B", "#D98A3A", "#F3A957", "#FFD08F"],
-  floating: { shadowColor: "#000000", shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 12, borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.08)" },
+  pastel: { sky: "#1B3432", lilac: "#38243A", sage: "#20332A", peach: "#43281E", butter: "#3B2D17", rose: "#42232C" },
+  deep: { sky: "#7CCDC5", lilac: "#E0A8D4", sage: "#8FD3A8", peach: "#FFAB8C", butter: "#EDC272", rose: "#F797B4" },
+  wash: { pink: "#A23E5E", amber: "#8A5A26", coral: "#A8482E", teal: "#1F625C", mauve: "#5E3560", strength: 0.32 },
+  heat: ["#6E4B2A", "#9A6136", "#CC7A4C", "#FF9270", "#FF9C9C", "#FFC2CC"],
+  floating: { borderWidth: 1, borderColor: "rgba(255, 240, 234, 0.13)", boxShadow: "0px 18px 34px -12px rgba(0, 0, 0, 0.7)" },
+  glass: {
+    fill: "rgba(52, 42, 40, 0.5)", solid: "rgba(42, 34, 33, 0.95)", rim: "rgba(255, 240, 234, 0.16)",
+    edge: "inset 0px 1px 1px rgba(255, 240, 234, 0.22), inset 0px -6px 12px rgba(255, 240, 234, 0.05)",
+    card: "inset 0px 1px 0px rgba(255, 240, 234, 0.08)",
+    tile: "inset 0px 1px 0px rgba(255, 240, 234, 0.13), inset 0px -20px 32px -18px rgba(255, 240, 234, 0.07)",
+    button: "inset 0px 1px 1px rgba(255, 240, 234, 0.16)",
+    primary: "inset 0px 1px 1px rgba(255, 255, 255, 0.45), 0px 12px 22px -12px rgba(255, 120, 84, 0.55)",
+    pill: "rgba(255, 238, 232, 0.12)",
+  },
 };
 
 export const colors = { ...light.colors };
@@ -126,6 +152,7 @@ export const deep = { ...light.deep };
 export const wash = { ...light.wash };
 export const heat = [...light.heat];
 export const floating = { ...light.floating };
+export const glass = { ...light.glass };
 export type Pastel = keyof typeof pastel;
 
 /** Each area of the app has its own colour, for its charts and highlights. */
@@ -145,6 +172,7 @@ export function applyScheme(scheme: Scheme) {
   Object.assign(wash, look.wash);
   Object.assign(heat, look.heat);
   Object.assign(floating, look.floating);
+  Object.assign(glass, look.glass);
   Object.assign(section, sections());
 }
 
@@ -168,21 +196,22 @@ const ICON_PASTEL: [RegExp, Pastel][] = [
 ];
 export const pastelFor = (icon: string): Pastel => ICON_PASTEL.find(([match]) => match.test(icon))?.[1] ?? "sky";
 
-/** The soft fill that goes with one of the theme's colours; ink goes with lilac. */
+/** The soft fill that goes with one of the theme's colours; ink goes with the brand's peach. */
 export function softFor(color: string): string {
   const match = (Object.keys(deep) as Pastel[]).find((k) => deep[k] === color);
   if (match) return pastel[match];
-  if (color === colors.primary || color === colors.accent || color === section.coach) return pastel.lilac;
+  if (color === section.coach) return pastel.lilac;
+  if (color === colors.primary || color === colors.accent) return pastel.peach;
   return color + "22";
 }
 
-/** Typeface (loaded in the root layout). */
+/** The website's two typefaces (loaded in the root layout): a serif for titles and big numbers, a grotesk for the rest. */
 export const fonts = {
-  body: "PlusJakartaSans_400Regular",
-  medium: "PlusJakartaSans_500Medium",
-  heading: "PlusJakartaSans_600SemiBold",
-  display: "PlusJakartaSans_500Medium",
-  bold: "PlusJakartaSans_700Bold",
+  body: "HostGrotesk_400Regular",
+  medium: "HostGrotesk_500Medium",
+  heading: "HostGrotesk_600SemiBold",
+  display: "Newsreader_400Regular",
+  bold: "HostGrotesk_700Bold",
 };
 
 /** The font file for a weight. Custom fonts ignore fontWeight on Android, so each weight is its own family. */
@@ -192,7 +221,7 @@ export function fontFor(weight?: string | number) {
 }
 
 /** Corner sizes: cards, controls inside them, and small tags. */
-export const radius = { card: 26, control: 16, tag: 12 };
+export const radius = { card: 28, control: 18, tag: 12 };
 
 export const bandColor = (band?: string) =>
   band === "high" ? colors.good : band === "low" ? colors.danger : colors.warn;

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Easing, Linking, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Backdrop } from "@/components/Backdrop";
 import { Button, EmptyState, IconButton, Input, Row, Sheet, T } from "@/components/ui";
 import { api, ApiError, type Food } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
@@ -94,6 +95,7 @@ export default function Scan() {
     const blocked = !permission.canAskAgain;
     return (
       <View style={[styles.center, { padding: 24 }]}>
+        <Backdrop belowHeader />
         <EmptyState
           icon="camera-outline"
           title="Camera access needed"

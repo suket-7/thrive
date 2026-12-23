@@ -43,7 +43,7 @@ export function WeekCard({ s }: { s: Summary }) {
   return (
     <Disclosure icon="calendar" title="This week" subtitle="Compared with last week">
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        <Stat icon="barbell" color={section.train} label="Workouts" value={`${w.workouts} · ${w.sets} sets`} compare={delta(w.workouts, l.workouts)} />
+        <Stat icon="barbell" color={section.train} label="Workouts" value={`${w.workouts} · ${w.sets} ${w.sets === 1 ? "set" : "sets"}`} compare={delta(w.workouts, l.workouts)} />
         <Stat icon="restaurant" color={section.food} label="Avg calories" value={w.avgKcal != null ? `${w.avgKcal.toLocaleString()} kcal` : "–"} compare={delta(w.avgKcal, l.avgKcal)} />
         <Stat icon="nutrition" color={colors.protein} label="Protein target hit" value={`${w.proteinDays} of ${w.foodDays || 0} days`} compare={delta(w.proteinDays, l.proteinDays)} />
         <Stat icon="moon" color={section.recovery} label="Avg sleep" value={w.avgSleep != null ? `${w.avgSleep} h` : "–"} compare={delta(w.avgSleep, l.avgSleep, " h")} />

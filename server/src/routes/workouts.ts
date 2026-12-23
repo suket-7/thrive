@@ -168,7 +168,8 @@ r.get("/workouts", async (req, res) => {
   res.json({
     workouts: list.map((w) => ({
       _id: w._id, date: w.date, dayName: w.dayName, startedAt: w.startedAt, finishedAt: w.finishedAt,
-      exerciseCount: w.exercises.length,
+      // Only exercises that were actually done: a planned one with no sets ticked isn't part of the session.
+      exerciseCount: w.exercises.filter((e) => workingSets(e.sets as SetLike[]).length).length || w.exercises.length,
       setCount: w.exercises.reduce((n, e) => n + workingSets(e.sets as SetLike[]).length, 0),
       volumeKg: Math.round(w.exercises.reduce((n, e) => n + workingSets(e.sets as SetLike[]).reduce((m, s) => m + (s.weight ?? 0) * (s.reps ?? 0), 0), 0)),
     })),

@@ -26,6 +26,12 @@ async function seedFoods() {
   const existing = new Set((await Food.find({ source: "seed" }, { name: 1 }).lean()).map((f) => f.name));
   const missing = SEED_FOODS.filter((f) => !existing.has(f.name));
   if (missing.length) await Food.insertMany(missing);
+  // Foods saved before lists were ordered, and the old name for a 150 g bowl.
+  await Food.updateMany({ rank: { $exists: false } }, { rank: 1 });
+  const first = SEED_FOODS.filter((f) => f.rank === 0).map((f) => f.name);
+  await Food.updateMany({ source: "seed", name: { $in: first }, rank: { $ne: 0 } }, { rank: 0 });
+  await Food.updateMany({ source: "seed", name: { $nin: first }, rank: { $ne: 1 } }, { rank: 1 });
+  await Food.updateMany({ source: "seed", "servings.label": "1 katori" }, { $set: { "servings.$[s].label": "1 small bowl" } }, { arrayFilters: [{ "s.label": "1 katori" }] });
   console.log(`[seed] ${SEED_FOODS.length} foods available${missing.length ? ` (added ${missing.length})` : ""}`);
 }
 

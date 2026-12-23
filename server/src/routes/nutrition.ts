@@ -24,9 +24,15 @@ function publicFood<F extends { source?: string | null; createdBy?: unknown }>(r
   return { ...rest, communityAdded: food.source === "user" && String(createdBy) !== String(me(req)._id) };
 }
 
+const DAIRY = /milk|cheese|yogurt|butter|cream|whey|casein|paneer|curd|ghee|lassi|honey|latte|alfredo|ranch|pizza|quesadilla|mac and|chocolate|doodh|kheer|barfi|kulfi|raita|chaas|malai|khoa|cappuccino|mocha|frappe|pie\b|cake|cookie|muffin|donut|croissant|biscuit|pudding|custard|caramel|toffee|fudge/i;
+/** Names that only sound like dairy. */
+const PLANT = /almond (milk|butter)|oat milk|soy milk|coconut milk|^peanut butter$|powdered peanut butter|cashew butter|plant|dark chocolate|rice cake/i;
+
 const dietFilter = (diet?: string): QueryFilter<unknown> => {
   if (diet === "veg") return { diet: "veg" };
-  if (diet === "jain") return { diet: "veg", jainFriendly: true };
+  if (diet === "jain") return { diet: "veg", jainFriendly: true }; // an older choice, no longer offered
+  // Foods aren't marked for dairy, so it is left out by category and by name.
+  if (diet === "vegan") return { diet: "veg", category: { $ne: "Dairy" }, $or: [{ name: { $not: DAIRY } }, { name: PLANT }] };
   if (diet === "eggetarian") return { diet: { $in: ["veg", "egg"] } };
   return {};
 };
@@ -37,14 +43,13 @@ r.get("/foods/search", async (req, res) => {
   // Seed and barcode foods are shared; foods a user typed in are only visible to them.
   const visibility = { $or: [{ source: { $ne: "user" } }, { createdBy: me(req)._id }] };
   const rx = new RegExp(escapeRegex(q), "i");
-  const query: QueryFilter<unknown> = q
-    ? { ...filter, $and: [visibility, { $or: [{ name: rx }, { aliases: rx }, { brand: rx }] }] }
-    : { ...filter, ...visibility };
-  if (!q) return res.json({ foods: await Food.find(query).sort({ name: 1 }).limit(40).lean() });
+  const query: QueryFilter<unknown> = { $and: [filter, visibility, ...(q ? [{ $or: [{ name: rx }, { aliases: rx }, { brand: rx }] }] : [])] };
+  if (!q) return res.json({ foods: await Food.find(query).sort({ rank: 1, name: 1 }).limit(40).lean() });
 
-  const foods = await Food.find(query).limit(40).lean();
+  const foods = await Food.find(query).sort({ rank: 1 }).limit(60).lean();
   const starts = new RegExp(`^${escapeRegex(q)}`, "i");
-  foods.sort((a, b) => Number(starts.test(b.name)) - Number(starts.test(a.name)) || a.name.length - b.name.length);
+  // Everyday foods before regional dishes, then names that begin with what was typed, then the shortest.
+  foods.sort((a, b) => (a.rank ?? 1) - (b.rank ?? 1) || Number(starts.test(b.name)) - Number(starts.test(a.name)) || a.name.length - b.name.length);
   res.json({ foods: foods.slice(0, 25) });
 });
 
@@ -216,14 +221,19 @@ r.get("/foods/photo/status", async (req, res) => {
 
 /**
  * Best database match for a name the AI gave, or null. An exact name or alias wins; then a food whose own name
- * starts with or contains the term, so "dal" finds a dal and not "Baati" through its alias "dal baati".
+ * starts with or contains the term, so "rice" finds a rice and not a dish that only has rice in an alias.
  */
-/** What a bare word usually means at home, where the food list only has specific kinds. */
-const USUALLY: Record<string, string> = { dal: "toor dal (cooked)", daal: "toor dal (cooked)", dhal: "toor dal (cooked)" };
+/** What a bare word usually means, where the food list only has specific kinds. */
+const USUALLY: Record<string, string> = {
+  rice: "white rice (cooked)", egg: "boiled egg", coffee: "black coffee", toast: "white bread", bread: "white bread",
+};
+/** "boiled eggs" is listed as "Boiled Egg". */
+const singular = (t: string) => t.replace(/(?<=[a-z]{3})s$/, "");
 
 export async function matchFood(req: Request, terms: string[]) {
   const visibility = { $or: [{ source: { $ne: "user" } }, { createdBy: me(req)._id }] };
-  const wanted = terms.map((t) => t.trim().toLowerCase()).map((t) => USUALLY[t] ?? t).filter((t) => t.length >= 2).slice(0, 5);
+  const said = terms.map((t) => t.trim().toLowerCase()).filter((t) => t.length >= 2).slice(0, 5);
+  const wanted = [...new Set(said.flatMap((t) => [t, singular(t)]).map((t) => USUALLY[t] ?? t))];
   for (const t of wanted) {
     const exact = new RegExp(`^${escapeRegex(t)}$`, "i");
     const byName: QueryFilter<unknown> = { $and: [visibility, { name: exact }] };
@@ -240,7 +250,7 @@ export async function matchFood(req: Request, terms: string[]) {
       const name = f.name.toLowerCase();
       return name.startsWith(t) ? 0 : name.includes(t) ? 1 : (f.aliases ?? []).some((x) => x.toLowerCase().startsWith(t)) ? 2 : 3;
     };
-    foods.sort((a, b) => score(a) - score(b) || a.name.length - b.name.length);
+    foods.sort((a, b) => score(a) - score(b) || (a.rank ?? 1) - (b.rank ?? 1) || a.name.length - b.name.length);
     return foods[0];
   }
   return null;
@@ -280,7 +290,7 @@ r.post("/foods/photo", express.json({ limit: "8mb" }), async (req, res) => {
   res.json((await recogniseFood(req, () => analyzePhoto(body.image, body.mimeType))).response);
 });
 
-/** A typed or dictated meal ("2 roti, 1 katori dal, thoda chawal"): same consent, limit and review flow as photos. */
+/** A typed or dictated meal ("2 eggs, toast and a coffee"): same consent, limit and review flow as photos. */
 r.post("/foods/describe", async (req, res) => {
   const body = parse(z.object({ text: z.string().trim().min(2).max(500) }), req.body);
   res.json((await recogniseFood(req, () => analyzeText(body.text))).response);

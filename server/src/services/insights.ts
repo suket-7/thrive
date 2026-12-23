@@ -3,27 +3,28 @@ import type { Snapshot } from "./snapshot";
 export interface Insight { id: string; priority: number; title: string; text: string }
 
 const PROTEIN_IDEAS: Record<string, string> = {
-  veg: "paneer, soya chunks, Greek yogurt/hung curd, dal + curd, tofu, or a scoop of whey",
-  jain: "paneer, tofu, moong dal, soya chunks, curd, or a scoop of whey",
-  eggetarian: "eggs/egg whites, paneer, soya chunks, Greek yogurt, or whey",
-  nonveg: "chicken breast, eggs, fish, paneer, or whey",
+  veg: "Greek yogurt, cottage cheese, tofu, beans or lentils, or a protein shake",
+  jain: "Greek yogurt, cottage cheese, tofu, beans or lentils, or a protein shake",
+  vegan: "tofu, tempeh, lentils, black beans, edamame, or a plant protein shake",
+  eggetarian: "eggs or egg whites, Greek yogurt, cottage cheese, tofu, or a protein shake",
+  nonveg: "chicken breast, eggs, fish, lean beef, Greek yogurt, or a protein shake",
 };
 
 const MICRO_TIPS: Record<string, string> = {
   b12: "B12 is mostly in animal foods - dairy helps, but vegetarians often need a supplement. Get it tested.",
   vitD: "Very little food has vitamin D. Get 15-20 min of midday sun, or ask a doctor about testing and a supplement.",
-  iron: "Add spinach, soya, chana, or poha with lemon (vitamin C boosts iron absorption). Avoid tea right after meals.",
-  calcium: "Add curd, milk, paneer, or tofu.",
-  potassium: "Add bananas, potatoes, dal, coconut water, or more vegetables.",
+  iron: "Add spinach, beans, lentils or lean red meat, with some vitamin C (citrus, peppers) to absorb more. Avoid tea or coffee right after meals.",
+  calcium: "Add milk, yogurt, cheese, or tofu.",
+  potassium: "Add bananas, potatoes, beans, or more vegetables.",
   magnesium: "Add nuts, seeds, oats, or whole grains.",
-  zinc: "Add pumpkin seeds, chana, nuts, or dairy.",
+  zinc: "Add pumpkin seeds, chickpeas, nuts, meat, or dairy.",
 };
 
 /** Rule-based observations from the user's data, highest priority first. */
 export function buildInsights(s: Snapshot): Insight[] {
   const out: Insight[] = [];
   const t = s.targets;
-  const diet = s.profile?.diet ?? "veg";
+  const diet = s.profile?.diet ?? "nonveg";
 
   // Readiness
   if (s.readiness.band === "low") out.push({ id: "readiness_low", priority: 100, title: `Readiness ${s.readiness.score} - go lighter today`, text: s.readiness.advice });
@@ -60,7 +61,7 @@ export function buildInsights(s: Snapshot): Insight[] {
     if (goal === "cut" && pct > -0.2) out.push({ id: "cut_slow", priority: 80, title: `Weight flat (${rate > 0 ? "+" : ""}${rate} kg/week)`, text: "For fat loss aim for -0.5% to -1% bodyweight per week. Cut ~150-200 kcal/day or add 2,000 steps." });
     if (goal === "cut" && pct < -1.2) out.push({ id: "cut_fast", priority: 80, title: `Losing fast (${rate} kg/week)`, text: "Faster than ~1%/week risks losing muscle. Add ~150-200 kcal/day, mostly carbs around training." });
     if (goal === "bulk" && pct > 0.6) out.push({ id: "bulk_fast", priority: 75, title: `Gaining fast (+${rate} kg/week)`, text: "Above ~0.5%/week is mostly fat for most lifters. Trim ~150 kcal/day." });
-    if (goal === "bulk" && pct < 0.1) out.push({ id: "bulk_slow", priority: 75, title: `Not gaining (${rate} kg/week)`, text: "Add ~150-200 kcal/day - an extra roti with ghee, a banana shake, or a handful of peanuts." });
+    if (goal === "bulk" && pct < 0.1) out.push({ id: "bulk_slow", priority: 75, title: `Not gaining (${rate} kg/week)`, text: "Add ~150-200 kcal/day - a peanut butter sandwich, a banana smoothie, or a handful of nuts." });
   }
   if (s.adaptiveTdee) out.push({ id: "tdee", priority: 20, title: `Measured maintenance: ~${s.adaptiveTdee.tdee} kcal`, text: `Calculated from ${s.adaptiveTdee.loggedDays} logged days and your weight trend. Your targets now use this.` });
 

@@ -14,7 +14,7 @@ import { KeyboardSpace, useRevealInput } from "@/components/KeyboardSpace";
 import { Backdrop } from "@/components/Backdrop";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, deep, fontFor, fonts, isDark, pastel, pastelFor, radius, softFor, space, themed } from "@/lib/theme";
+import { colors, deep, fontFor, fonts, glass, isDark, pastel, pastelFor, radius, softFor, space, themed } from "@/lib/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -188,7 +188,7 @@ export function Screen({ children, refreshing, onRefresh, animate = true, floor 
   const { onScroll, reveal } = useRevealInput(scroll);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {floor ? <Backdrop /> : null}
+      <Backdrop belowHeader={!floor} />
       <KeyboardSpace style={{ flex: 1 }} onCovered={reveal}>
       <ScrollView
         ref={scroll}
@@ -219,11 +219,11 @@ export function PageTitle({ title, right }: { title: string; right?: ReactNode }
   );
 }
 
-/** A white circle with an icon, for the corners of a page. */
+/** A small glass disc with an icon, for the corners of a page. */
 export function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Tap onPress={() => { haptic.tap(); onPress(); }} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={label}
-      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" }}>
+      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.secondary, borderWidth: 1, borderColor: glass.rim, boxShadow: glass.button, alignItems: "center", justifyContent: "center" }}>
       <Ionicons name={icon} size={21} color={colors.text} />
     </Tap>
   );
@@ -238,7 +238,7 @@ export function Card({ children, style, onPress, accessibilityLabel, tint }: {
   const flat = StyleSheet.flatten(style) ?? {};
   const outer: ViewStyle = { flex: flat.flex, width: flat.width, alignSelf: flat.alignSelf };
   const body = (
-    <View style={[styles.card, tint ? { backgroundColor: softFor(tint), borderColor: "transparent" } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
+    <View style={[styles.card, tint ? { backgroundColor: softFor(tint), boxShadow: glass.tile } : null, style, onPress ? { flex: undefined, width: undefined, alignSelf: undefined } : null, onPress && flat.flex ? { flexGrow: 1 } : null]}>
       {children}
       {onPress ? <PressGlow glow={press.glow} strength={0.05} /> : null}
     </View>
@@ -397,8 +397,9 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
   const off = disabled || loading;
   // A disabled main button turns plain grey rather than a faded black.
   const look = variant === "primary" && disabled ? "secondary" : variant;
+  const raised = look === "primary" ? { boxShadow: glass.primary } : look === "ghost" ? null : { boxShadow: glass.button, borderWidth: 1, borderColor: disabled ? colors.border : colors.inputBorder };
   const bg = look === "primary" ? colors.primary : look === "secondary" || look === "danger" ? colors.secondary : "transparent";
-  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.primary : colors.text;
+  const fg = disabled && variant === "primary" ? colors.faint : look === "primary" ? colors.onPrimary : look === "danger" ? colors.danger : look === "ghost" ? colors.accent : colors.text;
   return (
     <Pressable
       onPress={() => { haptic.tap(); onPress(); }}
@@ -413,7 +414,7 @@ export function Button({ title, onPress, variant = "primary", loading, disabled,
     >
       <Animated.View
         style={[
-          styles.button, { backgroundColor: bg, opacity: disabled && variant !== "primary" ? 0.45 : 1, transform: [{ scale: press.scale }] },
+          styles.button, raised, { backgroundColor: bg, opacity: disabled && variant !== "primary" ? 0.45 : 1, transform: [{ scale: press.scale }] },
           style,
           { flex: undefined, width: undefined, alignSelf: undefined, marginTop: undefined },
         ]}
@@ -449,7 +450,7 @@ export function IconButton({ icon, label, onPress, color = colors.text, size = 2
       <Animated.View
         style={[
           { width: size + 16, height: size + 16, borderRadius: (size + 16) / 2, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.35 : 1 },
-          filled && { backgroundColor: colors.primary },
+          filled && { backgroundColor: colors.primary, boxShadow: glass.primary },
           { transform: [{ scale: press.scale }] },
           style,
         ]}
@@ -474,7 +475,7 @@ export function Input(props: TextInputProps & { label?: string; hint?: string })
   const boxStyle = { ...flat, flex: undefined, width: undefined, minWidth: undefined };
   return (
     <View style={outer}>
-      {label ? <T variant="label" color={focused ? colors.primary : undefined}>{label}</T> : null}
+      {label ? <T variant="label" color={focused ? colors.accent : undefined}>{label}</T> : null}
       <View style={{ justifyContent: "center" }}>
         <TextInput
           placeholderTextColor={colors.faint}
@@ -517,7 +518,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   const press = usePressScale(0.94);
   return (
     <Pressable onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={label}>
-      <Animated.View style={[styles.chip, on && { backgroundColor: colors.primary, borderColor: colors.primary }, { transform: [{ scale: press.scale }] }]}>
+      <Animated.View style={[styles.chip, on && { backgroundColor: colors.primary, borderColor: colors.primary, boxShadow: glass.primary }, { transform: [{ scale: press.scale }] }]}>
         <Text style={{ color: on ? colors.onPrimary : colors.text, fontFamily: on ? fonts.heading : fonts.medium, fontSize: 14 }}>{label}</Text>
       </Animated.View>
     </Pressable>
@@ -579,6 +580,7 @@ export function Loading({ error, onRetry, tab }: { error?: string | null; onRetr
   if (error) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <Backdrop belowHeader={!tab} />
         <EmptyState
           icon="cloud-offline-outline"
           title="Couldn't load this"
@@ -590,6 +592,7 @@ export function Loading({ error, onRetry, tab }: { error?: string | null; onRetr
   }
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, padding: 20, paddingTop: tab ? insets.top + 20 : 20, gap: 14 }} accessibilityLabel="Loading" accessibilityRole="progressbar">
+      <Backdrop belowHeader={!tab} />
       <Skeleton height={120} />
       <Skeleton height={180} />
       <Skeleton height={90} />
@@ -621,7 +624,7 @@ export function EmptyState({ icon, title, text, action }: {
   return (
     <View style={{ alignItems: "center", gap: 8, paddingVertical: 12 }}>
       <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={icon} size={28} color={colors.primary} />
+        <Ionicons name={icon} size={28} color={colors.accent} />
       </View>
       <T variant="h3" style={{ textAlign: "center" }}>{title}</T>
       {text ? <T variant="small" style={{ textAlign: "center" }}>{text}</T> : null}
@@ -662,7 +665,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
         <Animated.View
           accessibilityViewIsModal
           style={{
-            flexShrink: 1, marginTop: insets.top + 8, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.surfaceBorder,
+            flexShrink: 1, marginTop: insets.top + 8, backgroundColor: colors.surface, borderTopLeftRadius: 34, borderTopRightRadius: 34, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.rim, boxShadow: glass.edge,
             padding: space.lg, paddingBottom: space.lg + insets.bottom, gap: space.md,
             transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }],
           }}
@@ -832,15 +835,15 @@ export function BarChart({ values, labels, goal, height = 140, width = 320, colo
 }
 
 const styles = themed(() => StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20, gap: 10, borderWidth: 1, borderColor: colors.cardBorder, overflow: "hidden" },
-  h1: { color: colors.text, fontSize: 30, lineHeight: 38, letterSpacing: -0.6 },
-  h2: { color: colors.text, fontSize: 21, lineHeight: 28, letterSpacing: -0.3 },
-  h3: { color: colors.text, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
+  card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 20, gap: 10, borderWidth: 1, borderColor: colors.cardBorder, boxShadow: glass.card, overflow: "hidden" },
+  h1: { color: colors.text, fontSize: 33, lineHeight: 38, letterSpacing: -0.9 },
+  h2: { color: colors.text, fontSize: 21, lineHeight: 28, letterSpacing: -0.5 },
+  h3: { color: colors.text, fontSize: 16, lineHeight: 22, letterSpacing: -0.25 },
   body: { color: colors.text, fontSize: 15, lineHeight: 22 },
   small: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   label: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   button: { height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   input: { backgroundColor: colors.cardAlt, borderColor: colors.inputBorder, borderWidth: 1.5, borderRadius: radius.control, paddingHorizontal: 16, height: 54, color: colors.text, fontSize: 16, fontFamily: fonts.body },
-  inputFocused: { borderColor: colors.primary, backgroundColor: colors.card },
-  chip: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  inputFocused: { borderColor: colors.accent, backgroundColor: colors.card },
+  chip: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.secondary },
 }));

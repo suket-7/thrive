@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState, type ComponentProps } from "react";
 import { AppState, StyleSheet, View } from "react-native";
+import { BrandLockup } from "@/components/Brand";
 import { HOME_FLOOR } from "@/components/FloatingTabBar";
 import { Columns, Curve, Ticks, Tile, WaveTile } from "@/components/Hero";
-import { Meter } from "@/components/Meter";
 import { SyncStatus } from "@/components/SyncStatus";
-import { Button, Card, IconBadge, Loading, RoundButton, Row, Screen, T, Tap } from "@/components/ui";
+import { Button, Card, CountUp, IconBadge, Loading, Ring, RoundButton, Row, Screen, T, Tap } from "@/components/ui";
 import { api, type FoodEntry, type Meal } from "@/lib/api";
 import { stepAction, type Dashboard } from "@/lib/dashboard";
 import { localDate, shiftDate, weekdayShort } from "@/lib/date";
@@ -14,7 +14,7 @@ import { askForStepsOnce, enableSteps, stepsNeedPermission, syncSteps } from "@/
 import { healthName, isHealthConnected, lastHealthSync, syncHealth } from "@/lib/health";
 import { haptic } from "@/lib/haptics";
 import { autoSleepStatus, enableAutoSleep, syncSleep, type AutoSleep } from "@/lib/sleepAuto";
-import { colors, deep, fonts, isDark, pastel } from "@/lib/theme";
+import { colors, fonts, glass, pastel } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { useApi } from "@/lib/useApi";
 
@@ -127,22 +127,25 @@ export default function Today() {
     if (items.length) log.push({ key: m.key, icon: "restaurant", title: m.label, detail: `${Math.round(items.reduce((n, e) => n + e.nutrients.kcal, 0))} kcal · ${items.map((e) => e.foodName).join(", ")}`, onPress: toFood });
   }
   for (const w of workouts.data?.workouts.filter((w) => w.date === date) ?? []) {
-    log.push({ key: w._id, icon: "barbell", title: w.dayName ?? "Workout", detail: `${w.setCount} sets`, onPress: () => router.push(`/workout/${w._id}`) });
+    log.push({ key: w._id, icon: "barbell", title: w.dayName ?? "Workout", detail: `${w.setCount} ${w.setCount === 1 ? "set" : "sets"}`, onPress: () => router.push(`/workout/${w._id}`) });
   }
 
   return (
     <Screen floor={HOME_FLOOR} refreshing={loading} onRefresh={() => { void refreshActivity(true).catch(() => reload()); void food.reload(); void workouts.reload(); void walked.reload(); void nights.reload(); }}>
-      <Row style={{ gap: 12 }}>
-        <Tap onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel="Account and settings"
-          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: isDark() ? colors.primarySoft : pastel.lilac, borderWidth: isDark() ? 1 : 0, borderColor: deep.lilac + "55", alignItems: "center", justifyContent: "center" }}>
-          <T variant="h2">{firstName.charAt(0).toUpperCase()}</T>
-        </Tap>
-        <T numberOfLines={1} style={{ flex: 1, fontSize: 16 }}>{greeting(new Date().getHours())} <T style={{ fontSize: 16, fontWeight: "700" }}>{firstName}</T></T>
+      <Row style={{ gap: 10 }}>
+        <View style={{ flex: 1 }}><BrandLockup size={27} /></View>
         <RoundButton icon="notifications-outline" label="Reminders" onPress={() => router.push("/reminders")} />
+        <Tap onPress={() => router.push("/settings")} accessibilityRole="button" accessibilityLabel="Account and settings"
+          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: pastel.peach, borderWidth: 1, borderColor: glass.rim, boxShadow: glass.button, alignItems: "center", justifyContent: "center" }}>
+          <T variant="h2" color={colors.accent}>{firstName.charAt(0).toUpperCase()}</T>
+        </Tap>
       </Row>
       <SyncStatus stale={stale} />
 
-      <T variant="h1" style={{ fontSize: 31, lineHeight: 39, marginTop: 6, marginBottom: 4 }}>Here&apos;s your day{"\n"}at a glance</T>
+      <View style={{ marginTop: 10, marginBottom: 4, gap: 2 }}>
+        <T variant="h1" numberOfLines={2} style={{ fontSize: 38, lineHeight: 42, letterSpacing: -1.1 }}>{greeting(new Date().getHours())}, {firstName}</T>
+        <T color={colors.muted}>Here&apos;s your day at a glance</T>
+      </View>
 
       {data.health ? (
         <Card tint={colors.warn}>
@@ -161,6 +164,37 @@ export default function Today() {
           <Button title="Got it" variant="secondary" onPress={() => { void api("PUT", "/social/notes/read"); }} />
         </Card>
       ) : null}
+
+      {/* Food so far: what's left of the day's calories, and the three macros */}
+      <Card style={{ gap: 18 }}>
+        <Row style={{ gap: 20 }}>
+          <Ring value={data.today.kcal} max={targets.kcal} size={138} stroke={13} color={left < -0.05 * targets.kcal ? colors.danger : colors.energy}
+            label={`${Math.abs(left)} calories ${left >= 0 ? "left" : "over"}`}>
+            <CountUp value={Math.abs(left)} format={(n) => Math.round(n).toLocaleString()} style={{ fontSize: 36, lineHeight: 40, letterSpacing: -1, fontFamily: fonts.display }} />
+            <T variant="small">{left >= 0 ? "kcal left" : "kcal over"}</T>
+          </Ring>
+          <View style={{ flex: 1, gap: 11 }}>
+            {([["Protein", "fish", data.today.protein, targets.protein, colors.protein], ["Carbs", "leaf", data.today.carbs, targets.carbs, colors.carbs], ["Fat", "water", data.today.fat, targets.fat, colors.fat]] as const).map(([label, icon, value, goal, color]) => (
+              <View key={label} style={{ gap: 5 }} accessible accessibilityLabel={`${label}: ${Math.round(value)} of ${Math.round(goal)} grams`}>
+                <Row style={{ gap: 5 }}>
+                  <Ionicons name={icon} size={13} color={color} />
+                  <T variant="small" style={{ flex: 1 }}>{label}</T>
+                  <T style={{ fontSize: 15, fontWeight: "600" }}>{Math.round(value)}<T variant="small"> / {Math.round(goal)} g</T></T>
+                </Row>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" }}>
+                  <View style={{ width: `${goal > 0 ? Math.min(100, (value / goal) * 100) : 0}%`, height: "100%", borderRadius: 3, backgroundColor: color }} />
+                </View>
+              </View>
+            ))}
+          </View>
+        </Row>
+        <Tap onPress={() => { haptic.tap(); toFood(); }} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="View food breakdown"
+          style={{ flexDirection: "row", gap: 8, alignItems: "center", paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+          <T variant="small" style={{ flex: 1, fontSize: 14 }}><T variant="small" color={colors.text} style={{ fontSize: 14, fontWeight: "600" }}>{Math.round(data.today.kcal).toLocaleString()}</T> of {targets.kcal.toLocaleString()} kcal eaten</T>
+          <T variant="small" color={colors.accent} style={{ fontSize: 14, fontWeight: "600" }}>View breakdown</T>
+          <Ionicons name="arrow-forward" size={16} color={colors.accent} />
+        </Tap>
+      </Card>
 
       <Row style={{ gap: 12 }}>
         <Tile tint="sky" icon="heart" value={`${r.score} / 100`} label="Recovery" onPress={() => router.push("/recovery")}>
@@ -185,7 +219,7 @@ export default function Today() {
         <>
           <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
             <T variant="h2">Up next</T>
-            <T variant="small" style={{ fontSize: 14 }} onPress={() => router.push("/day")}>See all</T>
+            <T variant="small" color={colors.accent} style={{ fontSize: 14, fontWeight: "600" }} onPress={() => router.push("/day")}>See all</T>
           </Row>
           {todo.map((x, i) => {
             const action = stepAction(x.id);
@@ -206,35 +240,6 @@ export default function Today() {
           })}
         </>
       ) : null}
-
-      <Card style={{ marginTop: 4, gap: 16 }}>
-        <T variant="h3">Nutrition</T>
-        <Row style={{ gap: 18, alignItems: "flex-end" }}>
-          <View>
-            <T style={{ fontSize: 30, lineHeight: 36, letterSpacing: -0.8, fontFamily: fonts.display }}>{Math.round(data.today.kcal).toLocaleString()}</T>
-            <T variant="small">of {targets.kcal.toLocaleString()} kcal</T>
-          </View>
-          <View style={{ flex: 1, paddingBottom: 6 }}>
-            <Meter pct={data.today.kcal / targets.kcal} over={left < -0.05 * targets.kcal} text={left >= 0 ? `${left.toLocaleString()} left` : `${(-left).toLocaleString()} over`} />
-          </View>
-        </Row>
-        <Row style={{ justifyContent: "space-between" }}>
-          {([["Protein", "fish", data.today.protein, targets.protein, colors.protein], ["Carbs", "leaf", data.today.carbs, targets.carbs, colors.carbs], ["Fat", "water", data.today.fat, targets.fat, colors.fat]] as const).map(([label, icon, value, goal, color]) => (
-            <View key={label} style={{ gap: 4 }} accessible accessibilityLabel={`${label}: ${Math.round(value)} of ${Math.round(goal)} grams`}>
-              <T style={{ fontSize: 17 }}>{Math.round(value)}<T variant="small"> / {Math.round(goal)} g</T></T>
-              <Row style={{ gap: 5 }}>
-                <Ionicons name={icon} size={14} color={color} />
-                <T variant="small">{label}</T>
-              </Row>
-            </View>
-          ))}
-        </Row>
-        <Tap onPress={() => { haptic.tap(); toFood(); }} scaleTo={0.98} accessibilityRole="button" accessibilityLabel="View food breakdown"
-          style={{ height: 48, borderRadius: 16, borderWidth: 1, borderColor: colors.border, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }}>
-          <T color={colors.muted}>View breakdown</T>
-          <Ionicons name="arrow-forward" size={17} color={colors.muted} />
-        </Tap>
-      </Card>
 
       <Row style={{ gap: 12 }}>
         <WaveTile icon="water" pct={water.ml / water.goal} value={`${(water.ml / 1000).toFixed(2)} L`} label={`of ${water.goal / 1000} L water`} onPress={() => void addGlass()} />

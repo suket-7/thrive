@@ -4,7 +4,8 @@ import { AccessibilityInfo, Animated, Easing, Pressable, Text } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptic } from "./haptics";
 import { useReducedMotion } from "./motion";
-import { colors, floating, fonts } from "./theme";
+import { GlassSurface } from "@/components/GlassSurface";
+import { colors, fonts } from "./theme";
 
 type Kind = "success" | "error" | "info";
 interface Toast { id: number; message: string; kind: Kind }
@@ -63,13 +64,11 @@ function ToastView({ toast, onDone }: { toast: Toast; onDone: () => void }) {
       <Pressable
         onPress={hide}
         accessibilityRole="alert"
-        style={{
-          flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 20,
-          backgroundColor: colors.surface, ...floating,
-        }}
       >
+        <GlassSurface native={false} dense radius={24} style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 16 }}>
         <Ionicons name={ICON[toast.kind]} size={22} color={tint()[toast.kind]} />
         <Text style={{ color: colors.text, fontSize: 15, fontFamily: fonts.medium, flex: 1 }}>{toast.message}</Text>
+        </GlassSurface>
       </Pressable>
     </Animated.View>
   );

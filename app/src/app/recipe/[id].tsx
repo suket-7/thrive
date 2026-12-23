@@ -14,7 +14,8 @@ interface SavedRecipe {
 }
 
 const SERVINGS = [
-  { label: "1 katori", grams: 150 },
+  { label: "1 cup", grams: 240 },
+  { label: "1 small bowl", grams: 150 },
   { label: "1 bowl", grams: 250 },
   { label: "1 plate", grams: 300 },
   { label: "1 piece", grams: 100 },
@@ -94,7 +95,7 @@ export default function RecipeEditor() {
     <>
       <Stack.Screen options={{ title: isNew ? "New recipe" : "Edit recipe" }} />
       <Screen>
-        <Input label="Recipe name" value={name} onChangeText={setName} placeholder="e.g. Mom's rajma" maxLength={80} />
+        <Input label="Recipe name" value={name} onChangeText={setName} placeholder="e.g. Mom's chili" maxLength={80} />
 
         <Card>
           <CardHeader icon="basket" color={section.food} title="Ingredients" subtitle={items.length ? `${items.length} · ${Math.round(rawGrams).toLocaleString()} g raw` : "Weigh them before cooking"} />
@@ -114,7 +115,7 @@ export default function RecipeEditor() {
         <Card>
           <CardHeader icon="scale" color={colors.accent} title="Cooked weight (optional)" subtitle="Weigh the whole pot after cooking" />
           <Input value={cooked} onChangeText={setCooked} keyboardType="number-pad" placeholder={rawGrams ? `${Math.round(rawGrams)} g (same as raw)` : "grams"}
-            hint="Dal and rice soak up water, so the cooked dish weighs more and each katori has fewer calories. Leave empty if you don't know." />
+            hint="Rice, beans and pasta soak up water, so the cooked dish weighs more and each bowl has fewer calories. Leave empty if you don't know." />
         </Card>
 
         <Card>
@@ -182,7 +183,7 @@ function IngredientPicker({ visible, onClose, onPick }: { visible: boolean; onCl
           <T variant="h2">Add ingredient</T>
           <Button title="Close" variant="ghost" onPress={onClose} />
         </Row>
-        <Input placeholder="Search: rajma, onion, ghee…" value={q} onChangeText={setQ} autoFocus />
+        <Input placeholder="Search: beans, onion, olive oil…" value={q} onChangeText={setQ} autoFocus />
         <FlatList
           data={results}
           keyExtractor={(f) => f._id}

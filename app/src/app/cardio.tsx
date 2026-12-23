@@ -20,7 +20,7 @@ const INTENSITY = [
   { value: "hard" as const, label: "Hard", hint: "Only a few words at a time" },
 ];
 
-/** Log a run, a game of cricket, a yoga class… and see the last week. */
+/** Log a run, a game of basketball, a yoga class… and see the last week. */
 export default function Cardio() {
   const toast = useToast();
   const { user } = useAuth();

@@ -27,6 +27,8 @@ export const config = {
   coachGeminiModel: process.env.COACH_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   /** Free tier: Google may use photos and coach chats to improve its products. Set to false once billing is on. */
   geminiFreeTier: (process.env.GEMINI_FREE_TIER ?? "true").trim() !== "false",
+  /** Reads the coach's replies aloud. Uses GEMINI_API_KEY. */
+  ttsModel: process.env.TTS_MODEL?.trim() || "gemini-3.8-flash-tts",
   photoClaudeModel: process.env.PHOTO_CLAUDE_MODEL?.trim() || "claude-opus-5-5",
   photoDailyLimit: Number(process.env.PHOTO_DAILY_LIMIT ?? 20),
   /** Password-reset emails via Resend (https://resend.com). Without a key, codes are printed to the server log. */

@@ -10,7 +10,7 @@ type IconName = ComponentProps<typeof Ionicons>["name"];
 const SPARKS = Array.from({ length: 12 }, (_, i) => ({
   angle: (i / 12) * Math.PI * 2,
   reach: i % 2 ? 130 : 100,
-  color: ["#F2A06B", "#A9C98F", "#F3C95B", "#B79AE0"][i % 4],
+  color: ["#FF9A7C", "#6FB5AD", "#F6BE78", "#F59AB4"][i % 4],
 }));
 
 /**

@@ -12,7 +12,7 @@ import { newClientId, send } from "@/lib/outbox";
 
 /** Where a food's numbers come from, in plain words. */
 function sourceText(f: Food) {
-  if (f.source === "seed") return `Estimated from India's food tables (IFCT 2017) and USDA data${f.verified ? ", checked by our reviewers" : ""}.`;
+  if (f.source === "seed") return `Estimated from USDA and other public food tables${f.verified ? ", checked by our reviewers" : ""}.`;
   if (f.source === "openfoodfacts") return `From the product's label, via Open Food Facts (a public database)${f.verified ? ", checked by our reviewers" : ""}.`;
   return f.communityAdded ? "Typed in from the label by a Thrive user." : "Added by you.";
 }
@@ -192,7 +192,7 @@ export default function AddFood() {
     <Screen>
       <Row>
         <View style={{ flex: 1 }}>
-          <Input placeholder="Search: roti, dal, paneer, biryani..." value={q} onChangeText={setQ} autoFocus />
+          <Input placeholder="Search: chicken, eggs, rice, pizza..." value={q} onChangeText={setQ} autoFocus />
         </View>
         <Tap accessibilityRole="button" accessibilityLabel="Scan a barcode" onPress={() => router.push(`/food/scan?meal=${meal}&date=${date}`)} style={{ height: 50, width: 50, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="barcode-outline" size={26} color={colors.onPrimary} />
@@ -205,7 +205,7 @@ export default function AddFood() {
 
       {!q ? (
         <Card tint={colors.primary} onPress={() => router.push(`/food/photo?meal=${meal}&date=${date}`)} accessibilityLabel="Say, type or photograph your meal and let AI log it">
-          <CardHeader icon="mic" color={colors.primary} title="Just tell us what you ate" subtitle={'"2 roti, 1 katori dal, thoda chawal" · say it, type it or snap it'} right={<Ionicons name="chevron-forward" size={18} color={colors.muted} />} />
+          <CardHeader icon="mic" color={colors.primary} title="Just tell us what you ate" subtitle={'"2 eggs, toast and a coffee" · say it, type it or snap it'} right={<Ionicons name="chevron-forward" size={18} color={colors.muted} />} />
         </Card>
       ) : null}
 
@@ -235,7 +235,7 @@ export default function AddFood() {
               </Tap>
               <IconButton icon="create-outline" label={`Edit ${rec.name}`} color={colors.muted} size={18} onPress={() => router.push(`/recipe/${rec._id}`)} />
             </Row>
-          )) : <T variant="small">Build a home recipe once, like your rajma or dal, and log it by the katori.</T>}
+          )) : <T variant="small">Build a home recipe once, like your chili or pasta sauce, and log it by the bowl.</T>}
         </>
       ) : null}
       {!q && recent.length ? (
@@ -248,7 +248,7 @@ export default function AddFood() {
       {searching && !results.length ? <><Skeleton height={52} radius={10} /><Skeleton height={52} radius={10} /><Skeleton height={52} radius={10} /></> : null}
       {results.map((f) => <FadeIn key={f._id}><FoodRow food={f} onPress={() => pick(f)} /></FadeIn>)}
       {q && !searching && results.length === 0 ? (
-        <EmptyState icon="search" title={`No match for "${q}"`} text="Try another name (e.g. chapati instead of roti), scan the barcode, or add it from the label." />
+        <EmptyState icon="search" title={`No match for "${q}"`} text="Try another name (e.g. soda instead of pop), scan the barcode, or add it from the label." />
       ) : null}
       <Button title="Add a food from its nutrition label" variant="secondary" onPress={() => router.push(`/food/custom?meal=${meal}&date=${date}`)} />
     </Screen>
@@ -301,7 +301,7 @@ function ReportSheet({ food, onClose }: { food: Food | null; onClose: () => void
   }
   return (
     <Sheet visible={!!food} onClose={onClose} title="Report a problem">
-      <T variant="small">{food?.name}. Reviewers check reports against IFCT 2017 tables or the packet label.</T>
+      <T variant="small">{food?.name}. Reviewers check reports against USDA data or the packet label.</T>
       <Chips options={REASONS} value={reason} onChange={setReason} />
       <Input value={note} onChangeText={setNote} placeholder="What looks wrong? e.g. the packet says 120 kcal per 100 g" multiline maxLength={300}
         style={{ height: 80, paddingTop: 12, textAlignVertical: "top" }} />

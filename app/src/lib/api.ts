@@ -33,7 +33,7 @@ export class ApiError extends Error {
 }
 
 /** Writes the app makes by itself when a screen opens; announcing them would reload that screen again. */
-const QUIET = ["/steps", "/recovery/phone", "/health/import"];
+const QUIET = ["/steps", "/recovery/phone", "/health/import", "/coach/speak"];
 
 /** How long to wait before giving up, so a weak connection shows "try again" instead of spinning forever. */
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -92,7 +92,8 @@ export interface Profile {
   goal?: "cut" | "maintain" | "bulk";
   activityLevel?: "sedentary" | "light" | "moderate" | "very";
   experience?: "beginner" | "intermediate" | "advanced";
-  diet?: "veg" | "eggetarian" | "nonveg" | "jain";
+  /** The app offers nonveg (eats everything), eggetarian (vegetarian) and vegan; veg and jain are older choices. */
+  diet?: "veg" | "eggetarian" | "nonveg" | "jain" | "vegan";
   trainingDaysPerWeek?: number;
   programId?: string;
   bodyFatPct?: number | null;

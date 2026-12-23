@@ -57,7 +57,7 @@ const UserSchema = new Schema(
     inviteCode: { type: String, unique: true, sparse: true },
     /** Trainer mode: clients can link to this user with the invite code and share their logs. */
     isTrainer: Boolean,
-    /** A fast the user is keeping (Navratri, Ekadashi, Ramzan, a Jain fast...), up to and including `until`. */
+    /** A fast the user is keeping, up to and including `until`. The app offers "ramzan" (Ramadan) and "other"; the rest are older choices. */
     fasting: { kind: { type: String, enum: ["navratri", "ekadashi", "ramzan", "jain", "other"] }, until: String },
     /** Illness or injury the user mentioned, and the day they mentioned it (see services/health). */
     health: { status: { type: String, enum: ["mild", "sick", "injured"] }, detail: String, date: String },
@@ -71,7 +71,7 @@ const UserSchema = new Schema(
       goal: { type: String, enum: ["cut", "maintain", "bulk"] },
       activityLevel: { type: String, enum: ["sedentary", "light", "moderate", "very"] },
       experience: { type: String, enum: ["beginner", "intermediate", "advanced"] },
-      diet: { type: String, enum: ["veg", "eggetarian", "nonveg", "jain"] },
+      diet: { type: String, enum: ["veg", "eggetarian", "nonveg", "jain", "vegan"] },
       trainingDaysPerWeek: Number,
       /** Estimated from a picture-style choice; unset = not sure. */
       bodyFatPct: Number,
@@ -106,13 +106,15 @@ const FoodSchema = new Schema(
     category: String,
     diet: { type: String, enum: ["veg", "egg", "nonveg"], default: "veg" },
     jainFriendly: { type: Boolean, default: false },
+    /** Where it comes in lists: 0 for everyday American foods, shown first; 1 for everything else. */
+    rank: { type: Number, default: 1 },
     per100g: { type: NutrientsSchema, required: true },
     servings: [{ label: String, grams: Number, _id: false }],
     source: { type: String, enum: ["seed", "openfoodfacts", "user"], default: "seed" },
     barcode: { type: String, index: true, sparse: true },
     brand: String,
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
-    /** Checked by a reviewer against an official source (IFCT 2017 or the packet label). */
+    /** Checked by a reviewer against an official source (USDA FoodData Central or the packet label). */
     verified: { type: Boolean, default: false },
     verifiedAt: Date,
   },
@@ -247,9 +249,9 @@ const RecipeSchema = new Schema(
     }],
     /** Weight of the whole dish after cooking (water is gained or lost). Unset = sum of ingredients. */
     cookedGrams: Number,
-    /** Grams in one serving, e.g. a katori. */
+    /** Grams in one serving, e.g. a bowl. */
     servingGrams: { type: Number, default: 150 },
-    servingLabel: { type: String, default: "1 katori" },
+    servingLabel: { type: String, default: "1 bowl" },
     /** The Food this recipe is logged as (kept in step with the ingredients). */
     food: { type: Schema.Types.ObjectId, ref: "Food" },
   },
@@ -356,6 +358,8 @@ const CoachMessageSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     role: { type: String, enum: ["user", "assistant"], required: true },
     content: { type: String, required: true },
+    /** The coach's own opening line of a spoken conversation. Replaced by the next one if it was never answered. */
+    opener: Boolean,
   },
   { timestamps: true },
 );

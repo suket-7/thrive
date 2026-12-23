@@ -16,7 +16,7 @@ const FIELDS = [
   { key: "iron", label: "Iron (mg)" },
 ] as const;
 
-/** Enter a packaged food from its label. Indian labels (FSSAI) list values per 100 g. */
+/** Enter a packaged food from its label. Values are entered per 100 g. */
 export default function CustomFood() {
   const { barcode, meal, date, replace } = useLocalSearchParams<{ barcode?: string; meal?: string; date?: string; replace?: string }>();
   const [name, setName] = useState("");

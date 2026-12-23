@@ -131,7 +131,7 @@ export function useSpeechRecorder({ autoStart, onStart, onRecorded }: {
   };
 }
 
-export function VoiceRecorder({ prompt = "Say what you ate", example = "do roti, ek katori dal, thoda chawal", ...options }: {
+export function VoiceRecorder({ prompt = "Say what you ate", example = "two eggs, toast and a coffee", ...options }: {
   prompt?: string;
   example?: string;
   autoStart?: boolean;

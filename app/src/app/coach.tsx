@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardSpace } from "@/components/KeyboardSpace";
 import { MicOrb } from "@/components/MicOrb";
 import { useSpeechRecorder, voiceSupported } from "@/components/VoiceRecorder";
+import { Backdrop } from "@/components/Backdrop";
+import { GlassSurface } from "@/components/GlassSurface";
 import { CoachFace } from "@/components/FloatingTabBar";
 import { Button, Card, Chips, FadeIn, T, Tap } from "@/components/ui";
 import { api, type User } from "@/lib/api";
@@ -13,7 +15,7 @@ import { openUrl, PRIVACY_URL } from "@/lib/legal";
 import { localDate } from "@/lib/date";
 import { haptic } from "@/lib/haptics";
 import { useReducedMotion } from "@/lib/motion";
-import { colors, fonts, pastel } from "@/lib/theme";
+import { colors, fonts, glass, pastel } from "@/lib/theme";
 
 /** Three dots that bounce while the coach is writing. */
 function Typing() {
@@ -132,6 +134,7 @@ export default function Coach() {
 
   return (
     <KeyboardSpace style={{ flex: 1, backgroundColor: colors.bg }} onCovered={() => list.current?.scrollToEnd({ animated: true })}>
+      <Backdrop belowHeader />
       <FlatList
         ref={list}
         data={messages}
@@ -162,8 +165,8 @@ export default function Coach() {
         renderItem={({ item }) => (
           <FadeIn style={{ alignSelf: item.role === "user" ? "flex-end" : "flex-start", maxWidth: "88%" }}>
           <View style={{
-            padding: 12, borderRadius: 16, borderBottomRightRadius: item.role === "user" ? 4 : 16, borderBottomLeftRadius: item.role === "user" ? 16 : 4,
-            backgroundColor: item.role === "user" ? pastel.lilac : colors.card, borderWidth: item.role === "user" ? 0 : 1, borderColor: colors.border,
+            paddingHorizontal: 16, paddingVertical: 12, borderRadius: 22, borderBottomRightRadius: item.role === "user" ? 6 : 22, borderBottomLeftRadius: item.role === "user" ? 22 : 6, boxShadow: glass.card,
+            backgroundColor: item.role === "user" ? pastel.peach : colors.card, borderWidth: 1, borderColor: colors.cardBorder,
           }}>
             <T>{item.content}</T>
           </View>
@@ -181,12 +184,12 @@ export default function Coach() {
         ListFooterComponent={sending ? <Typing /> : undefined}
       />
       {!needsConsent && (mic.recording || writing || mic.hint) ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 8, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <T variant="small" color={mic.hint ? colors.warn : undefined}>{mic.recording ? `Listening… tap the mic to send · 0:${String(mic.seconds).padStart(2, "0")}` : writing ? "Writing down what you said…" : mic.hint}</T>
           {mic.recording ? <T variant="small" color={colors.danger} onPress={mic.cancel}>Cancel</T> : null}
         </View>
       ) : null}
-      {needsConsent ? null : <View style={{ flexDirection: "row", gap: 8, padding: 12, paddingBottom: 12 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface }}>
+      {needsConsent ? null : <View style={{ padding: 12, paddingBottom: 12 + insets.bottom }}><GlassSurface radius={30} style={{ flexDirection: "row", gap: 8, padding: 8 }}>
         <TextInput
           value={text}
           onChangeText={setText}
@@ -194,7 +197,7 @@ export default function Coach() {
           accessibilityLabel="Message to your coach"
           placeholderTextColor={colors.faint}
           multiline
-          style={{ flex: 1, maxHeight: 120, minHeight: 44, backgroundColor: colors.cardAlt, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.text, fontFamily: fonts.body, fontSize: 16 }}
+          style={{ flex: 1, maxHeight: 120, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, color: colors.text, fontFamily: fonts.body, fontSize: 16 }}
         />
         {voiceSupported && provider === "gemini" ? (
           <View style={{ alignSelf: "flex-end" }}>
@@ -205,7 +208,7 @@ export default function Coach() {
         <Tap onPress={() => send(text)} disabled={!text.trim() || sending} accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !text.trim() || sending }} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? colors.primary : colors.cardAlt, alignItems: "center", justifyContent: "center", alignSelf: "flex-end" }}>
           <Ionicons name="arrow-up" size={22} color={text.trim() ? colors.onPrimary : colors.faint} />
         </Tap>
-      </View>}
+      </GlassSurface></View>}
     </KeyboardSpace>
   );
 }
