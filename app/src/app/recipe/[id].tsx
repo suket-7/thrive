@@ -20,7 +20,7 @@ const SERVINGS = [
   { label: "1 piece", grams: 100 },
 ];
 
-/** Build a home recipe from ingredients; LiftIQ works out the nutrition per serving. id = "new" to create. */
+/** Build a home recipe from ingredients; Thrive works out the nutrition per serving. id = "new" to create. */
 export default function RecipeEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === "new";

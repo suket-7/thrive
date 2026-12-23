@@ -71,7 +71,7 @@ export default function PlanBuilder() {
           ) : null}
           <View style={{ gap: 8 }}>
             <Button title="Save to My workouts" icon="bookmark" onPress={() => void run(true)} loading={busy === "save"} />
-            <T variant="small" color={colors.faint}>Saving replaces a plan you built here before. You can edit each workout afterwards, and LiftIQ suggests weights from your history.</T>
+            <T variant="small" color={colors.faint}>Saving replaces a plan you built here before. You can edit each workout afterwards, and Thrive suggests weights from your history.</T>
           </View>
         </>
       ) : null}

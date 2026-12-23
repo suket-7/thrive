@@ -58,10 +58,10 @@ export async function api<T = any>(
   } catch {
     setOnline(false);
     throw new ApiError(0, timedOut
-      ? "LiftIQ is taking too long to respond. Check your connection and try again."
+      ? "Thrive is taking too long to respond. Check your connection and try again."
       : __DEV__
         ? `Can't reach the server at ${API_URL}. Is it running, and is your phone on the same Wi-Fi?`
-        : "Can't reach LiftIQ. Check your internet connection and try again.");
+        : "Can't reach Thrive. Check your internet connection and try again.");
   } finally {
     clearTimeout(timer);
   }

@@ -6,7 +6,7 @@ import { api, ApiError, markAuthLoaded, setAuthToken, setUnauthorizedHandler, ty
 import { clearDrafts } from "./workoutDraft";
 import { photosSupported, removeAllPhotos } from "./photos";
 
-const TOKEN_KEY = "liftiq_token";
+const TOKEN_KEY = "thrive_token";
 
 /** The account's email must be confirmed with an emailed code before logging in. */
 export interface NeedsVerification { needsVerification: true; sent: boolean; notice?: string }

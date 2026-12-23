@@ -89,7 +89,7 @@ r.get("/foods/barcode/:code", async (req, res) => {
   let product: { product_name?: string; brands?: string; nutriments?: Record<string, number>; serving_quantity?: number; serving_size?: string } | undefined;
   try {
     const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,nutriments,serving_quantity,serving_size`, {
-      headers: { "User-Agent": "LiftIQ/1.0 (fitness app)" },
+      headers: { "User-Agent": "Thrive/1.0 (fitness app)" },
       signal: AbortSignal.timeout(8000),
     });
     if (resp.ok) {

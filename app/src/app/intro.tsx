@@ -13,7 +13,7 @@ import { colors, pastel, section } from "@/lib/theme";
 type IconName = ComponentProps<typeof Ionicons>["name"];
 interface Slide { key: string; color: string; icon: IconName; title: string; text: string; art: (w: number) => ReactNode }
 
-export const INTRO_SEEN = "liftiq_intro_seen";
+export const INTRO_SEEN = "thrive_intro_seen";
 
 const SQUAT = { name: "Squat", pattern: "squat_back", equipment: "barbell" as const, primary: ["quads", "glutes"], secondary: ["hamstrings", "back"] };
 
@@ -96,7 +96,7 @@ const slides = (): Slide[] => [
   },
 ];
 
-/** Shown once, the first time the app is opened: what LiftIQ does for you, in 5 swipes. */
+/** Shown once, the first time the app is opened: what Thrive does for you, in 5 swipes. */
 export default function Intro() {
   const SLIDES = slides();
   const { replay } = useLocalSearchParams<{ replay?: string }>();

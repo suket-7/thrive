@@ -148,7 +148,7 @@ export default function Coach() {
               <Card>
                 <T variant="h3">Allow the AI coach?</T>
                 <T variant="small">
-                  To answer and to log what you tell it, LiftIQ sends your messages and a summary of your data (profile, workouts, food, sleep, steps and weight) to {sharedWith || "an outside AI provider"}.
+                  To answer and to log what you tell it, Thrive sends your messages and a summary of your data (profile, workouts, food, sleep, steps and weight) to {sharedWith || "an outside AI provider"}.
                   {sharesForTraining ? " Google may use these chats to improve its products, and its human reviewers may read them, so don't share anything you want kept private." : ""}
                   {" "}You can turn this off any time in Progress → Account & settings.
                 </T>

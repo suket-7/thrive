@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WorkoutExercise } from "./api";
 
 /** Workout edits not yet saved to the server, kept on the phone so bad signal or an app restart can't lose sets. */
-const PREFIX = "liftiq_workout_";
+const PREFIX = "thrive_workout_";
 
 // Run storage calls one at a time so an older write can't land after a newer one.
 let queue: Promise<unknown> = Promise.resolve();

@@ -32,7 +32,7 @@ export async function sendEmail(to: string, subject: string, text: string) {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": config.brevoKey, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "LiftIQ", email: config.smtpUser }, to: [{ email: to }], subject, textContent: text }),
+      body: JSON.stringify({ sender: { name: "Thrive", email: config.smtpUser }, to: [{ email: to }], subject, textContent: text }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text().catch(() => "")}`);
@@ -45,7 +45,7 @@ export async function sendEmail(to: string, subject: string, text: string) {
       auth: { user: config.smtpUser, pass: config.smtpPass },
       connectionTimeout: TIMEOUT_MS, greetingTimeout: TIMEOUT_MS, socketTimeout: TIMEOUT_MS,
     });
-    const info = await smtp.sendMail({ from: `LiftIQ <${config.smtpUser}>`, to, subject, text });
+    const info = await smtp.sendMail({ from: `Thrive <${config.smtpUser}>`, to, subject, text });
     // Accepted means handed over, not delivered: a wrong address bounces back to the SMTP_USER inbox later.
     console.log(`[email] "${subject}" to ${mask(to)} accepted by ${config.smtpHost}: ${info.response}`);
     return;

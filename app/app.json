@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "LiftIQ",
-    "slug": "liftiq",
+    "name": "Thrive",
+    "slug": "thrive",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.liftiq.app",
+      "bundleIdentifier": "com.movewiththrive.app",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -21,7 +21,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.liftiq.app",
+      "package": "com.movewiththrive.app",
       "permissions": [
         "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -42,22 +42,22 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow LiftIQ to use your camera to scan food barcodes and photograph your meals.",
-          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate."
+          "cameraPermission": "Allow Thrive to use your camera to scan food barcodes and photograph your meals.",
+          "microphonePermission": "Allow Thrive to use your microphone so you can log meals by saying what you ate."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow LiftIQ to open photos of your meals so it can log the food in them.",
-          "cameraPermission": "Allow LiftIQ to use your camera to scan food barcodes and photograph your meals.",
-          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate."
+          "photosPermission": "Allow Thrive to open photos of your meals so it can log the food in them.",
+          "cameraPermission": "Allow Thrive to use your camera to scan food barcodes and photograph your meals.",
+          "microphonePermission": "Allow Thrive to use your microphone so you can log meals by saying what you ate."
         }
       ],
       [
         "expo-sensors",
         {
-          "motionPermission": "Allow LiftIQ to read your step count."
+          "motionPermission": "Allow Thrive to read your step count."
         }
       ],
       "expo-font",
@@ -71,8 +71,8 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "LiftIQ reads your steps, sleep and resting heart rate to fill in your logs and make your daily readiness score more accurate.",
-          "NSHealthUpdateUsageDescription": "LiftIQ does not write to Apple Health.",
+          "NSHealthShareUsageDescription": "Thrive reads your steps, sleep and resting heart rate to fill in your logs and make your daily readiness score more accurate.",
+          "NSHealthUpdateUsageDescription": "Thrive does not write to Apple Health.",
           "background": false
         }
       ],
@@ -89,7 +89,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow LiftIQ to use your microphone so you can log meals by saying what you ate.",
+          "microphonePermission": "Allow Thrive to use your microphone so you can log meals by saying what you ate.",
           "enableBackgroundPlayback": false
         }
       ],
@@ -97,14 +97,14 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow LiftIQ to use your location while you record a run, walk or ride.",
-          "locationAlwaysAndWhenInUsePermission": "Allow LiftIQ to use your location while you record a run, walk or ride.",
+          "locationWhenInUsePermission": "Allow Thrive to use your location while you record a run, walk or ride.",
+          "locationAlwaysAndWhenInUsePermission": "Allow Thrive to use your location while you record a run, walk or ride.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
       ]
     ],
-    "scheme": "liftiq",
+    "scheme": "thrive",
     "extra": {
       "router": {
         "asyncRoutes": {

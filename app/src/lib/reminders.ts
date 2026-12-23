@@ -26,7 +26,7 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   restTimer: true,
 };
 
-const KEY = "liftiq_reminders";
+const KEY = "thrive_reminders";
 const CHANNEL = "reminders";
 const REST_CHANNEL = "rest-timer";
 export const remindersSupported = Platform.OS !== "web";

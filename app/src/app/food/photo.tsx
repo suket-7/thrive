@@ -168,7 +168,7 @@ export default function PhotoLog() {
       <Screen>
         <Card>
           <T variant="h3">Before you use AI food logging</T>
-          <T>{`LiftIQ sends your meal photo, description or voice recording to ${status.provider} to work out the food. Only that is sent: not your name, profile or logs. LiftIQ doesn't keep it.`}</T>
+          <T>{`Thrive sends your meal photo, description or voice recording to ${status.provider} to work out the food. Only that is sent: not your name, profile or logs. Thrive doesn't keep it.`}</T>
           {status.sharesForTraining ? (
             <T variant="small" color={colors.warn}>Google may use these photos, descriptions and recordings to improve its AI, and its reviewers may see or hear them. Don&apos;t include people, documents or anything private.</T>
           ) : null}

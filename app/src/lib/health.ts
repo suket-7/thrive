@@ -13,8 +13,8 @@ import { localDate, shiftDate } from "./date";
 export type HealthSource = "health_connect" | "apple_health";
 export interface HealthDay { date: string; steps?: number; sleepHours?: number; restingHr?: number }
 
-const CONNECTED = "liftiq_health_connected";
-const LAST_SYNC = "liftiq_health_last_sync";
+const CONNECTED = "thrive_health_connected";
+const LAST_SYNC = "thrive_health_last_sync";
 const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 export const healthSource: HealthSource | null = Platform.OS === "android" ? "health_connect" : Platform.OS === "ios" ? "apple_health" : null;
@@ -34,7 +34,7 @@ function healthKit(): typeof import("@kingstinct/react-native-healthkit") | null
 /** Why health sync can't be used here, or null if it can. */
 export async function healthUnavailableReason(): Promise<string | null> {
   if (!healthSource) return "Health sync works in the phone app.";
-  if (inExpoGo) return `${healthName} needs the installed LiftIQ app (it doesn't work inside Expo Go).`;
+  if (inExpoGo) return `${healthName} needs the installed Thrive app (it doesn't work inside Expo Go).`;
   if (Platform.OS === "android") {
     const hc = healthConnect();
     if (!hc) return "Health Connect isn't available in this build.";
@@ -124,7 +124,7 @@ async function readDay(date: string): Promise<HealthDay> {
   return day;
 }
 
-/** Reads the last `days` days and sends them to LiftIQ. Returns what was updated. */
+/** Reads the last `days` days and sends them to Thrive. Returns what was updated. */
 export async function syncHealth(days = 7) {
   if (!healthSource || !(await isHealthConnected())) return null;
   if (await healthUnavailableReason()) return null;

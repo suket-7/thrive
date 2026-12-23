@@ -54,7 +54,7 @@ export function SleepCard({ summary, goal, onChanged }: { summary: SleepSummary 
     }
   }
   function stop() {
-    Alert.alert("Turn off automatic sleep?", "LiftIQ stops tracking your nights. Sleep already recorded stays.", [
+    Alert.alert("Turn off automatic sleep?", "Thrive stops tracking your nights. Sleep already recorded stays.", [
       { text: "Keep on", style: "cancel" },
       { text: "Turn off", style: "destructive", onPress: () => void stopAutoSleep().catch(() => {}).then(refreshAuto) },
     ]);

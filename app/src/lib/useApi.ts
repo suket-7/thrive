@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
 import { useDataVersion } from "./changes";
 
-const CACHE = "liftiq_cache:";
+const CACHE = "thrive_cache:";
 
 /** Forgets every saved screen (on log out, so another account never sees it). */
 export async function clearApiCache() {

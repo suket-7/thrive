@@ -19,12 +19,12 @@ import { awakeFrom, findNight, pickNight } from "./sleepDetect";
  * Also here: a "Good night / I'm up" timer for phones that can't do it by themselves.
  */
 
-const BED_KEY = "liftiq_sleep_started";
-const SENT_KEY = "liftiq_sleep_auto_nights";
-/** Nights to look back over, so days when LiftIQ wasn't opened are filled in too. */
+const BED_KEY = "thrive_sleep_started";
+const SENT_KEY = "thrive_sleep_auto_nights";
+/** Nights to look back over, so days when Thrive wasn't opened are filled in too. */
 const NIGHTS = 4;
 /** Set when the user turns automatic sleep off. It is on by default once physical activity access is given. */
-const OFF_KEY = "liftiq_sleep_auto_off";
+const OFF_KEY = "thrive_sleep_auto_off";
 const ACTIVITY = "android.permission.ACTIVITY_RECOGNITION" as const;
 
 const sleepApiSupported = () => Platform.OS === "android" && !!SleepApi?.isAvailable();
@@ -121,7 +121,7 @@ export async function enableAutoSleep() {
   else if (answer === PermissionsAndroid.RESULTS.GRANTED) await SleepApi!.start();
 }
 
-/** True when the Sleep API is what's tracking, so it can be turned off in LiftIQ. */
+/** True when the Sleep API is what's tracking, so it can be turned off in Thrive. */
 export const canStopAutoSleep = sleepApiOn;
 export async function stopAutoSleep() {
   await AsyncStorage.setItem(OFF_KEY, "1");

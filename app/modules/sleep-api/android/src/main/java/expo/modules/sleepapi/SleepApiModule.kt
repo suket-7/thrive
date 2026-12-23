@@ -7,7 +7,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
  * Sleep without logging, from Google's Sleep API: Google Play services infers sleep from the phone's movement and
- * the light around it. Data stays on the phone until LiftIQ reads it.
+ * the light around it. Data stays on the phone until Thrive reads it.
  */
 class SleepApiModule : Module() {
   private val context: Context?

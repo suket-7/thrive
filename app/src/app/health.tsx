@@ -80,7 +80,7 @@ export default function Health() {
       </Card>
 
       <Card>
-        <CardHeader icon="eye" color={colors.accent} title="What LiftIQ reads" subtitle="Read-only: LiftIQ never writes to it" />
+        <CardHeader icon="eye" color={colors.accent} title="What Thrive reads" subtitle="Read-only: Thrive never writes to it" />
         {rows.map((r) => (
           <Row key={r.title} style={{ alignItems: "flex-start", gap: 12, paddingVertical: 4 }}>
             <Ionicons name={r.icon} size={18} color={section.recovery} style={{ marginTop: 2 }} />
@@ -90,7 +90,7 @@ export default function Health() {
             </View>
           </Row>
         ))}
-        <T variant="small" color={colors.faint}>Data from watches and other apps (Fitbit, Garmin, Samsung, Mi Band…) reaches LiftIQ through {healthName} when those apps share with it.</T>
+        <T variant="small" color={colors.faint}>Data from watches and other apps (Fitbit, Garmin, Samsung, Mi Band…) reaches Thrive through {healthName} when those apps share with it.</T>
       </Card>
     </Screen>
   );

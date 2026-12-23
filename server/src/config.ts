@@ -31,7 +31,7 @@ export const config = {
   photoDailyLimit: Number(process.env.PHOTO_DAILY_LIMIT ?? 20),
   /** Password-reset emails via Resend (https://resend.com). Without a key, codes are printed to the server log. */
   resendKey: process.env.RESEND_API_KEY?.trim() || "",
-  emailFrom: process.env.EMAIL_FROM?.trim() || "LiftIQ <no-reply@example.com>",
+  emailFrom: process.env.EMAIL_FROM?.trim() || "Thrive <no-reply@example.com>",
   /** Alternative to Resend that needs no domain: Brevo (https://brevo.com). Sends from SMTP_USER, which must be a verified sender there. */
   brevoKey: process.env.BREVO_API_KEY?.trim() || "",
   /** Alternative to both: any SMTP account, e.g. Gmail with an app password. */
@@ -41,7 +41,7 @@ export const config = {
   smtpPass: process.env.SMTP_PASS?.replace(/\s/g, "") || "", // Gmail shows app passwords with spaces
   /** Shown on the privacy policy and terms pages (/privacy, /terms) as the contact and grievance address. */
   supportEmail: process.env.SUPPORT_EMAIL?.trim() || "",
-  /** Who runs LiftIQ, as named in the privacy policy and terms: your name, or your company's. */
+  /** Who runs Thrive, as named in the privacy policy and terms: your name, or your company's. */
   operatorName: process.env.OPERATOR_NAME?.trim() || "",
   /** Emails allowed to review foods (comma-separated). Kept on the server, so it can't be changed from the app. */
   adminEmails: (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
@@ -55,7 +55,7 @@ if (isProd) {
   if (!config.mongoUri) problems.push("MONGODB_URI must be set (the built-in local database is for development only)");
   if (!config.resendKey && !(config.brevoKey && config.smtpUser) && !(config.smtpUser && config.smtpPass)) problems.push("RESEND_API_KEY, BREVO_API_KEY with SMTP_USER, or SMTP_USER/SMTP_PASS must be set so password-reset emails can be sent");
   if (!config.supportEmail) problems.push("SUPPORT_EMAIL must be set: the privacy policy and terms pages list it as the contact address");
-  if (!config.operatorName) problems.push("OPERATOR_NAME must be set: the privacy policy and terms pages name who runs LiftIQ");
+  if (!config.operatorName) problems.push("OPERATOR_NAME must be set: the privacy policy and terms pages name who runs Thrive");
   if (config.coachProvider === "gemini" && !config.geminiKey) problems.push("GEMINI_API_KEY must be set when COACH_PROVIDER=gemini");
   if ((config.coachProvider === "openrouter" || config.photoProvider === "openrouter") && !config.openrouterKey) problems.push("OPENROUTER_API_KEY must be set when COACH_PROVIDER or PHOTO_PROVIDER is openrouter");
   if (config.coachProvider === "anthropic" && !config.anthropicKey) problems.push("ANTHROPIC_API_KEY must be set when COACH_PROVIDER=anthropic");

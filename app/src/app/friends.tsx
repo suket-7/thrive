@@ -43,7 +43,7 @@ export default function Friends() {
     }
   }
 
-  const shareCode = () => void Share.share({ message: `Train with me on LiftIQ! Add me as a friend with my code: ${data.code}` });
+  const shareCode = () => void Share.share({ message: `Train with me on Thrive! Add me as a friend with my code: ${data.code}` });
   const friends = data.leaderboard.filter((p) => !p.me);
 
   function removeFriend(id: string, name: string) {
@@ -104,7 +104,7 @@ export default function Friends() {
       </Card>
 
       <Card>
-        <CardHeader icon="ribbon" color={section.train} title="Your trainer" subtitle={data.trainer ? data.trainer.name : "Train with a personal trainer on LiftIQ"} />
+        <CardHeader icon="ribbon" color={section.train} title="Your trainer" subtitle={data.trainer ? data.trainer.name : "Train with a personal trainer on Thrive"} />
         {data.trainer ? (
           <>
             {data.notes.length ? (
@@ -127,7 +127,7 @@ export default function Friends() {
         )}
       </Card>
 
-      <Card onPress={() => router.push("/trainer")} accessibilityLabel="Trainer mode: coach your clients in LiftIQ">
+      <Card onPress={() => router.push("/trainer")} accessibilityLabel="Trainer mode: coach your clients in Thrive">
         <CardHeader icon="people" color={section.coach} title="Are you a personal trainer?"
           subtitle={data.isTrainer ? `Trainer mode is on · ${data.clientCount} client${data.clientCount === 1 ? "" : "s"}` : "See your clients' food, training and recovery in one place"}
           right={<Ionicons name="chevron-forward" size={18} color={colors.faint} />} />

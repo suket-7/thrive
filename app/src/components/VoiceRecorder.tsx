@@ -55,7 +55,7 @@ export function useSpeechRecorder({ autoStart, onStart, onRecorded }: {
       const perm = await requestRecordingPermissionsAsync();
       if (!perm.granted) {
         setPhase("idle");
-        Alert.alert("Microphone is off", "Allow microphone access for LiftIQ in Settings to log by voice. You can also type instead.", [
+        Alert.alert("Microphone is off", "Allow microphone access for Thrive in Settings to log by voice. You can also type instead.", [
           { text: "Not now", style: "cancel" },
           { text: "Open Settings", onPress: () => void Linking.openSettings() },
         ]);

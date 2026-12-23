@@ -11,14 +11,14 @@ import { localDate } from "./date";
  * Not possible on iPhone: iOS doesn't let apps read other apps' usage.
  */
 
-const ENABLED = "liftiq_night_phone";
-const LAST = "liftiq_night_phone_last";
+const ENABLED = "thrive_night_phone";
+const LAST = "thrive_night_phone_last";
 /** Set while the user is off in Android's settings turning usage access on. */
-const ASKED = "liftiq_night_phone_asked";
+const ASKED = "thrive_night_phone_asked";
 const DEFAULT_BED = "23:00";
 const DEFAULT_WAKE = "07:00";
 
-/** True in Android builds of LiftIQ (not in Expo Go, not on iPhone). */
+/** True in Android builds of Thrive (not in Expo Go, not on iPhone). */
 export const nightPhoneSupported = Platform.OS === "android" && NightUsage != null;
 
 export interface NightPhone extends NightUsageResult { date: string; from: number; to: number; syncedAt: number }
@@ -37,9 +37,9 @@ export function askForNightPhone() {
   };
   Alert.alert(
     "Count phone use at night?",
-    "LiftIQ reads when your screen was on and which apps you used overnight, and takes that time off your sleep.\n\n"
+    "Thrive reads when your screen was on and which apps you used overnight, and takes that time off your sleep.\n\n"
       + "App names stay on this phone. Only the totals are saved to your account.\n\n"
-      + "Next, Android opens Usage access: find LiftIQ and switch it on. You only do this once.",
+      + "Next, Android opens Usage access: find Thrive and switch it on. You only do this once.",
     [{ text: "Not now", style: "cancel" }, { text: "Continue", onPress: () => void turnOn() }],
   );
 }

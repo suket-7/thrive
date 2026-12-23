@@ -6,7 +6,7 @@ import android.content.Intent
 import com.google.android.gms.location.SleepClassifyEvent
 import com.google.android.gms.location.SleepSegmentEvent
 
-/** Called by Google Play services, even when LiftIQ is closed. */
+/** Called by Google Play services, even when Thrive is closed. */
 class SleepReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (!SleepStore.isOn(context)) return

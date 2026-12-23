@@ -19,7 +19,7 @@ const palette = (onCard: boolean): Palette => ({
 const REP_MS = 2600;
 
 /**
- * An exercise performed by LiftIQ's robot coach, with the muscles it works on its body
+ * An exercise performed by Thrive's robot coach, with the muscles it works on its body
  * (red = main muscles, orange = helpers). `animate={false}` shows a still frame, for lists.
  */
 export function ExerciseFigure({ exercise, size = 160, animate = true, bare = false }: {

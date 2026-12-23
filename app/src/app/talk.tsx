@@ -86,8 +86,8 @@ export default function Talk() {
     return (
       <Screen>
         <Card>
-          <T variant="h3">Before you talk to LiftIQ</T>
-          <T>{`What you say (your food, sleep, how you feel and so on) is sent to ${status.provider} to write it down. Your name and past logs are not sent, and LiftIQ doesn't keep the recording.`}</T>
+          <T variant="h3">Before you talk to Thrive</T>
+          <T>{`What you say (your food, sleep, how you feel and so on) is sent to ${status.provider} to write it down. Your name and past logs are not sent, and Thrive doesn't keep the recording.`}</T>
           {status.sharesForTraining ? <T variant="small" color={colors.warn}>Google may use recordings to improve its AI, and its reviewers may hear them. Don&apos;t say anything private.</T> : null}
           <Button title="Allow and continue" onPress={allow} loading={busy} />
         </Card>

@@ -22,8 +22,8 @@ export interface Recording {
   resumedAt: number | null;
 }
 
-const TASK = "liftiq-route";
-const KEY = "liftiq_recording";
+const TASK = "thrive-route";
+const KEY = "thrive_recording";
 /** Faster than this is a GPS jump, or a bus: metres per second. */
 const MAX_SPEED: Record<Sport, number> = { walking: 4, hiking: 4, running: 9, cycling: 25 };
 
@@ -105,7 +105,7 @@ async function listen() {
       ...OPTIONS,
       showsBackgroundLocationIndicator: true,
       activityType: Location.ActivityType.Fitness,
-      foregroundService: { notificationTitle: "Recording your route", notificationBody: "LiftIQ is measuring your distance", notificationColor: "#FF9270" },
+      foregroundService: { notificationTitle: "Recording your route", notificationBody: "Thrive is measuring your distance", notificationColor: "#FF9270" },
     }).catch(() => {});
   }
 }
@@ -119,7 +119,7 @@ async function silence() {
 /** Starts a new recording. Returns a reason when it can't. */
 export async function startRecording(sport: Sport): Promise<string | null> {
   const permission = await Location.requestForegroundPermissionsAsync();
-  if (!permission.granted) return "Allow location for LiftIQ in your phone's settings to record a route.";
+  if (!permission.granted) return "Allow location for Thrive in your phone's settings to record a route.";
   if (!(await Location.hasServicesEnabledAsync())) return "Turn on location on your phone, then try again.";
   current = { sport, startedAt: Date.now(), points: [], metres: 0, movingMs: 0, resumedAt: Date.now() };
   broken = true;

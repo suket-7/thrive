@@ -61,8 +61,8 @@ async function askToVerify(user: UserDoc) {
     sentAt: new Date(now), windowStart: sameHour ? v!.windowStart : new Date(now), sends: sends + 1,
   } });
   try {
-    await sendEmail(user.email, "Your LiftIQ verification code",
-      `Hi ${user.name},\n\nYour LiftIQ verification code is ${code}. It expires in ${CODE_MINUTES} minutes.\n\nIf you didn't create a LiftIQ account, you can ignore this email.`);
+    await sendEmail(user.email, "Your Thrive verification code",
+      `Hi ${user.name},\n\nYour Thrive verification code is ${code}. It expires in ${CODE_MINUTES} minutes.\n\nIf you didn't create a Thrive account, you can ignore this email.`);
   } catch (e) {
     console.error("[auth] verification email failed:", (e as Error).message);
     await User.updateOne({ _id: user._id }, { $set: { "verify.sends": sends }, $unset: { "verify.codeHash": 1, "verify.sentAt": 1 } }); // a failed send doesn't use up a try
@@ -72,7 +72,7 @@ async function askToVerify(user: UserDoc) {
 }
 
 /** Says plainly when an email has no account. This lets someone test emails, so the routes using it are rate limited. */
-const notRegistered = () => new HttpError(404, "No LiftIQ account uses this email. Check the spelling or create an account.");
+const notRegistered = () => new HttpError(404, "No Thrive account uses this email. Check the spelling or create an account.");
 
 const password = z.string().min(8, "at least 8 characters").max(200);
 
@@ -147,8 +147,8 @@ r.post("/auth/forgot", emailLimit, async (req, res) => {
   user.reset = { codeHash: await bcrypt.hash(code, 10), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000), attempts: 0 };
   await user.save();
   try {
-    await sendEmail(user.email, "Your LiftIQ password reset code",
-      `Hi ${user.name},\n\nYour LiftIQ password reset code is ${code}. It expires in ${CODE_MINUTES} minutes.\n\nIf you didn't ask for this, you can ignore this email.`);
+    await sendEmail(user.email, "Your Thrive password reset code",
+      `Hi ${user.name},\n\nYour Thrive password reset code is ${code}. It expires in ${CODE_MINUTES} minutes.\n\nIf you didn't ask for this, you can ignore this email.`);
   } catch (e) {
     console.error("[auth] reset email failed:", (e as Error).message);
     throw new HttpError(502, "Couldn't send the email. Please try again later.");
@@ -257,7 +257,7 @@ r.put("/me/photo-consent", auth, async (req, res) => {
 const profileSchema = z.object({
   date: dateSchema,
   sex: z.enum(["male", "female"]),
-  birthYear: z.number().int().min(1930).refine((y) => y <= new Date().getFullYear() - 18, "LiftIQ is for adults aged 18 and over"),
+  birthYear: z.number().int().min(1930).refine((y) => y <= new Date().getFullYear() - 18, "Thrive is for adults aged 18 and over"),
   heightCm: z.number().min(120).max(230),
   weightKg: z.number().min(30).max(250),
   goal: z.enum(["cut", "maintain", "bulk"]),

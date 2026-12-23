@@ -140,7 +140,7 @@ function Questions({ user }: { user: User }) {
           <T variant="small">You burn about {result.tdee.toLocaleString()} calories on an average day, counting your training.
             {result.kcal < result.tdee - 20 ? " We set the target below that so you lose fat." : result.kcal > result.tdee + 20 ? " We set the target above that so you can build muscle." : " Your target matches it."}</T>
           {result.note ? <T variant="small" color={colors.warn}>{result.note}</T> : null}
-          <T variant="small">It is a starting estimate. Weigh in a few mornings a week and log whole days of food, and LiftIQ adjusts it after about two weeks.</T>
+          <T variant="small">It is a starting estimate. Weigh in a few mornings a week and log whole days of food, and Thrive adjusts it after about two weeks.</T>
         </Card>
         <Button title="Start" onPress={() => router.replace("/(tabs)")} />
       </Screen>
@@ -205,7 +205,7 @@ function Questions({ user }: { user: User }) {
       <Input label="Birth year" value={birthYear} onChangeText={setBirthYear} keyboardType="number-pad" placeholder="2000" maxLength={4} />
       <Input label="Height in cm" value={height} onChangeText={setHeight} keyboardType="number-pad" placeholder="172" maxLength={3} hint="5 ft 6 in is 168 cm, 5 ft 10 in is 178 cm" />
       <Input label="Weight in kg" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="72.5" maxLength={5} />
-      {birthYear.length === 4 && age < 18 ? <T color={colors.danger}>LiftIQ is for adults aged 18 and over.</T> : null}
+      {birthYear.length === 4 && age < 18 ? <T color={colors.danger}>Thrive is for adults aged 18 and over.</T> : null}
       {form.sex === "female" ? (
         <Tap onPress={() => set("pregnant", !form.pregnant)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessibilityRole="checkbox" accessibilityState={{ checked: !!form.pregnant }}>
           <Ionicons name={form.pregnant ? "checkbox" : "square-outline"} size={24} color={form.pregnant ? colors.primary : colors.muted} />

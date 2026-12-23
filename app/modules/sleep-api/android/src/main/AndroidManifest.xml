@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <!-- The same "Physical activity" permission as step counting: lets Google's Sleep API tell LiftIQ about sleep. -->
+  <!-- The same "Physical activity" permission as step counting: lets Google's Sleep API tell Thrive about sleep. -->
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <!-- Restarting the phone ends the subscription, so it is renewed then. -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

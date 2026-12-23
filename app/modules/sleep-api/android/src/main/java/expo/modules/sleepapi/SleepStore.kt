@@ -15,7 +15,7 @@ import com.google.android.gms.tasks.Task
 
 /** Keeps what the Sleep API reports on the phone until the app next opens, and manages the subscription. */
 internal object SleepStore {
-  private const val PREFS = "liftiq_sleep_api"
+  private const val PREFS = "thrive_sleep_api"
   private const val ON = "on"
   private const val NIGHTS = "nights"
   private const val READINGS = "readings"

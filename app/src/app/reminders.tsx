@@ -28,14 +28,14 @@ export default function Reminders() {
   useEffect(() => { void loadReminders().then(setS); }, []);
 
   if (!remindersSupported) {
-    return <Screen><Card><EmptyState icon="notifications-off-outline" title="Reminders work in the phone app" text="Open LiftIQ on your phone to set reminders." /></Card></Screen>;
+    return <Screen><Card><EmptyState icon="notifications-off-outline" title="Reminders work in the phone app" text="Open Thrive on your phone to set reminders." /></Card></Screen>;
   }
   if (!s) return <Loading />;
 
   async function update(next: ReminderSettings, turningOn = false) {
     if (turningOn && !(await ensurePermission())) {
       setBlocked(true);
-      toast("Allow notifications for LiftIQ in your phone's settings first", "error");
+      toast("Allow notifications for Thrive in your phone's settings first", "error");
       return;
     }
     setS(next);
@@ -56,7 +56,7 @@ export default function Reminders() {
       <T variant="small">Reminders are set on this phone and work without internet. Turn on only the ones you find useful.</T>
       {blocked ? (
         <Card>
-          <CardHeader icon="notifications-off" color={colors.warn} title="Notifications are off" subtitle="Turn them on for LiftIQ in Settings" />
+          <CardHeader icon="notifications-off" color={colors.warn} title="Notifications are off" subtitle="Turn them on for Thrive in Settings" />
           <Button title="Open settings" icon="settings-outline" variant="secondary" onPress={() => void Linking.openSettings()} />
         </Card>
       ) : null}

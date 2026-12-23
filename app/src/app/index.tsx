@@ -5,7 +5,7 @@ import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 
 /** Set once the first-run introduction slides have been seen (see app/intro). */
-const INTRO_SEEN = "liftiq_intro_seen";
+const INTRO_SEEN = "thrive_intro_seen";
 
 /** Entry point: send the user to the introduction (first launch only), login, onboarding, or the app. */
 export default function Index() {

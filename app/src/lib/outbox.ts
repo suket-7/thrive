@@ -23,7 +23,7 @@ export interface OutboxItem {
   preview?: FoodPreview;
 }
 
-const KEY = "liftiq_outbox";
+const KEY = "thrive_outbox";
 let items: OutboxItem[] = [];
 let loaded = false;
 const listeners = new Set<(items: OutboxItem[]) => void>();

@@ -10,7 +10,7 @@ import { Platform } from "react-native";
 export type Pose = "front" | "side" | "back";
 export interface ProgressPhoto { id: string; date: string; pose: Pose; file: string }
 
-const KEY = "liftiq_progress_photos";
+const KEY = "thrive_progress_photos";
 export const photosSupported = Platform.OS !== "web";
 
 function folder() {

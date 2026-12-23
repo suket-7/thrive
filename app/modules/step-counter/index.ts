@@ -9,5 +9,5 @@ interface StepCounterNative {
   dailySteps(days: number): Promise<{ date: string; steps: number }[]>;
 }
 
-/** Null on iPhone, on the web and in Expo Go: the module exists only in Android builds of LiftIQ. */
+/** Null on iPhone, on the web and in Expo Go: the module exists only in Android builds of Thrive. */
 export default requireOptionalNativeModule<StepCounterNative>("StepCounter");

@@ -62,7 +62,7 @@ export default function Numbers() {
         <Line label="Resting burn (BMR)" value={`${t.bmr.toLocaleString()} kcal`} note={`What your body spends lying still. Mifflin-St Jeor says ${ex.mifflin}, lean-mass formula (Katch-McArdle) says ${ex.katch}.`} />
         <Line label="Daily life" value={sign(ex.dailyLife)} note="Work, walking around and chores, from the activity level you chose." />
         <Line label="Training" value={sign(ex.training)} note="Your usual lifting sessions, averaged over the week." />
-        <Line label="Maintenance" value={`${t.tdee.toLocaleString()} kcal`} strong note={t.tdeeSource === "adaptive" ? "Measured from your food logs and weight trend." : "Calculated. Once you log food and weigh in for about 2 weeks, LiftIQ replaces this with your measured number."} />
+        <Line label="Maintenance" value={`${t.tdee.toLocaleString()} kcal`} strong note={t.tdeeSource === "adaptive" ? "Measured from your food logs and weight trend." : "Calculated. Once you log food and weigh in for about 2 weeks, Thrive replaces this with your measured number."} />
         {ex.goalAdjust !== 0 ? <Line label="Your goal" value={sign(ex.goalAdjust)} note={ex.goalAdjust < 0 ? "A gentle deficit to lose fat." : "A small surplus to build muscle."} /> : null}
         {(t.baseKcal ?? t.kcal) !== t.tdee + ex.goalAdjust ? <Line label="Rest and training days" value={sign((t.baseKcal ?? t.kcal) - (t.tdee + ex.goalAdjust))} note="Carbs move up on days you train and down on rest days." /> : null}
         {(t.earnedKcal ?? 0) > 0 ? (

@@ -6,7 +6,7 @@ import { applyScheme, isDark, type Scheme } from "./theme";
 /** The look the user picked in Settings: light, dark, or whatever the phone is set to. Kept on this phone. */
 export type LookChoice = "light" | "dark" | "system";
 
-const KEY = "liftiq_look";
+const KEY = "thrive_look";
 let choice: LookChoice = "light";
 const listeners = new Set<() => void>();
 

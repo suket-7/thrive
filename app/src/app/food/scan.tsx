@@ -98,8 +98,8 @@ export default function Scan() {
           icon="camera-outline"
           title="Camera access needed"
           text={blocked
-            ? "Camera access is turned off for LiftIQ. Turn it on in your phone's settings to scan barcodes."
-            : "LiftIQ uses the camera only to read barcodes on food packets."}
+            ? "Camera access is turned off for Thrive. Turn it on in your phone's settings to scan barcodes."
+            : "Thrive uses the camera only to read barcodes on food packets."}
           action={blocked
             ? { title: "Open settings", icon: "settings-outline", onPress: () => void Linking.openSettings() }
             : { title: "Allow camera", icon: "camera", onPress: () => void requestPermission() }}

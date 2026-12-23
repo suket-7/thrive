@@ -23,5 +23,5 @@ interface NightUsageNative {
   nightUsage(startMs: number, endMs: number): Promise<NightUsageResult>;
 }
 
-/** Null on iPhone, on the web and in Expo Go: the module exists only in Android builds of LiftIQ. */
+/** Null on iPhone, on the web and in Expo Go: the module exists only in Android builds of Thrive. */
 export default requireOptionalNativeModule<NightUsageNative>("NightUsage");

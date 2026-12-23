@@ -29,7 +29,7 @@ function StoryCard({ c }: { c: CardContent }) {
         <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="barbell" size={16} color={colors.onPrimary} />
         </View>
-        <T style={{ fontWeight: "800", letterSpacing: 0.5 }}>LiftIQ</T>
+        <T style={{ fontWeight: "800", letterSpacing: 0.5 }}>Thrive</T>
       </View>
       <View style={{ gap: 10 }}>
         <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colors.badge }}>
@@ -50,7 +50,7 @@ function StoryCard({ c }: { c: CardContent }) {
           ))}
         </View>
       </View>
-      <T variant="small">Tracked with LiftIQ · science-based lifting</T>
+      <T variant="small">Tracked with Thrive · science-based lifting</T>
     </Gradient>
   );
 }

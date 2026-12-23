@@ -19,7 +19,7 @@ export async function connectDb() {
     const server = await MongoMemoryServer.create({
       instance: { dbPath, storageEngine: "wiredTiger", port: 27077 },
     });
-    uri = server.getUri("liftiq");
+    uri = server.getUri("thrive");
     const stop = async () => {
       await mongoose.disconnect();
       await server.stop({ doCleanup: false });

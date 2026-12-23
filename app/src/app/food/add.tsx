@@ -14,7 +14,7 @@ import { newClientId, send } from "@/lib/outbox";
 function sourceText(f: Food) {
   if (f.source === "seed") return `Estimated from India's food tables (IFCT 2017) and USDA data${f.verified ? ", checked by our reviewers" : ""}.`;
   if (f.source === "openfoodfacts") return `From the product's label, via Open Food Facts (a public database)${f.verified ? ", checked by our reviewers" : ""}.`;
-  return f.communityAdded ? "Typed in from the label by a LiftIQ user." : "Added by you.";
+  return f.communityAdded ? "Typed in from the label by a Thrive user." : "Added by you.";
 }
 
 export default function AddFood() {
@@ -312,7 +312,7 @@ function ReportSheet({ food, onClose }: { food: Food | null; onClose: () => void
 
 // ---------- Foods remembered on this phone, so search works without internet ----------
 // Under the screen-cache prefix, so logging out clears it too.
-const FOOD_CACHE = "liftiq_cache:foods";
+const FOOD_CACHE = "thrive_cache:foods";
 const MAX_REMEMBERED = 400;
 
 async function rememberFoods(foods: Food[]) {

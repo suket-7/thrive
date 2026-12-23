@@ -23,7 +23,7 @@ export const onTourRequested = (fn: (kind: TourKind) => void) => { listeners.add
 /** Starts the tour on whichever tab screen is showing. */
 export const requestTour = (kind: TourKind = "replay") => listeners.forEach((l) => l(kind));
 
-const LAST_OPEN = "liftiq_last_open";
+const LAST_OPEN = "thrive_last_open";
 /** Away this long counts as "a long time": the tour is offered again as a refresher. */
 export const LONG_ABSENCE_DAYS = 30;
 

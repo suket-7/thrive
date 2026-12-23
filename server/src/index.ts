@@ -85,7 +85,7 @@ async function main() {
   startKeepAlive();
 
   const server = app.listen(config.port, "0.0.0.0", () => {
-    console.log(`[server] LiftIQ API on http://localhost:${config.port}`);
+    console.log(`[server] Thrive API on http://localhost:${config.port}`);
     for (const ip of lanAddresses()) console.log(`[server] On your Wi-Fi: http://${ip}:${config.port}`);
     console.log(`[server] AI coach: ${getCoach().name}`);
   });

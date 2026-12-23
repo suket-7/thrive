@@ -17,10 +17,10 @@ export default function Day() {
   const [askReminders, setAskReminders] = useState(false);
   useEffect(() => {
     if (!remindersSupported) return;
-    void Promise.all([AsyncStorage.getItem("liftiq_reminders"), AsyncStorage.getItem("liftiq_reminders_prompt")])
+    void Promise.all([AsyncStorage.getItem("thrive_reminders"), AsyncStorage.getItem("thrive_reminders_prompt")])
       .then(([set, dismissed]) => setAskReminders(!set && !dismissed));
   }, []);
-  const dismissReminders = () => { setAskReminders(false); void AsyncStorage.setItem("liftiq_reminders_prompt", "1"); };
+  const dismissReminders = () => { setAskReminders(false); void AsyncStorage.setItem("thrive_reminders_prompt", "1"); };
 
   if (!data) return <Loading error={error} onRetry={reload} />;
   const { weight } = data;

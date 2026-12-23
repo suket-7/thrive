@@ -40,7 +40,7 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
   if (!nightPhoneSupported || on === null) return null;
 
   function turnOff() {
-    Alert.alert("Stop counting phone use at night?", "LiftIQ deletes the saved totals. To fully revoke access, also switch LiftIQ off in Settings → Usage access.", [
+    Alert.alert("Stop counting phone use at night?", "Thrive deletes the saved totals. To fully revoke access, also switch Thrive off in Settings → Usage access.", [
       { text: "Cancel", style: "cancel" },
       { text: "Stop", style: "destructive", onPress: async () => { await setNightPhone(false); setNight(null); setOn(false); onSynced?.(); } },
     ]);
@@ -50,7 +50,7 @@ export function NightPhoneCard({ onSynced }: { onSynced?: () => void }) {
     return (
       <Disclosure icon="phone-portrait" title="Phone at night" subtitle="Optional. Takes scrolling off your sleep">
         <T variant="small">
-          LiftIQ can subtract the time your phone was in use during the night, plus time to fall back asleep after each pickup, so readiness
+          Thrive can subtract the time your phone was in use during the night, plus time to fall back asleep after each pickup, so readiness
           reflects your real night.
         </T>
         <Button title="Turn on" icon="moon" variant="secondary" onPress={askForNightPhone} />

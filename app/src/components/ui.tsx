@@ -593,7 +593,7 @@ export function Loading({ error, onRetry, tab }: { error?: string | null; onRetr
       <Skeleton height={120} />
       <Skeleton height={180} />
       <Skeleton height={90} />
-      {slow ? <FadeIn><T variant="small" style={{ textAlign: "center" }}>Still loading… this can take up to a minute if LiftIQ was asleep.</T></FadeIn> : null}
+      {slow ? <FadeIn><T variant="small" style={{ textAlign: "center" }}>Still loading… this can take up to a minute if Thrive was asleep.</T></FadeIn> : null}
     </View>
   );
 }

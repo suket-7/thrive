@@ -135,7 +135,7 @@ export default function RoutineEditor() {
         {error ? <T color={colors.danger}>{error}</T> : null}
         <Button title={isNew ? "Create workout" : "Save changes"} icon="checkmark" onPress={save} loading={saving} disabled={!name.trim() || !items.length} />
         {!isNew ? <Button title="Delete this workout" icon="trash-outline" variant="danger" onPress={remove} /> : null}
-        <T variant="small" color={colors.faint}>LiftIQ suggests the weight for each exercise from your last session, like it does for programs.</T>
+        <T variant="small" color={colors.faint}>Thrive suggests the weight for each exercise from your last session, like it does for programs.</T>
       </Screen>
       <ExercisePicker visible={picker} onPick={add} onClose={() => setPicker(false)} title="Add to workout" />
       <ExerciseSheet exercise={details} onClose={() => setDetails(null)} />

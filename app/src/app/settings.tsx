@@ -70,7 +70,7 @@ export default function Settings() {
         <CardHeader icon="help-buoy" color={colors.accent} title="Help & legal" />
         <View style={{ marginTop: 4 }}>
           <ListRow first icon="compass-outline" label="Take the app tour again" detail="A guided walk through the app" onPress={() => { router.navigate("/(tabs)"); setTimeout(() => requestTour("replay"), 400); }} />
-          <ListRow icon="albums-outline" label="What LiftIQ does" detail="The overview slides" onPress={() => router.push("/intro?replay=1")} />
+          <ListRow icon="albums-outline" label="What Thrive does" detail="The overview slides" onPress={() => router.push("/intro?replay=1")} />
           {user?.isAdmin ? <ListRow icon="shield-checkmark-outline" label="Food review" detail="Check foods and reports" onPress={() => router.push("/admin/foods")} /> : null}
           {SUPPORT_EMAIL ? <ListRow icon="mail-outline" label="Contact support" detail={SUPPORT_EMAIL} onPress={() => openUrl(`mailto:${SUPPORT_EMAIL}`)} /> : null}
           {PRIVACY_URL ? <ListRow icon="shield-checkmark-outline" label="Privacy policy" onPress={() => openUrl(PRIVACY_URL)} /> : null}

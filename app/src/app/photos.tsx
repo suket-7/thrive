@@ -28,7 +28,7 @@ export default function Photos() {
   useEffect(() => { if (photosSupported) refresh(); }, [refresh]);
 
   if (!photosSupported) {
-    return <Screen><Card><EmptyState icon="images-outline" title="Photos are kept on your phone" text="Open LiftIQ on your phone to take and compare progress photos." /></Card></Screen>;
+    return <Screen><Card><EmptyState icon="images-outline" title="Photos are kept on your phone" text="Open Thrive on your phone to take and compare progress photos." /></Card></Screen>;
   }
 
   async function take(source: "camera" | "library") {

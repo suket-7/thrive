@@ -1,5 +1,5 @@
 /**
- * Original exercise animations, drawn by LiftIQ (no third-party images, so no licensing to worry about).
+ * Original exercise animations, drawn by Thrive (no third-party images, so no licensing to worry about).
  *
  * Each movement pattern is two poses of a simple figure: the start (a) and the end (b) of one rep.
  * The animation moves smoothly between them. Positions are in a 120 x 120 box, the floor is y = 108,

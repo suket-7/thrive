@@ -13,7 +13,7 @@ import { healthSteps } from "./health";
  * - Expo Go on Android and the web can't count; steps are typed in there.
  */
 
-const ASKED = "liftiq_steps_asked";
+const ASKED = "thrive_steps_asked";
 const ACTIVITY = "android.permission.ACTIVITY_RECOGNITION" as const;
 
 export const stepsSupported = () => (Platform.OS === "ios" ? true : Platform.OS === "android" && !!StepCounter?.isAvailable());
@@ -43,7 +43,7 @@ export async function askForStepsOnce() {
 
 export async function syncSteps(): Promise<{ ok: boolean; today?: number; reason?: string }> {
   if (!stepsSupported()) return { ok: false, reason: "This phone or app version can't count steps. Enter them by hand." };
-  if (!(await allowed())) return { ok: false, reason: "Step counting is off. Allow physical activity access for LiftIQ." };
+  if (!(await allowed())) return { ok: false, reason: "Step counting is off. Allow physical activity access for Thrive." };
 
   let days: { date: string; steps: number }[] = [];
   if (Platform.OS === "android") {
